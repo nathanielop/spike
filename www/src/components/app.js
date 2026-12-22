@@ -1,9 +1,12 @@
 import Home from '#src/components/home.js';
 import LoadingArea from '#src/components/loading-area.js';
 import Notice from '#src/components/notice.js';
+import equippedCourt from '#src/functions/equipped-court.js';
+import useRootContext from '#src/hooks/use-root-context.js';
 import usePave from '#src/hooks/use-pave.js';
 
 export default () => {
+  const { player } = useRootContext();
   const { data, error, isLoading, execute } = usePave({
     query: {
       players: {
@@ -26,10 +29,10 @@ export default () => {
   });
 
   return (
-    <>
+    <div data-court={equippedCourt(data?.players.find(p => p.id === player.id))}>
       {isLoading && <LoadingArea />}
       {error && <Notice>{error}</Notice>}
       {data && <Home players={data?.players ?? []} reload={execute} />}
-    </>
+    </div>
   );
 };

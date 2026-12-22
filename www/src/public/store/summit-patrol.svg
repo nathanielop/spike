@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Summit Patrol</title>
+  <defs>
+  <linearGradient id="mirror" x2=".5" y2="1"><stop stop-color="#1444bc"/><stop offset=".58" stop-color="#09bbeb"/><stop offset="1" stop-color="#c9fff4"/></linearGradient>
+  </defs>
+  <path fill="#fff8ec" d="m75 28 7-7-3-8 11-1 4-7 8 6 9-6 4 9 10 3-5 8 7 9-14 6-11 8-16-7Z"/>
+  <path fill="#f05237" d="M31 107q6-74 69-74t69 74Z"/>
+  <path d="M65 90q2-33 22-50m50 50q-2-33-22-50M100 34v52" stroke="#bb3536" stroke-width="4"/>
+  <path fill="#ff9e49" d="M27 88q73-15 146 0l4 42q-77 18-154 0Z"/>
+  <path d="M39 105v19m17-20v21m17-20v22m17-21v23m19-23v23m17-24v22m17-23v21m17-20v19" stroke="#d14c32" stroke-width="4"/>
+  <path fill="#273568" d="M26 80q74-20 148 0l-4 32q-4 18-47 12l-19-13h-8l-19 13q-42 5-47-12Z"/>
+  <path fill="url(#mirror)" d="M36 86q64-13 128 0l-5 24q-9 10-33 4l-19-13H93l-19 13q-24 6-33-4Z" stroke-width="3"/>
+  <path fill="#dcfaff" stroke="none" opacity=".9" d="m61 84 13-2-18 33-11-4Zm20-2 7-1-18 32-7 1Zm56 1 14 2-17 29-10-5Z"/>
+  <path d="M43 60q58 12 114 0" stroke="#ffe1a1" stroke-width="7"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Crown Claw</title>
+  <defs><g id="pincer">
+  <path d="M36 66 13 52" stroke-width="10"/><path d="M36 66 13 52" stroke="#ff7055" stroke-width="5"/>
+  <path d="M31 74H18l-6 9m22-2-5 4-1 7" stroke-width="5"/>
+  <path fill="#fc6852" d="M12 55Q-5 38 14 22l2 14 13-5q3 20-17 24Z"/>
+  </g></defs>
+  <use href="#pincer"/><use href="#pincer" transform="translate(100) scale(-1 1)"/>
+  <path fill="#ff7255" d="M19 66q2-22 31-22t31 22q-4 20-31 20T19 66Z"/>
+  <path fill="#ffbf39" d="M34 45 28 16l13 8 9-17 9 17 13-8-6 29Z"/>
+  <path fill="#fff097" d="M34 36h32v9H34Z" stroke-width="3"/>
+  <path d="M38 58v4m24-4v4" stroke-width="6"/>
+  <path d="M42 70q8 7 16 0" stroke-width="3"/>
+</svg>

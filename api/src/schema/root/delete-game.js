@@ -1,4 +1,5 @@
 import PublicError from '#src/constants/public-error.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 
 export default {
   type: 'root',
@@ -55,6 +56,7 @@ export default {
           )
           .delete();
       }
+      await notifyGameChange(tx);
     });
   }
 };

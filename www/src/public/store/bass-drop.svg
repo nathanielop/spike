@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Bass Drop</title>
+  <defs>
+  <linearGradient id="band" x2="1" y2=".2"><stop stop-color="#21b3b8"/><stop offset=".5" stop-color="#a3ffe2"/><stop offset="1" stop-color="#29c0b4"/></linearGradient>
+  <g id="ear" transform="rotate(-14 43 108)">
+  <rect x="16" y="81" width="53" height="64" rx="20" fill="#31365c"/>
+  <rect x="42" y="76" width="30" height="73" rx="14" fill="#f25091"/>
+  <rect x="8" y="87" width="43" height="51" rx="17" fill="#50e1c7"/>
+  <path d="M19 101v15m10-20v30m10-24v15" stroke="#173757" stroke-width="4"/>
+  <path d="M56 84v51" stroke="#ff92c8" stroke-width="4"/>
+  </g>
+  </defs>
+  <path fill="#373857" d="M17 97Q18 13 100 13t83 84l-27 3Q153 43 100 43T44 100Z"/>
+  <path fill="url(#band)" d="M18 89q7-79 82-79t82 79l-16 3q-3-64-66-64T34 92Z"/>
+  <path stroke="#edfffd" d="M55 32q32-24 78-9" stroke-width="4"/>
+  <use href="#ear"/><use href="#ear" transform="translate(200) scale(-1 1)"/>
+  <path d="m87 86 26-8V54L87 62v32" stroke-width="6"/>
+  <ellipse cx="80" cy="97" rx="9" ry="7" fill="#ff78a7"/><ellipse cx="106" cy="85" rx="9" ry="7" fill="#ff78a7"/>
+</svg>

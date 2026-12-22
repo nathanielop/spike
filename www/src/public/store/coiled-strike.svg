@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Coiled Strike</title>
+  <defs><linearGradient id="scales" x2="0" y2="1"><stop stop-color="#68f1b6"/><stop offset="1" stop-color="#00a899"/></linearGradient></defs>
+  <path fill="url(#scales)" d="M63 72C88 54 96 27 71 14Q38-2 19 25q-15 21 17 44Q4 62 6 80q7 18 51 11 44 4 36-21-3 15-30 2Z"/>
+  <path fill="#ffe586" d="M30 46Q55 52 52 74l18 3q-16-11-4-38Z" stroke-width="3"/>
+  <path d="M49 58h11m-7 8h7" stroke-width="3"/>
+  <path fill="#22be92" d="M19 34Q38 16 65 30l2 11-17 15-26-1-10-11Z"/>
+  <path fill="#ffdd43" d="m27 33 21 4q-14 14-21-4Z" stroke-width="2.5"/>
+  <path d="M35 36v4" stroke-width="3"/>
+  <path d="M22 54 14 63 6 61m8 2-1 6" stroke="#d22256" stroke-width="3.5"/>
+  <path d="M26 80q15-4 45 3" stroke="#117270" stroke-width="4"/>
+</svg>

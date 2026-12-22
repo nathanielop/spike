@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Blue Streak</title>
+  <path fill="#294dbe" d="M55 50Q61 18 90 7l-9 31 9-5-13 26-19 9Z"/>
+  <path d="m79 22-14 28m12-4-8 11" stroke="#81c6ff" stroke-width="3"/>
+  <path fill="#33baf1" d="M46 55Q25 41 8 9q-5 26 7 38l-9-3q6 22 37 27l-28 15 29-2 16 9-2-16 18-5 14 4-4-10-3-10q-12-19-37-1Z"/>
+  <path fill="#e8f7ff" stroke="none" d="M43 76q16-19 35-10-10 7-21 7l-10 8Z"/>
+  <path fill="#ffb72d" d="m82 60 14 9-12 3Z" stroke-width="3"/>
+  <circle cx="72" cy="56" r="3" fill="#10203b" stroke="none"/>
+  <path d="m16 33 19 19m-19 0 13 7" stroke="#c0f5ff" stroke-width="3"/>
+</svg>

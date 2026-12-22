@@ -1,4 +1,5 @@
 import PublicError from '#src/constants/public-error.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 
 export default {
   type: 'root',
@@ -31,6 +32,7 @@ export default {
       await tx('players')
         .where({ id: player.id })
         .increment('credits', bet.amount);
+      await notifyGameChange(tx, player.id);
     });
   }
 };

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Candy Bear</title>
+  <defs><linearGradient id="candy" x2=".3" y2="1"><stop stop-color="#ff929c"/><stop offset=".65" stop-color="#ff5264"/><stop offset="1" stop-color="#c92b63"/></linearGradient></defs>
+  <path fill="url(#candy)" d="M21 33Q4 24 17 11q11-10 23 4 10-3 20 0 12-14 23-4 13 13-4 22 7 16-5 25 23 15 5 21 2 13-10 15-9 1-19-7-10 8-19 7-12-2-10-15-18-6 5-21-12-9-5-25Z"/>
+  <ellipse cx="50" cy="48" rx="16" ry="12" fill="#ffadac" stroke="none"/>
+  <path d="M34 36v4m32-4v4" stroke-width="6"/>
+  <path fill="#9f1748" stroke-width="2.4" d="M50 43q-9-7-9 1 1 4 9 9 8-5 9-9 0-8-9-1Z"/>
+  <path d="M22 78q4-12 15-5m41 5q-4-12-15-5" stroke="#a52d52" stroke-width="3"/>
+  <path d="M20 21q0-5 5-5m3 16 7-7m-5 56 4-2" stroke="#fff4e2" stroke-width="4"/>
+</svg>

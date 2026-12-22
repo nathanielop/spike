@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .medal{transform-origin:50px 88px;animation:swing 2.8s ease-in-out infinite alternate}@keyframes swing{0%{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.4" y2="1"><stop offset="0%" stop-color="#ffed98"/><stop offset="33%" stop-color="#ffbe41"/><stop offset="67%" stop-color="#d97316"/><stop offset="100%" stop-color="#ffd77e"/></linearGradient>
+    <g id="leaves">
+      <path d="M0 0Q-13-3-12-17Q-4-15 0 0ZM0 0Q1-15 11-18Q11-5 0 0Z" stroke="#7f4517" stroke-width="1.3" fill="url(#g)"/>
+      <path d="M-1-2-8-12M2-3 8-13" stroke="#fff3b2" stroke-width="1.3"/>
+    </g>
+    <g id="spray">
+      <path d="M51 104Q-2 99 0 71V26Q0 4 26 2" stroke="#6c451a" stroke-width="4"/>
+      <path d="M51 104Q-2 99 0 71V26Q0 4 26 2" stroke="#ffc055" stroke-width="2.4"/>
+      <use href="#leaves" transform="translate(29 100) rotate(-72) scale(.88)"/>
+      <use href="#leaves" transform="translate(15 95) rotate(-49) scale(.88)"/>
+      <use href="#leaves" transform="translate(5 85) rotate(-25) scale(.88)"/>
+      <use href="#leaves" transform="translate(1 72) rotate(-6) scale(.88)"/>
+      <use href="#leaves" transform="translate(0 57) rotate(0) scale(.88)"/>
+      <use href="#leaves" transform="translate(0 42) rotate(0) scale(.88)"/>
+      <use href="#leaves" transform="translate(0 27) rotate(9) scale(.88)"/>
+      <use href="#leaves" transform="translate(6 13) rotate(50) scale(.88)"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="20" stroke="#76431d" stroke-width="7"/>
+  <rect x="1" y="1" width="98" height="98" rx="20" stroke="url(#g)" stroke-width="4"/>
+  <use href="#spray"/>
+  <use href="#spray" transform="translate(100 0) scale(-1 1)"/>
+  <path d="M34 92 39 112 50 106 61 112 66 92Z" stroke="#101a4a" stroke-width="2" fill="#2357ba"/>
+  <g class="medal">
+    <circle cx="50" cy="99" r="13" fill="url(#g)" stroke="#844613" stroke-width="2"/>
+    <circle cx="50" cy="99" r="9.5" fill="#b2691b" stroke="#fff09c" stroke-width="1.5"/>
+    <polygon points="0,-8 2.35,-3.24 7.61,-2.47 3.8,1.24 4.7,6.47 0,4 -4.7,6.47 -3.8,1.24 -7.61,-2.47 -2.35,-3.24" transform="translate(50 99)" fill="#fff49f"/>
+  </g>
+  <g class="spark"><path transform="translate(18 2) scale(0.95)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(83 2) scale(0.95)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(44 93) scale(0.9)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+</svg>

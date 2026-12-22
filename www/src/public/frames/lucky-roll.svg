@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+
+    .roll{animation:roll 5s ease-in-out infinite}@keyframes roll{0%,68%{transform:rotate(0deg)}90%,100%{transform:rotate(360deg)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.25" y2="1"><stop offset="0%" stop-color="#1dba85"/><stop offset="33%" stop-color="#058564"/><stop offset="67%" stop-color="#064e52"/><stop offset="100%" stop-color="#19986c"/></linearGradient>
+    <linearGradient id="ivory" x2="0" y2="1"><stop offset="0%" stop-color="#fffdee"/><stop offset="50%" stop-color="#fff8dc"/><stop offset="100%" stop-color="#e6dab9"/></linearGradient>
+    <g id="dice">
+      <path d="M-10-7-7-12 10-9 13 7 8 12-7 11-11 6Z" fill="#e59562" stroke="#3d2a37" stroke-width="1.8"/>
+      <rect x="-12" y="-12" rx="4" width="21" height="21" fill="url(#ivory)" stroke="#3d2a37" stroke-width="1.8"/>
+      <g fill="#bb2634"><circle cx="-7" cy="-7" r="2.4"/><circle cx="4" cy="4" r="2.4"/><circle cx="-1.5" cy="-1.5" r="2.4"/></g>
+    </g>
+    <g id="chip">
+      <circle r="10.5" fill="#c92239" stroke="#661830" stroke-width="2"/>
+      <circle r="8.4" stroke="#fff2c7" stroke-dasharray="3.5 5.3" stroke-width="3.7" stroke-linecap="butt"/>
+      <circle r="5.7" stroke="#ffdbb0" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="#053f33" stroke-width="12"/>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="url(#g)" stroke-width="9"/>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="#ffe06b" stroke-width="2" stroke-dasharray="4 5"/>
+  <g transform="translate(5 6) rotate(-18)"><g class="roll"><use href="#dice"/></g></g>
+  <g transform="translate(95 94) rotate(22)"><g class="roll"><use href="#dice"/><circle cx="4" cy="-7" r="2.4" fill="#bb2634"/><circle cx="-7" cy="4" r="2.4" fill="#bb2634"/></g>
+  </g>
+  <use href="#chip" transform="translate(6 94)"/>
+  <use href="#chip" transform="translate(94 6)"/>
+</svg>

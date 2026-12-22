@@ -11,10 +11,10 @@ import pave from '#src/constants/pave.js';
 import formatNumber from '#src/functions/format-number.js';
 import getBetPreview from '#src/functions/get-bet-preview.js';
 import useAsync from '#src/hooks/use-async.js';
+import useBettingDeadline from '#src/hooks/use-betting-deadline.js';
+import useGameUpdates from '#src/hooks/use-game-updates.js';
 import usePave from '#src/hooks/use-pave.js';
 import useRootContext from '#src/hooks/use-root-context.js';
-
-const { document, setTimeout, clearTimeout } = globalThis;
 
 export default ({ onClose, onPlaced, seriesId }) => {
   const { player } = useRootContext();
@@ -30,12 +30,14 @@ export default ({ onClose, onPlaced, seriesId }) => {
     isLoading,
     execute: refresh
   } = usePave({
+    skip: true,
     query: {
       currentGrant: { id: {}, player: { id: {}, credits: {} } },
       series: {
         $: { id: seriesId },
         id: {},
         bestOf: {},
+        createdAt: {},
         bettingStatus: {},
         bettingLimits: {
           remainingProfit: {},
@@ -104,18 +106,8 @@ export default ({ onClose, onPlaced, seriesId }) => {
     return () => el.close();
   }, []);
 
-  useEffect(() => {
-    if (isLoading || isClosed || isPlacing || review) return;
-    const check = () => {
-      if (!document.hidden) refresh();
-    };
-    const timer = setTimeout(check, 15000);
-    document.addEventListener('visibilitychange', check);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', check);
-    };
-  }, [refresh, isLoading, isClosed, isPlacing, review]);
+  useGameUpdates(refresh, !isClosed && !isPlacing && !review);
+  useBettingDeadline(isPlacing || review ? [] : [series], refresh);
 
   return (
     <dialog

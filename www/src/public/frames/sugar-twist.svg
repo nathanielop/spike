@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .turn{animation:turn 10s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes turn{to{transform:rotate(360deg)}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="1" y2="1"><stop offset="0%" stop-color="#ffd5e8"/><stop offset="33%" stop-color="#ff5c9b"/><stop offset="67%" stop-color="#f93893"/><stop offset="100%" stop-color="#cf3388"/></linearGradient>
+    <pattern id="candy" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0H16V16H0Z" fill="#ffeef7"/><path d="M2 0H9V16H2ZM11 0H13V16H11Z" fill="#f8488c"/></pattern>
+    <g id="mint">
+      <circle r="12" fill="#fff5e5" stroke="#9c2559" stroke-width="2"/>
+      <g class="turn" fill="#f62d7c"><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(0)"/><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(60)"/><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(120)"/><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(180)"/><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(240)"/><path d="M0 0Q1-8 8-8L3-11Q-5-8 0 0" transform="rotate(300)"/></g>
+      <path d="M-9-4Q-6-10 1-9" stroke="#fff" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="15" stroke="#9e2560" stroke-width="13"/>
+  <rect x="1" y="1" width="98" height="98" rx="15" stroke="url(#candy)" stroke-width="9"/>
+  <g fill="#77ddeb" stroke="#2372a4" stroke-width="1.6"><path d="M-8 11-13 20 4 17 9 3 18 4 20-13 4-7ZM108 89 113 80 96 83 91 97 82 96 80 113 96 107Z"/></g>
+  <use href="#mint" transform="translate(2 2)"/>
+  <use href="#mint" transform="translate(98 98)"/>
+  <use href="#mint" transform="translate(4 96) scale(.75)"/>
+  <use href="#mint" transform="translate(96 4) scale(.75)"/>
+</svg>

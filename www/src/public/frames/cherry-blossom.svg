@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .petals{animation:drift 4.5s ease-in-out infinite}@keyframes drift{0%{transform:translate(4px,-12px);opacity:0}25%,70%{opacity:1}50%{transform:translate(-1px,5px)}to{opacity:0;transform:translate(4px,18px)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop offset="0%" stop-color="#fff0e7"/><stop offset="33%" stop-color="#fda3bd"/><stop offset="67%" stop-color="#eb598b"/><stop offset="100%" stop-color="#d12669"/></linearGradient>
+    <g id="flower">
+      <path d="M0 0C-14-4-8-16 0-10C8-16 14-4 0 0M0 0C2-14 16-12 11-4C19 3 9 9 0 0M0 0C12-3 17 9 8 9C5 17-4 12 0 0M0 0C9 9-4 17-7 9C-18 10-12-2 0 0M0 0C-9 9-19 1-11-5C-15-14 0-12 0 0Z" fill="url(#g)" stroke="#892957" stroke-width="1.4"/>
+      <path d="M0-6V0L5-3M4 4 0 0-4 4M-6-2 0 0" stroke="#fff2ea" stroke-width="1.5"/>
+      <circle r="3.5" fill="#ffe37c" stroke="#b93651" stroke-width="1.3"/>
+    </g>
+    <g id="sprig">
+      <path d="M3 46Q-6 26 4 4L22-5 31-8M5 8 20 1 42 2M-2 18-8 7M12 3 8-7" stroke="#7e3553" stroke-width="3.4"/>
+      <use href="#flower" transform="translate(24 0) scale(.75)"/>
+      <use href="#flower" transform="translate(0 24) scale(.65)"/>
+      <use href="#flower" transform="translate(4 4) scale(1.05)"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="#812045" stroke-width="8"/>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="url(#g)" stroke-width="5"/>
+  <use href="#sprig" transform="rotate(0 50 50)"/>
+  <use href="#sprig" transform="rotate(180 50 50)"/>
+  <use href="#flower" transform="translate(95 5) scale(.85)"/>
+  <use href="#flower" transform="translate(5 95) scale(.85)"/>
+  <g class="petals" fill="#ff90b5" stroke="#cc4768" stroke-width="1.2"><path d="M-6 37q-7 2-4 10 8-5 4-10M103 25q-7 3 1 10 5-6-1-10M18 80q-2-7-8-5 0 9 8 5"/></g>
+  <g class="spark"><path transform="translate(7 6) scale(0.75)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(95 94) scale(0.75)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+</svg>

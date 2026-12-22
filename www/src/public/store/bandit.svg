@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Bandit</title>
+  <path fill="#7188a8" d="M9 50 8 12Q26 8 37 23q13-5 26 0Q74 8 92 12l-1 38 5 14-13 11-14 1-19 15-19-15-14-1L4 64Z"/>
+  <path fill="#f7b3ae" d="m15 19 14 9-13 9Zm70 0-14 9 13 9Z" stroke-width="3"/>
+  <path fill="#e6ecf6" stroke="none" d="M8 60q6-27 28-20l14 14 14-14q22-7 28 20L76 72H64L50 86 36 72H24Z"/>
+  <path fill="#293857" d="M11 53q18-23 37 5Q28 73 11 53Zm78 0Q71 30 52 58q20 15 37-5Z" stroke-width="3"/>
+  <path d="M31 51v3m38-3v3" stroke="white" stroke-width="6"/>
+  <path fill="#182337" d="M39 62h22q0 8-11 11-11-3-11-11Z" stroke-width="3"/>
+  <path d="M43 76q7 5 14 0" stroke-width="3"/>
+</svg>

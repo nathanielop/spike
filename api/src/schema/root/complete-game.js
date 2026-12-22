@@ -6,6 +6,7 @@ import createLoad from '#src/functions/create-load.js';
 import getBetPayout from '#src/functions/get-bet-payout.js';
 import getGameOdds from '#src/functions/get-game-odds.js';
 import groupBy from '#src/functions/group-by.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 import postToSlack from '#src/functions/post-to-slack.js';
 
 const { Intl, console } = globalThis;
@@ -332,6 +333,7 @@ export default {
             credits: tx.raw('credits + ?', [credits + reward])
           });
       }
+      await notifyGameChange(tx);
     });
 
     if (shouldNotify !== false) {

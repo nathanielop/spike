@@ -18,10 +18,10 @@ export default ({ onLogin }) => {
   const isLogin = pathname !== '/register';
   const canUsePasskeys =
     browserSupportsWebAuthn() && globalThis.isSecureContext;
-  const { execute, error, isLoading } = useAsync(async usePasskey => {
+  const { execute, error, isLoading } = useAsync(async method => {
     let secret;
-    if (usePasskey) {
-      secret = await passkey();
+    if (method !== 'password') {
+      secret = await passkey({ legacy: method === 'legacy' });
     } else {
       const { emailAddress, password, name, passwordConfirmation } = details;
       if (!isLogin) {
@@ -65,11 +65,6 @@ export default ({ onLogin }) => {
     <main className='auth'>
       <div className='poster'>
         <Brand />
-        <div className='poster-title display'>
-          Own the
-          <br />
-          <span>court.</span>
-        </div>
         <img className='court-art' src='/court.svg' alt='' />
       </div>
       <div className='auth-body'>
@@ -77,28 +72,33 @@ export default ({ onLogin }) => {
           className='auth-form'
           onsubmit={event => {
             event.preventDefault();
-            execute(false);
+            execute('password');
           }}
         >
-          <div>
-            <h1>{isLogin ? 'Welcome back' : 'Create account'}</h1>
-            <p className='muted'>
-              {isLogin
-                ? 'Sign in to your JTSpike account.'
-                : 'Join your roundnet league on JTSpike.'}
-            </p>
-          </div>
+          <h1>{isLogin ? 'Sign in' : 'Create account'}</h1>
           {isLogin && canUsePasskeys && (
             <>
               <button
                 className='secondary'
                 type='button'
                 disabled={isLoading}
-                onclick={() => execute(true)}
+                onclick={() => execute('passkey')}
               >
                 <PasskeyIcon />
                 Sign in with a passkey
               </button>
+              {['https://jtspike.com', 'https://www.jtspike.com'].includes(
+                globalThis.location.origin
+              ) && (
+                <button
+                  className='subtle'
+                  type='button'
+                  disabled={isLoading}
+                  onclick={() => execute('legacy')}
+                >
+                  Use an older www.jtspike.com passkey
+                </button>
+              )}
               <div className='divider'>or use email</div>
             </>
           )}
@@ -135,8 +135,7 @@ export default ({ onLogin }) => {
               ? 'Please wait…'
               : isLogin
                 ? 'Sign in'
-                : 'Create account'}{' '}
-            <span aria-hidden='true'>→</span>
+                : 'Create account'}
           </button>
           <div className='muted text-center'>
             {isLogin ? 'New to JTSpike?' : 'Already have an account?'}{' '}

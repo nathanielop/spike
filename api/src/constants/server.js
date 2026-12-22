@@ -7,6 +7,7 @@ import db from '#src/constants/db.js';
 import PublicError from '#src/constants/public-error.js';
 import createLoad from '#src/functions/create-load.js';
 import schema from '#src/schema/index.js';
+import gameEvents from '#src/services/game-events.js';
 import receiveSlack from '#src/slack/receive.js';
 
 const { console } = globalThis;
@@ -26,6 +27,23 @@ export default http.createServer(async (request, response) => {
   response.setHeader('Access-Control-Allow-Origin', '*');
 
   if (request.url === '/version') return response.end(version);
+
+  if (request.url === '/game-events' && request.method === 'POST') {
+    const context = { load: createLoad() };
+    try {
+      let grantKey = '';
+      for await (const chunk of request) {
+        grantKey += chunk;
+        if (grantKey.length > 4096) throw new PublicError('Invalid grant key');
+      }
+      await schema.root.resolve({ input: { grantKey }, context, path: [] });
+      if (!context.player) throw new PublicError('Sign in to follow games.');
+    } catch {
+      response.statusCode = 401;
+      return response.end('Sign in to follow games.');
+    }
+    return gameEvents.subscribe(response, context.player.id);
+  }
 
   if (request.url === '/pave' && request.method === 'POST') {
     let query;

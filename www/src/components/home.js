@@ -3,6 +3,7 @@ import { useRef, useState } from 'endr';
 import ActiveGames from '#src/components/active-games.js';
 import ClubHeader from '#src/components/club-header.js';
 import Lineup from '#src/components/lineup.js';
+import MatchBackdrop from '#src/components/match-backdrop.js';
 import Roster from '#src/components/roster.js';
 import ThunderDome from '#src/components/thunder-dome/index.js';
 import pave from '#src/constants/pave.js';
@@ -94,9 +95,9 @@ export default ({ players, reload }) => {
       <ClubHeader />
       <main className='wrap room'>
         <div className='banner'>
+          <MatchBackdrop scene='banner' />
           <div className='eyebrow'>Season {season?.season} · 2v2</div>
           <h1 className='display'>Match room</h1>
-          <p>Pick four players, review the teams, then start.</p>
         </div>
         <ActiveGames onResume={setMatchDetails} />
         <div className='room-grid'>
@@ -105,11 +106,17 @@ export default ({ players, reload }) => {
             selected={selected}
             toggle={p => !isLoading && toggle(p)}
           />
-          <fieldset ref={setup} className='panel setup' disabled={isLoading}>
+          <fieldset
+            ref={setup}
+            className='panel setup'
+            data-ready={ready ? 'true' : 'false'}
+            disabled={isLoading}
+          >
             <div className='flex items-center justify-between'>
               <h2>
                 Lineup <span>{lineup.length}/4</span>
               </h2>
+              <MatchBackdrop scene='lineup' picks={lineup.length} />
               {!!selected.length && (
                 <button className='subtle' onclick={() => select([])}>
                   Clear
@@ -190,7 +197,7 @@ export default ({ players, reload }) => {
               onclick={() => createGame()}
               disabled={!ready || isLoading}
             >
-              {isLoading ? 'Starting…' : 'Start match'} <span>→</span>
+              {isLoading ? 'Starting…' : 'Start match'}
             </button>
           </fieldset>
         </div>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Midnight Magus</title>
+  <defs><linearGradient id="velvet" x2=".25" y2="1"><stop stop-color="#b189ff"/><stop offset="1" stop-color="#41238c"/></linearGradient></defs>
+  <path fill="#3e2174" d="M7 116q5-22 96-28 86-9 91 15t-80 36Q21 146 7 116Z"/>
+  <path fill="#8962cf" d="M7 111q31-25 97-27 72-6 90 15-5 19-78 26T7 111Z"/>
+  <path fill="url(#velvet)" d="M40 109q19-22 29-63l32-26 54-9 22 16-24 4-34 24 39 44q-45 21-118 10Z"/>
+  <path fill="#372162" stroke="none" d="M103 26 76 56l34-3-23 10 9 19 51 13-32-40 24-25-37 9Z"/>
+  <path fill="#fb598b" d="M48 96q47 1 96-14l13 17q-59 20-118 11Z"/>
+  <path fill="#ffe065" d="M114 79q-18 16 8 27-20 11-27-4t19-23Z" stroke-width="3"/>
+  <path fill="#ffdd71" stroke="#382254" stroke-width="2.5" d="m79 58 3 8 9 1-7 5 1 9-7-6-8 3 3-8-5-7 8 1Zm70-29v19m0-3 4 8 9 2-8 5 1 9-7-6-8 3 3-8-5-7 8 1Z"/>
+  <path d="M58 133q45 7 99-6" stroke="#b18aff" stroke-width="3"/>
+</svg>

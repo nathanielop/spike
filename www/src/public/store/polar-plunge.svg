@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Polar Plunge</title>
+  <path fill="#182747" d="M18 53q-6-42 29-45 33-2 35 44l11 25-21-8H28L7 77Z"/>
+  <path fill="#fff8e9" d="M23 43q1-27 27-16 25-10 27 16l-8 16 8 20q-27 19-54 0l8-20Z"/>
+  <path d="M37 37v3m26-3v3" stroke-width="6"/>
+  <path fill="#ffa839" d="m50 42 10 5-10 8-10-8Z" stroke-width="3"/>
+  <path fill="#ff4d52" d="M25 52q25 12 50 0l3 12-12 3 12 17-15 5-11-20-29-5Z"/>
+  <path d="m31 58-1 5m15-2-1 5m19-6 1 4m-3 13 9-4" stroke="#ffbf70" stroke-width="3"/>
+  <path d="M29 87h10m23 0h10" stroke="#f59928" stroke-width="7"/>
+</svg>

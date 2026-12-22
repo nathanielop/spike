@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Wild Card Jester</title>
+  <defs><linearGradient id="purple" x2=".4" y2="1"><stop stop-color="#c279fb"/><stop offset="1" stop-color="#673abf"/></linearGradient></defs>
+  <path fill="url(#purple)" d="M56 107Q31 77 17 80q12-46 67-9 8-54 59-44l-19 68Z"/>
+  <path fill="#f54d77" d="M86 96Q48 32 13 65q14-51 62-31 41 17 42 58Z"/>
+  <path fill="#22bcb6" d="M90 101q17-75 69-58 23 6 26 38-17-18-37 17Z"/>
+  <path fill="#326391" stroke="none" d="M112 88q21-36 65-24-17 1-32 33Z"/>
+  <path fill="url(#purple)" d="M71 101Q56 1 145 21q-46 24-24 83Z"/>
+  <path d="M84 70q2-30 25-39" stroke="#e3bcff" stroke-width="5"/>
+  <g fill="#ffd246"><circle cx="16" cy="70" r="10"/><circle cx="148" cy="21" r="10"/><circle cx="184" cy="85" r="10"/></g>
+  <path fill="#ffc239" d="M39 94q61-21 122 0l-4 38q-57 21-114 0Z"/>
+  <path d="M42 106q58-20 116 0m-114 14q56 21 112 0" stroke="#fff9ab" stroke-width="4"/>
+  <path fill="#ed4e79" d="m99 87 18 25-18 25-18-25Z"/>
+  <path fill="#336fce" d="m59 99 9 13-9 13-9-13Zm82 0 9 13-9 13-9-13Z" stroke-width="3"/>
+</svg>

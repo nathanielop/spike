@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+    .bob{animation:bob 2.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.45" y2="1"><stop offset="0%" stop-color="#0dcee2"/><stop offset="33%" stop-color="#243fba"/><stop offset="67%" stop-color="#3f237b"/><stop offset="100%" stop-color="#170e4b"/></linearGradient>
+    <linearGradient id="planet" x2="0.6" y2="1"><stop offset="0%" stop-color="#fff893"/><stop offset="33%" stop-color="#ffaa4e"/><stop offset="67%" stop-color="#ff498f"/><stop offset="100%" stop-color="#642dba"/></linearGradient>
+    <g id="planet-body">
+      <circle r="12" fill="url(#planet)" stroke="#22194e" stroke-width="2"/>
+      <path d="M-6-7Q3-9 10-3M-11 1Q-4-2 6 4" stroke="#ffc295" stroke-width="2"/>
+      <path d="M-10-6C-26-4-26 8 0 7S27-5 11-6" stroke="#38216d" stroke-width="5"/>
+      <path d="M-10-6C-26-4-26 8 0 7S27-5 11-6" stroke="#ffe7ff" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#140c38" stroke-width="12"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="url(#g)" stroke-width="9"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#ceefff" stroke-width="1.8" stroke-dasharray=".4 14 1 8 .3 7"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#78faff" stroke-width="3" class="rush" pathLength="448" stroke-dasharray="8 216"/>
+  <g class="bob"><use href="#planet-body" transform="translate(91 8) rotate(-32)"/></g>
+  <g transform="translate(7 93) rotate(24) scale(.82)"><circle r="12" fill="#b7caff" stroke="#241854" stroke-width="2.5"/><path d="M0-11Q-11 1 2 11A11 11 0 0 0 0-11" fill="#6262cb"/><circle cx="-6" cy="-2" r="2.6" fill="#776bdd"/><circle cx="-3" cy="5" r="1.7" fill="#776bdd"/></g>
+  <g class="spark"><path transform="translate(15 1) scale(1.35)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#ffdf68"/><path transform="translate(99 69) scale(0.95)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(66 99) scale(1.15)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#ffd881"/><path transform="translate(1 38) scale(0.87)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+  <path d="M77 105q29 3 31-29" stroke="#ce83ff" stroke-width="2.5"/>
+</svg>

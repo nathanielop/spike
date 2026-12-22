@@ -33,6 +33,7 @@ import disk from '#src/constants/disk.js';
 import history from '#src/constants/history.js';
 import notificationsApi from '#src/constants/notifications.js';
 import pave from '#src/constants/pave.js';
+import equippedCourt from '#src/functions/equipped-court.js';
 import formatNumberWithUnit from '#src/functions/format-number-with-unit.js';
 import formatNumber from '#src/functions/format-number.js';
 import titleize from '#src/functions/titleize.js';
@@ -543,37 +544,7 @@ export default ({ reload }) => {
   }
 
   return (
-    <div className='profile-shell'>
-      {dailyRewardIsOpen && !storeIsOpen && !bet && (
-        <ClaimDailyRewardOverlay
-          onClose={closeDailyReward}
-          onClaimed={reloadProfileData}
-        />
-      )}
-      {placingBountyOnPlayer && (
-        <PlaceBountyOverlay
-          onClose={() => setPlacingBountyOnPlayer(undefined)}
-          onPlaced={reloadProfileData}
-          placingOnPlayer={placingBountyOnPlayer}
-        />
-      )}
-      {bet && (
-        <PlaceBetOverlay
-          seriesId={seriesId}
-          onPlaced={reloadProfileData}
-          onClose={() => history.replace(pathname)}
-        />
-      )}
-      {storeIsOpen && (
-        <StoreOverlay
-          player={profileData?.player ?? player}
-          onPurchase={reloadProfileData}
-          onClose={() => {
-            closeStore();
-            if (location.query?.shop) history.replace(pathname);
-          }}
-        />
-      )}
+    <div className='profile-shell' data-court={equippedCourt(profileData?.player)}>
       <ClubHeader openStore={openStore} credits={profileData?.player.credits} />
       <MobileTabBar tab={tab} setTab={setTab} />
       <div className='wrap dashboard'>
@@ -854,6 +825,36 @@ export default ({ reload }) => {
           )}
         </div>
       </div>
+      {dailyRewardIsOpen && !storeIsOpen && !bet && (
+        <ClaimDailyRewardOverlay
+          onClose={closeDailyReward}
+          onClaimed={reloadProfileData}
+        />
+      )}
+      {placingBountyOnPlayer && (
+        <PlaceBountyOverlay
+          onClose={() => setPlacingBountyOnPlayer(undefined)}
+          onPlaced={reloadProfileData}
+          placingOnPlayer={placingBountyOnPlayer}
+        />
+      )}
+      {bet && (
+        <PlaceBetOverlay
+          seriesId={seriesId}
+          onPlaced={reloadProfileData}
+          onClose={() => history.replace(pathname)}
+        />
+      )}
+      {storeIsOpen && (
+        <StoreOverlay
+          player={profileData?.player ?? player}
+          onPurchase={reloadProfileData}
+          onClose={() => {
+            closeStore();
+            if (location.query?.shop) history.replace(pathname);
+          }}
+        />
+      )}
     </div>
   );
 };

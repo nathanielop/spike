@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Hot Step</title>
+  <path fill="#ff673a" d="M44 73Q10 73 5 51l12 3Q1 33 12 11q4 17 21 22l-1-17q23 10 24 37Z"/>
+  <path fill="#ffce49" stroke="none" d="M39 66Q19 58 19 38l17 12-1-14 15 20Z"/>
+  <path fill="#faf4e5" d="M27 59q8-1 17-29l20 6-3 17 13 9 14 2q10 5 4 19H25Z"/>
+  <path fill="#ea4565" d="m27 60 16-4 5-18 13 3-3 12 13 11-8 9-16-9-11 6-10-2Z" stroke-width="3"/>
+  <path fill="#f3bf54" d="M22 73q48 6 70 1v11H22Z" stroke-width="3"/>
+  <path d="m60 49-9 2m13 5-8 3m14 2-8 5" stroke="white" stroke-width="3"/>
+  <path d="M6 78h8m-3 9h5" stroke="#de5036" stroke-width="3"/>
+</svg>

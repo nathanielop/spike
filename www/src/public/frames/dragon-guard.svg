@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .bob{animation:bob 2.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+    .pulse{animation:pulse 1.8s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.28}to{opacity:1}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="1" y2="1"><stop offset="0%" stop-color="#c3ff8b"/><stop offset="25%" stop-color="#36cc79"/><stop offset="50%" stop-color="#07826d"/><stop offset="75%" stop-color="#076159"/><stop offset="100%" stop-color="#19be6c"/></linearGradient>
+    <g id="horn">
+      <path d="M-1 9-20-10-15-2-24-5-12 13Z" stroke="#6e3720" stroke-width="1.7" fill="#ffbc48"/>
+      <path d="M-8 1-23 0-15 9-22 9-11 18-4 16Z" fill="#f05a23" stroke="#7b3019" stroke-width="1.4"/>
+      <path d="M-4 8-15 2-13 11-20 8Q-19 17-10 16L-5 19-1 12Z" fill="url(#g)" stroke="#11383c" stroke-width="1.5"/>
+      <path d="M-5 11-13 9-9 14-5 14Z" fill="#ffec6c" stroke="#1c2e29" stroke-width="1"/>
+      <path d="M-5 15Q-12 11-20 17T-32 12" stroke="#ffc955" stroke-width="1.7"/>
+    </g>
+    <g id="spines">
+      <path d="M0 21-10 13-5 29-12 25-5 43-10 41-2 62" fill="#f5ba33" stroke="#594820" stroke-width="2"/>
+      <path d="M-1 60Q7 77 0 84Q-7 93-9 79Q-9 107 25 101" fill="#138a67" stroke="#054842" stroke-width="2"/>
+    </g>
+  </defs>
+  <use href="#spines"/>
+  <use href="#spines" transform="translate(100 0) scale(-1 1)"/>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="#123233" stroke-width="13"/>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="url(#g)" stroke-width="10"/>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="#b6fa6e" stroke-width="5.6" stroke-dasharray="1 7"/>
+  <rect x="1" y="1" width="98" height="98" rx="19" stroke="#135846" stroke-width="2.6" stroke-dasharray="1 7"/>
+  <g transform="translate(50 -3)">
+    <use href="#horn"/><use href="#horn" transform="scale(-1 1)"/>
+    <path d="M-7 5 0-8 7 5 3 14 8 15 6 21H-6L-8 15-3 14Z" fill="url(#g)" stroke="#12443c" stroke-width="1.7"/>
+    <path d="M-4 17H-3M3 17H4" stroke="#15333a" stroke-width="2"/>
+    <path d="M-2 2 0-2 2 2 0 7Z" fill="#ffed88"/>
+  </g>
+  <g class="bob"><circle cx="50" cy="101" r="10" fill="#ffe98c" stroke="#bf601a" stroke-width="2"/>
+  <circle cx="50" cy="101" r="6.5" fill="#ffaa32" class="pulse"/><path transform="translate(47 98) scale(0.8)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+</svg>

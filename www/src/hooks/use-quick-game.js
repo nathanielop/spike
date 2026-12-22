@@ -1,48 +1,29 @@
-import { useEffect, useRef } from 'endr';
+import { useCallback, useRef } from 'endr';
 
 import pave from '#src/constants/pave.js';
 import loadMatch from '#src/functions/load-match.js';
-
-const { document, setTimeout, clearTimeout } = globalThis;
+import useGameUpdates from '#src/hooks/use-game-updates.js';
 
 export default (idle, onStart) => {
   const opened = useRef(new Set());
-  useEffect(() => {
-    if (!idle) return;
-    let disposed = false;
-    let timer;
-    let checking = false;
-    const check = async () => {
-      if (checking || disposed || document.hidden) return;
-      checking = true;
-      clearTimeout(timer);
+  const check = useCallback(
+    async isCurrent => {
       try {
         const { quickGame } = await pave.execute({
           query: { quickGame: { seriesId: {} } }
         });
-        if (!quickGame || disposed) return;
-        const { seriesId } = quickGame;
-        if (seriesId && !opened.current.has(seriesId)) {
-          const match = await loadMatch(seriesId);
-          if (!disposed && match && !document.hidden) {
-            opened.current.add(seriesId);
-            onStart(match);
-            return;
-          }
+        const id = quickGame?.seriesId;
+        if (!id || opened.current.has(id) || !isCurrent()) return;
+        const match = await loadMatch(id);
+        if (match && isCurrent()) {
+          opened.current.add(id);
+          onStart(match);
         }
-        timer = setTimeout(check, 4000);
       } catch {
-        if (!disposed) timer = setTimeout(check, 15000);
-      } finally {
-        checking = false;
+        return;
       }
-    };
-    check();
-    document.addEventListener('visibilitychange', check);
-    return () => {
-      disposed = true;
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', check);
-    };
-  }, [idle, onStart]);
+    },
+    [onStart]
+  );
+  useGameUpdates(check, idle);
 };

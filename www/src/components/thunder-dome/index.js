@@ -1,6 +1,8 @@
-import { useState } from 'endr';
+import { useEffect, useRef, useState } from 'endr';
 
+import MatchBackdrop from '#src/components/match-backdrop.js';
 import Keypad from '#src/components/thunder-dome/keypad.js';
+import MatchResult from '#src/components/thunder-dome/match-result.js';
 import Warrior from '#src/components/thunder-dome/warrior.js';
 import pave from '#src/constants/pave.js';
 import useAsync from '#src/hooks/use-async.js';
@@ -12,34 +14,54 @@ export default ({ matchDetails, onComplete, onExit }) => {
   const [results, setResults] = useState(series.games ?? []);
   const [game, setGame] = useState(matchDetails.game);
   const [keypadState, setKeypadState] = useState();
+  const [win, setWin] = useState();
+  const savingGame = useRef(false);
+
+  useEffect(() => {
+    if (!win || win.final) return;
+    const timer = globalThis.setTimeout(() => setWin(), 3000);
+    return () => globalThis.clearTimeout(timer);
+  }, [win]);
 
   const {
     execute: completeGame,
     error: completeGameError,
     isLoading: saving
   } = useAsync(async ({ winningTeam, losingTeam }) => {
-    const { completeGame } = await pave.execute({
-      query: {
-        completeGame: {
-          $: {
-            id: game.id,
-            losingTeamId: losingTeam.id,
-            losingTeamScore: losingTeam.score,
-            winningTeamId: winningTeam.id,
-            winningTeamScore: winningTeam.score
-          },
-          createdGame: { id: {} },
-          series: { $: { id: series.id }, id: {}, completedAt: {} }
+    if (savingGame.current) return;
+    savingGame.current = true;
+    try {
+      const { completeGame } = await pave.execute({
+        query: {
+          completeGame: {
+            $: {
+              id: game.id,
+              losingTeamId: losingTeam.id,
+              losingTeamScore: losingTeam.score,
+              winningTeamId: winningTeam.id,
+              winningTeamScore: winningTeam.score
+            },
+            createdGame: { id: {} },
+            series: {
+              $: { id: series.id },
+              id: {},
+              completedAt: {},
+              games: { id: {}, winningTeamId: {} }
+            }
+          }
         }
-      }
-    });
+      });
 
-    if (completeGame.series.completedAt) {
-      onComplete();
-      onExit();
-    } else {
-      setResults([...results, { winningTeamId: winningTeam.id }]);
-      setGame(completeGame.createdGame);
+      setResults(completeGame.series.games);
+      setWin({
+        gameId: game.id,
+        teamNumber: winningTeam.id === teamA.id ? 1 : 2,
+        gameScore: `${winningTeam.score}–${losingTeam.score}`,
+        final: !!completeGame.series.completedAt
+      });
+      if (!completeGame.series.completedAt) setGame(completeGame.createdGame);
+    } finally {
+      savingGame.current = false;
     }
   });
   useNotification(completeGameError);
@@ -55,6 +77,25 @@ export default ({ matchDetails, onComplete, onExit }) => {
   });
   useNotification(cancelGameError);
   const busy = saving || cancelGameIsLoading;
+  const wins = series.teams.map(
+    team => results.filter(g => g.winningTeamId === team.id).length
+  );
+  if (win?.final) {
+    const index = win.teamNumber - 1;
+    return (
+      <MatchResult
+        team={series.teams[index]}
+        teamNumber={win.teamNumber}
+        score={`${wins[index]}–${wins[1 - index]}`}
+        gameScore={win.gameScore}
+        onContinue={() => {
+          onComplete();
+          onExit();
+        }}
+      />
+    );
+  }
+
   return (
     <main className='scoreboard'>
       <div className='score-toolbar'>
@@ -67,20 +108,27 @@ export default ({ matchDetails, onComplete, onExit }) => {
         </button>
       </div>
       <div className='score-teams'>
+        <MatchBackdrop scene='score' paused={!!keypadState} />
         {series.teams.map((team, i) => (
           <button
             key={team.id}
             disabled={busy}
-            onclick={() =>
+            onclick={() => {
+              setWin();
               setKeypadState({
                 winningTeam: team,
                 losingTeam: i ? teamA : teamB
-              })
-            }
+              });
+            }}
           >
             <h1 className='display'>Team {i + 1}</h1>
-            <strong>
-              {results.filter(g => g.winningTeamId === team.id).length}
+            <strong
+              key={wins[i]}
+              className={
+                win?.teamNumber === i + 1 ? 'match-increment' : undefined
+              }
+            >
+              {wins[i]}
             </strong>
             <div className='warriors'>
               {team.players.map(player => (
@@ -89,6 +137,14 @@ export default ({ matchDetails, onComplete, onExit }) => {
             </div>
           </button>
         ))}
+        {win && (
+          <div className='match-round' key={win.gameId} role='status'>
+            <span>
+              Team {win.teamNumber} wins game {wins[0] + wins[1]}
+            </span>
+            <strong>{win.gameScore}</strong>
+          </div>
+        )}
       </div>
       <p>
         {saving ? 'Saving score…' : 'Select the winning team to enter scores'}

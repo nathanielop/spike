@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Break Point</title>
+  <path fill="#3b6cea" d="m9 22 36-13-6 24 9 21-14 31Q7 68 9 22Zm48-12 34 12Q94 71 49 94l13-33-9-21Z"/>
+  <path d="m18 30 15-6m47 7Q79 59 63 72" stroke="#94dbff" stroke-width="4"/>
+  <path fill="#ffcc3a" d="M52 7 21 58h23L33 92l46-54H55L70 7Z"/>
+  <path fill="#fff690" stroke="none" d="m55 11-24 42h8l21-42Z"/>
+  <path d="m11 65-5 5m79-56 5-5m-6 66 7 5" stroke="#2554c8" stroke-width="3"/>
+</svg>

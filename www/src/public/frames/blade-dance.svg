@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+    .pulse{animation:pulse 1.8s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.28}to{opacity:1}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop offset="0%" stop-color="#fff5cb"/><stop offset="33%" stop-color="#fabe5f"/><stop offset="67%" stop-color="#cc6a2e"/><stop offset="100%" stop-color="#ffe98a"/></linearGradient>
+    <linearGradient id="steel" x2="1" y2="0.12"><stop offset="0%" stop-color="#e9ffff"/><stop offset="33%" stop-color="#86bde7"/><stop offset="67%" stop-color="#d8fbff"/><stop offset="100%" stop-color="#4265af"/></linearGradient>
+    <g id="sword">
+      <path d="M0-11-7 15-5 77H5L7 15Z" fill="url(#steel)" stroke="#21314a" stroke-width="2.5"/>
+      <path d="M0-7V75L5 15Z" fill="#5175b1"/>
+      <path d="M-4 14-3 71" stroke="#fbffff" stroke-width="2" stroke-dasharray="12 44" class="rush"/>
+      <path d="M-4 81V102H4V81Z" fill="#a13247" stroke="#2d1a39" stroke-width="2"/>
+      <path d="M-3 85 3 89-3 93 3 97" stroke="#ffb44b" stroke-width="2"/>
+      <path d="M-13 71-5 74 0 69 5 74 13 71 12 80 5 80 0 85-5 80-12 80Z" fill="url(#g)" stroke="#4f2b2c" stroke-width="2"/>
+      <path d="M0 72 5 77 0 82-5 77Z" fill="#e71f5e" stroke="#802546" stroke-width="1.4"/>
+      <circle cy="104" r="5" stroke="#4d263c" fill="#fbc05b" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="11" stroke="#222447" stroke-width="9"/>
+  <rect x="1" y="1" width="98" height="98" rx="11" stroke="url(#g)" stroke-width="6"/>
+  <use href="#sword" transform="translate(1 2) scale(.97)"/>
+  <use href="#sword" transform="translate(99 2) scale(.97)"/>
+  <path d="M24 99 37 93 50 97 63 93 76 99 58 104 50 112 42 104Z" fill="url(#steel)" stroke="#243450" stroke-width="2"/>
+  <path d="M50 91 58 99 50 107 42 99Z" fill="#cc185b" stroke="#481930" stroke-width="2"/>
+  <g class="pulse"><path transform="translate(50 98) scale(0.8)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(98 23) scale(1.05)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(1 51) scale(0.95)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+</svg>

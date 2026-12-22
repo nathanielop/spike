@@ -1,20 +1,20 @@
-import { useEffect } from 'endr';
-
 import ActiveMatch from '#src/components/active-match.js';
+import useBettingDeadline from '#src/hooks/use-betting-deadline.js';
+import useGameUpdates from '#src/hooks/use-game-updates.js';
 import usePave from '#src/hooks/use-pave.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
-const { document, setInterval, clearInterval } = globalThis;
-
 export default ({ onResume }) => {
   const { player } = useRootContext();
-  const { data, error, execute, isLoading } = usePave({
+  const { data, error, execute } = usePave({
+    skip: true,
     query: {
       activeGames: {
         id: {},
         series: {
           id: {},
           bestOf: {},
+          createdAt: {},
           bettingStatus: {},
           games: { id: {}, winningTeamId: {} },
           teams: { id: {}, players: { id: {}, name: {} } }
@@ -23,20 +23,14 @@ export default ({ onResume }) => {
     }
   });
 
-  useEffect(() => {
-    if (isLoading) return;
-    const refresh = () => {
-      if (!document.hidden) execute();
-    };
-    const timer = setInterval(refresh, 30000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [execute, isLoading]);
-
+  useGameUpdates(execute);
   const games = data?.activeGames ?? [];
+  useBettingDeadline(
+    games.map(game => game.series),
+    execute
+  );
+
+  if (data && !games.length && !error && onResume) return null;
 
   return (
     <section aria-label='Active games' className='panel my-5 divide-y'>

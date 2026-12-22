@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 310">
+  <defs>
+    <pattern id="lights" width="17" height="13" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="15" height="11" rx="2" fill="#dbf4ff"/>
+      <path d="M3 3h11v7H3z" fill="#fff"/>
+    </pattern>
+    <radialGradient id="shine">
+      <stop stop-color="#dcfaff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#a6deff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#03122c" stroke-width="5" fill="none">
+    <path d="M59 73L48 310M71 73l11 237M59 105l14 18-16 19 17 20-19 21 21 22-23 24 25 25-28 27 31 29" />
+    <path d="M24 67l40 30 40-30" stroke-width="8"/>
+  </g>
+  <g transform="translate(65 44) rotate(13)">
+    <rect x="-56" y="-25" width="112" height="50" rx="4" fill="#04122f"/>
+    <rect x="-51" y="-19.5" width="102" height="39" fill="url(#lights)"/>
+    <ellipse rx="66" ry="38" fill="url(#shine)"/>
+  </g>
+</svg>

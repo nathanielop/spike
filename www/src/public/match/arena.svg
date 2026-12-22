@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#020e28" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#020e28" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#caeaff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#caeaff" stop-opacity=".56"/>
+    </linearGradient>
+    <pattern id="seats" width="23" height="16" patternUnits="userSpaceOnUse" patternTransform="skewY(9)">
+      <path d="M-1 0h25M-1 8h25" stroke="#748fc5" stroke-opacity=".42" stroke-width="2"/>
+      <path d="M2 4h6m2 0h3m4 8h4" stroke="#b0ceff" stroke-width="3"/>
+      <path d="M9 12h5" stroke="#fff" stroke-width="3"/>
+    </pattern>
+    <pattern id="halftone" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2.1" fill="#c5dafe"/>
+      <circle cx="8" cy="8" r="2.1" fill="#c5dafe"/>
+    </pattern>
+    <g id="stands">
+      <path d="M0 0h310L62 390H0z" fill="url(#halftone)" opacity=".18"/>
+      <path d="M0 62l116 42 46-11 40 20 51-10 59 27 35-3 43 32 44-12 68 24 43 1 55 1v78H0z" fill="#091533" opacity=".43"/>
+      <path d="M0 64l218 70 28 27 198 38 156-3v53H0z" fill="#071531" opacity=".7"/>
+      <path d="M0 88l207 56 27 28 201 35 165-3v34H0z" fill="url(#seats)" opacity=".7"/>
+      <path d="M0 79l214 59 29 28 199 36 158-3" fill="none" stroke="#e2ecff" stroke-width="3" opacity=".7"/>
+      <path d="M0 165l481 58 119 1v18H0z" fill="#04122b" opacity=".92"/>
+      <path d="M0 171l530 59" fill="none" stroke="#b5dcff" stroke-width="4" stroke-dasharray="36 4 85 3" opacity=".69"/>
+      <path d="M18 99l158 40m-170-9 132 28m174 35 67 10" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <path d="M0 18l262 88 16 23L0 49z" fill="#020b22" opacity=".75"/>
+      <path d="M0 55l284 79" stroke="#b6dfff" stroke-width="2" opacity=".75"/>
+      <path d="M0 65l278 75" stroke="#e1faff" stroke-width="5" stroke-dasharray="38 12"/>
+    </g>
+    <g id="pitch" fill="none" stroke="#b0d7ff">
+      <path d="M494 241L-24 350M630 241L213 390M650 241l-33 149M682 241l413 149M728 241l495 68M0 264h1200M0 306h1200" stroke-width="1.4" opacity=".37"/>
+      <ellipse cx="600" cy="301" rx="453" ry="52" stroke-width="3"/>
+      <ellipse cx="600" cy="301" rx="312" ry="30" stroke-width="1.5" stroke-dasharray="14 9"/>
+      <path d="M-10 348Q610 443 1210 348" stroke-width="4"/>
+      <path d="M0 242h1200" stroke-width="3"/>
+    </g>
+  </defs>
+  <path d="M0 0h1200v236H0z" fill="url(#haze)"/>
+  <use href="#stands"/>
+  <use href="#stands" transform="translate(1200) scale(-1 1)"/>
+  <path d="M0 237h1200v153H0z" fill="url(#floor)"/>
+  <use href="#pitch" opacity=".64"/>
+  <path d="M0 274l422-23L0 291m1200 37-464 46 464-30" fill="#c7efff" opacity=".13"/>
+</svg>

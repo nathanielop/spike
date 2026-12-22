@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Deep End</title>
+  <path fill="#8258ed" d="M19 52Q8 6 50 6t31 46q9 8 10-3 11 8 1 19-6 6-16 2 9 11 15 7-8 21-29 2-2 17-12 16-11-1-12-16-23 18-29-2 10 3 15-7-24 7-21-22Q13 61 19 52Z"/>
+  <path fill="#ba91ff" stroke="none" d="M23 35q1-21 26-23 19 3 24 16-27-11-50 7"/>
+  <g fill="#fff"><ellipse cx="36" cy="44" rx="10" ry="13"/><ellipse cx="64" cy="44" rx="10" ry="13"/></g>
+  <path d="M39 45v3m22-3v3" stroke-width="7"/>
+  <ellipse cx="50" cy="63" rx="7" ry="6" fill="#ff90cb" stroke-width="3"/>
+  <path d="M19 80h1m58-1h1M50 84v1" stroke="#ff9bce" stroke-width="5"/>
+</svg>

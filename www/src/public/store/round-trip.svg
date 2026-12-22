@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Round Trip</title>
+  <defs><linearGradient id="lime" x2=".6" y2="1"><stop stop-color="#f0ff92"/><stop offset="1" stop-color="#81d829"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="35" fill="url(#lime)"/>
+  <g transform="rotate(34 50 50)" stroke-width="3.5">
+  <path d="M16 50h68M50 16v68M26 25q40 26 0 50m48-50Q34 51 74 75"/>
+  </g>
+  <path d="M24 32Q-9 29 11 48t67 25q26-3 1-34l4 13q11 15-7 12T17 43q-9-7 2-5Z" fill="#9bbcff" stroke-width="3"/>
+  <path d="m74 6 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#fff3ab" stroke-width="2.8"/>
+  <path d="M12 72h8m-4-4v8" stroke="#5875c1" stroke-width="3"/>
+</svg>

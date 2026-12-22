@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 
 export default {
   type: 'root',
@@ -37,7 +38,10 @@ export default {
     }
 
     const id = createId();
-    await load.tx.insert({ id, seriesId, createdAt: new Date() }).into('games');
+    await load.tx.transaction(async tx => {
+      await tx.insert({ id, seriesId, createdAt: new Date() }).into('games');
+      await notifyGameChange(tx);
+    });
 
     return { createdGame: { id } };
   }

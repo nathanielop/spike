@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Pond Club</title>
+  <defs><linearGradient id="frog" x2="0" y2="1"><stop stop-color="#b9f887"/><stop offset="1" stop-color="#30bd86"/></linearGradient></defs>
+  <path fill="url(#frog)" d="M15 125Q6 97 34 65 21 18 58 15q25-3 31 25 14-2 22 0 6-28 31-25 37 3 24 50 28 32 19 60l-26 14-13-21H54l-13 21Z"/>
+  <g fill="#fffbe5"><circle cx="58" cy="43" r="20"/><circle cx="142" cy="43" r="20"/></g>
+  <g fill="#121d39" stroke="none"><circle cx="62" cy="44" r="12"/><circle cx="138" cy="44" r="12"/></g>
+  <path d="M62 39h1m75 0h1" stroke="white" stroke-width="7"/>
+  <path fill="#e5ffae" d="M30 123q13-25 70-25t70 25l-14 19q-56-19-112 0Z"/>
+  <path d="M89 75q11 13 22 0" stroke-width="5"/>
+  <path d="M48 83h12m80 0h12" stroke="#ff8395" stroke-width="9"/>
+  <path d="M85 54h3m24 0h3" stroke-width="4"/>
+  <path d="M26 110q1-10 7-18" stroke="#e8ffb0" stroke-width="4"/>
+</svg>

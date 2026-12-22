@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+    .flash{animation:arc 2.5s ease-in-out infinite}@keyframes arc{0%,26%,38%,100%{opacity:.38}29%,35%,42%,60%{opacity:1}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="1" y2="1"><stop offset="0%" stop-color="#acfaff"/><stop offset="33%" stop-color="#16befb"/><stop offset="67%" stop-color="#3339e4"/><stop offset="100%" stop-color="#57d9ff"/></linearGradient>
+    <path id="wire" d="M13 1h14l4 4h11l4-4h22l5-4h13"/>
+    <g id="bolt">
+      <path d="M12 13-12 54H-1L-9 86 16 41H4Z" fill="#1632d8" stroke="#0b165a" stroke-width="3"/>
+      <path d="M12 11-9 51H2L-9 86 13 44H1Z" fill="#03f9ff"/>
+      <path d="M9 20-5 48H5L-3 68 10 46H-1Z" fill="#fff"/>
+      <path class="flash" d="M-9 17-4 28-7 32 1 39M14 51 10 60 14 63 7 72" stroke="#3ce6ff" stroke-width="2.5"/>
+    </g>
+    <g id="terminal">
+      <path d="M-5 16V7L7-5H26L18 4H9L1 12V21Z" stroke="#101951" fill="url(#g)" stroke-width="2"/>
+      <path d="M0 10 10 0H18" stroke="#dbffff" stroke-width="2"/>
+      <circle cx="7" cy="4" r="2.6" stroke="#1434a5" fill="#fff"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="11" stroke="#0c1744" stroke-width="10"/>
+  <rect x="1" y="1" width="98" height="98" rx="11" stroke="url(#g)" stroke-width="7"/>
+  <rect x="1" y="1" width="98" height="98" rx="11" stroke="#fff" stroke-width="2" class="rush" pathLength="448" stroke-dasharray="21 91"/>
+  <use href="#terminal" transform="rotate(0 50 50)"/>
+  <use href="#terminal" transform="rotate(90 50 50)"/>
+  <use href="#terminal" transform="rotate(180 50 50)"/>
+  <use href="#terminal" transform="rotate(270 50 50)"/>
+  <use href="#bolt" transform="rotate(0 50 50)"/>
+  <use href="#bolt" transform="rotate(180 50 50)"/>
+  <use href="#wire" stroke="#132d89" stroke-width="2"/>
+  <use href="#wire" transform="rotate(180 50 50)" stroke="#132d89" stroke-width="2"/>
+  <g class="flash" fill="#edffff" stroke="#0d3b9d"><circle cx="44" cy="3" r="3.5"/><circle cx="56" cy="97" r="3.5"/></g>
+</svg>

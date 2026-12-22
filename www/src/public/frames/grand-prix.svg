@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.2" y2="1"><stop offset="0%" stop-color="#ff6636"/><stop offset="33%" stop-color="#e72135"/><stop offset="67%" stop-color="#af1830"/><stop offset="100%" stop-color="#ff4424"/></linearGradient>
+    <pattern id="checks" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-15)"><path d="M0 0H12V12H0Z" fill="#fff"/><path d="M0 0H6V6H0ZM6 6H12V12H6Z" fill="#131a33"/></pattern>
+    <g id="racer">
+      <path d="M-6 15 9-5H49L40 6H14L-6 33Z" fill="url(#checks)" stroke="#171b31" stroke-width="2"/>
+      <path d="M-3 44 7 34M-3 56 7 46M-3 68 7 58" stroke="#fdf9dd" stroke-width="4" stroke-linecap="square"/>
+      <path d="M-3 79-3 91 10 103H25" stroke="#181934" stroke-width="4"/>
+      <path d="M18 100H38" stroke="#ffdf50" stroke-width="5"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="#101930" stroke-width="12"/>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="url(#g)" stroke-width="9"/>
+  <use href="#racer" transform="rotate(0 50 50)"/>
+  <use href="#racer" transform="rotate(180 50 50)"/>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="#fff1a3" stroke-width="2.4" stroke-dasharray="12 100" pathLength="448" class="rush"/>
+  <path d="M-12 47-2 28M-12 66-8 59M-9 91-9 76M112 53 102 72M112 34 108 41M109 9 109 24" stroke="#f52d20" stroke-width="3"/>
+</svg>

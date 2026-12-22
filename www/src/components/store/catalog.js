@@ -1,9 +1,10 @@
 import { useState } from 'endr';
 
 import Input from '#src/components/input.js';
+import FeaturedSet from '#src/components/store/featured-set.js';
 import ItemCard from '#src/components/store/item-card.js';
 
-export default ({ items, credits, cart, owned, onSelect }) => {
+export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
   const [filters, setFilters] = useState({});
   const [showFilters, setShowFilters] = useState(false);
   const update = change => setFilters({ ...filters, ...change });
@@ -18,10 +19,10 @@ export default ({ items, credits, cart, owned, onSelect }) => {
   } = filters;
   const cost = item => item.discountedPrice ?? item.price;
   const categories = {
+    avatarEffect: 'Frames',
     hat: 'Hats',
     badge: 'Badges',
-    avatarEffect: 'Frames',
-    theme: 'Themes'
+    theme: 'Courts'
   };
   const results = items
     .filter(
@@ -31,7 +32,7 @@ export default ({ items, credits, cart, owned, onSelect }) => {
         (!affordable || cost(item) <= credits) &&
         (min === '' || cost(item) >= Number(min)) &&
         (max === '' || cost(item) <= Number(max)) &&
-        item.name.toLowerCase().includes(search.trim().toLowerCase())
+        [item.name, item.description].some(value => value?.toLowerCase().includes(search.trim().toLowerCase()))
     )
     .sort((a, b) => {
       if (a.isForSale !== b.isForSale) return a.isForSale ? -1 : 1;
@@ -42,12 +43,16 @@ export default ({ items, credits, cart, owned, onSelect }) => {
         b.createdAt.slice(0, 10).localeCompare(a.createdAt.slice(0, 10)) ||
         Object.keys(categories).indexOf(a.type) -
           Object.keys(categories).indexOf(b.type) ||
-        cost(a) - cost(b)
+        (a.type === 'avatarEffect' ? Number(!!b.attributes.frame) - Number(!!a.attributes.frame) : 0) ||
+        cost(b) - cost(a) || a.name.localeCompare(b.name)
       );
     });
   const hasFilters = min !== '' || max !== '' || affordable || unowned || sort;
   return (
     <>
+      {!type && !search.trim() && !hasFilters && !showFilters && (
+        <FeaturedSet items={items} player={player} cart={cart} owned={owned} onAdd={onAdd} onSelect={onSelect} />
+      )}
       <div className='store-tools'>
         <div className='store-types'>
           {Object.entries({ '': 'All gear', ...categories }).map(
@@ -56,9 +61,13 @@ export default ({ items, credits, cart, owned, onSelect }) => {
                 <button
                   key={label}
                   aria-pressed={String(type === value)}
-                  onclick={() => update({ type: value })}
+                  onclick={event => {
+                    event.currentTarget.closest('.store-body').scrollTop = 0;
+                    update({ type: value });
+                  }}
                 >
                   {label}
+                  <span>{value ? items.filter(i => i.type === value).length : items.length}</span>
                 </button>
               )
           )}
@@ -149,6 +158,12 @@ export default ({ items, credits, cart, owned, onSelect }) => {
             Hide owned
           </label>
           <button onclick={() => setFilters({})}>Reset</button>
+        </div>
+      )}
+      {(hasFilters || search) && (
+        <div className='store-results'>
+          <span role='status'>{results.length} {results.length === 1 ? 'item' : 'items'}</span>
+          <button className='subtle' onclick={() => setFilters({ type })}>Clear filters</button>
         </div>
       )}
       {results.length ? (

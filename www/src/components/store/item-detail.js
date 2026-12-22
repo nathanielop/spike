@@ -1,7 +1,6 @@
-import ItemPreview from '#src/components/item-preview.js';
 import ItemCard from '#src/components/store/item-card.js';
 import Price from '#src/components/store/price.js';
-import UserAvatar from '#src/components/user-avatar.js';
+import TryOn from '#src/components/store/try-on.js';
 import formatNumber from '#src/functions/format-number.js';
 import titleize from '#src/functions/titleize.js';
 
@@ -15,13 +14,6 @@ export default ({
   onToggle,
   onEdit
 }) => {
-  const preview = {
-    ...player,
-    items: [
-      ...(player.items ?? []).filter(entry => entry.item.type !== item.type),
-      { item, isEquipped: true }
-    ]
-  };
   const similar = items
     .filter(
       other =>
@@ -35,30 +27,16 @@ export default ({
   return (
     <>
       <div className='store-feature'>
-        <div className='store-preview'>
-          {item.type === 'theme' ? (
-            <ItemPreview item={item} />
-          ) : (
-            <UserAvatar
-              player={preview}
-              showItems
-              resetShadow
-              className='w-32 h-32'
-              textClassName='text-4xl'
-            />
-          )}
-          <small>
-            {item.type === 'theme' ? 'Item preview' : 'On your avatar'}
-          </small>
-        </div>
+        <TryOn player={player} items={[...cart, item]} caption={cart.some(other => other.type !== item.type) ? 'With your cart' : 'On your profile'} />
         <div className='store-info'>
           <small>
-            {item.type === 'avatarEffect' ? 'Frame' : titleize(item.type)}
+            {item.type === 'avatarEffect' ? 'Frame' : item.type === 'theme' ? 'Court' : titleize(item.type)}
             {item.limitedTo != null &&
               ` · Limited to ${formatNumber(item.limitedTo)}`}
           </small>
           <h3>{item.name}</h3>
           {item.description && <p className='muted'>{item.description}</p>}
+          {item.attributes.court && <p className='muted'>Changes your profile backdrop and match room.</p>}
           <div className='flex items-center flex-wrap gap-3'>
             <Price item={item} />
             {cost < item.price && (

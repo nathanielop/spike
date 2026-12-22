@@ -1,0 +1,25 @@
+display_information:
+  name: JTSpike
+  description: Organize 2v2 roundnet matches in Slack.
+features:
+  bot_user:
+    display_name: JTSpike
+    always_online: false
+  slash_commands:
+    - command: /qg
+      url: https://api.jtspike.com/slack/commands
+      description: Start or join a quick game in this channel
+      usage_hint: "[leave]"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - users:read
+      - users:read.email
+settings:
+  interactivity:
+    is_enabled: true
+    request_url: https://api.jtspike.com/slack/actions
+  socket_mode_enabled: false

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Air Mail</title>
+  <defs><g id="fly"><path fill="#e5f5ff" d="M34 44 5 21q-3 15 10 23l-9-1q-2 12 15 15l-8 2q5 14 28 10Z"/><path d="m16 44 13 6m-7 8 11 2" stroke="#809ad5" stroke-width="3"/></g></defs>
+  <use href="#fly"/><use href="#fly" transform="translate(100) scale(-1 1)"/>
+  <circle cx="50" cy="54" r="26" fill="#ffb82e"/>
+  <path d="M25 54h50M50 28v51M33 35q23 19 0 38m34-38Q44 54 67 73" stroke-width="3"/>
+  <path d="M42 37q-8 3-10 11" stroke="#fff4ad"/>
+  <path fill="#fff17c" d="m50 4 4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" stroke-width="3"/>
+</svg>

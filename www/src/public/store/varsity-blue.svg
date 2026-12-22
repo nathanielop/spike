@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Varsity Blue</title>
+  <defs><linearGradient id="blue" x2=".4" y2="1"><stop stop-color="#5784ff"/><stop offset="1" stop-color="#14318c"/></linearGradient></defs>
+  <ellipse cx="89" cy="28" rx="12" ry="6" fill="#ffbe50"/>
+  <path fill="url(#blue)" d="M19 108q-1-76 67-77 57-5 72 65l-26 31-86-2Z"/>
+  <path d="M30 78q12-30 45-37" stroke="#83b6ff" stroke-width="4"/>
+  <path d="M85 33Q44 56 57 100m30-67q38 8 44 58" stroke="#122558" stroke-width="3"/>
+  <path fill="#ffd35e" d="m90 46 9 14 18 2-14 12 4 16-17-8-15 8 2-17-12-11 17-2Z" stroke-width="3"/>
+  <path fill="#b68c65" d="M26 110q40-7 119-1l42 14q-35 34-105 11Z"/>
+  <path fill="#ffebbb" d="M19 101q72-16 135-9l36 25q3 18-43 7L81 111l-62 4Z"/>
+  <path d="M92 101q32 1 79 14" stroke="#cf9e65" stroke-dasharray="5 5" stroke-width="3"/>
+  <path d="M41 88h4m94-9h4" stroke="#a4c5ff" stroke-width="4"/>
+</svg>

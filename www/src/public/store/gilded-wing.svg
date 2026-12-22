@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Gilded Wing</title>
+  <defs>
+  <linearGradient id="gold" x2=".15" y2="1"><stop stop-color="#fff7ae"/><stop offset=".55" stop-color="#ffc13d"/><stop offset="1" stop-color="#e57726"/></linearGradient>
+  <g id="wing">
+  <path fill="#fff2c5" d="M88 108C42 90 27 46 7 17q-4 38 16 57L9 69q9 32 31 36l-12 2q18 29 56 19Z"/>
+  <path fill="#d1c2ec" stroke="none" d="M24 53q21 34 55 50L29 82l15 14 27 12-33-2 21 12 20 2Z"/>
+  <path d="M22 73q21 17 43 23m-25 9 29 8" stroke-width="4"/>
+  <path fill="url(#gold)" d="m77 124-21-21 1-24-16-24 28 14 24 35Z"/>
+  <path fill="#fffcc1" stroke="none" d="m50 63 16 10 11 18Z"/>
+  </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(200) scale(-1 1)"/>
+  <path fill="url(#gold)" d="m47 94 53 19 53-19-5 25-48 21-48-21Z"/>
+  <path d="m55 109 45 19 45-19" stroke="#fff097" stroke-width="4"/>
+  <path fill="#ffcb39" d="m100 52 8 17 15-6-4 20 15 7-11 18-23 37-23-37-11-18 15-7-4-20 15 6Z"/>
+  <circle cx="100" cy="98" r="21" fill="#ff7951"/><path d="M88 94q6-13 17-9" stroke="#fff6b5"/><path d="M101 111q8-1 11-10" stroke="#b84338"/>
+</svg>

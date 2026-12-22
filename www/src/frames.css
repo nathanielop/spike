@@ -1,0 +1,34 @@
+.avatar-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+
+.avatar-frame > img.avatar-frame-art {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  max-width: none;
+  max-height: none;
+  filter: none;
+  border-radius: 0;
+  object-fit: fill;
+}
+
+.avatar-frame-fallback {
+  position: absolute;
+  inset: 0;
+  border: 3px double #5079e5;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-frame {
+    animation: none !important;
+    transition: none !important;
+  }
+}

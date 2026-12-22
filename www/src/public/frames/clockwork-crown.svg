@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .turn{animation:turn 10s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes turn{to{transform:rotate(360deg)}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.7" y2="1"><stop offset="0%" stop-color="#fff3b2"/><stop offset="25%" stop-color="#d99e3e"/><stop offset="50%" stop-color="#905225"/><stop offset="75%" stop-color="#fcdc7a"/><stop offset="100%" stop-color="#b17235"/></linearGradient>
+    <g id="cog">
+      <g class="turn">
+        <circle r="11" stroke="#392644" stroke-width="5" stroke-dasharray="3.6 3.31" stroke-linecap="butt"/>
+        <circle r="10" stroke="#f5c768" stroke-width="5" stroke-dasharray="3.2 3.08" stroke-linecap="butt"/>
+        <circle r="8.8" fill="#67432f" stroke="#eeb35a" stroke-width="3"/>
+        <path d="M-7 0H7M0-7V7" stroke="#eab764" stroke-width="2.3"/>
+        <circle r="3.6" stroke="#ffc34e" fill="#278bcb" stroke-width="1.6"/>
+      </g>
+    </g>
+    <g id="post">
+      <path d="M-4 22H7V32L4 35V65L7 68V78H-4V68L-2 65V35L-4 32Z" fill="url(#g)" stroke="#4b3029" stroke-width="2"/>
+      <path d="M1 36V64M-2 25H5M-2 72H5" stroke="#fff6b2" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="#35223a" stroke-width="11"/>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="url(#g)" stroke-width="8"/>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="#503424" stroke-width="2.8" stroke-dasharray="1 5"/>
+  <use href="#post"/>
+  <use href="#post" transform="translate(100 0) scale(-1 1)"/>
+  <use href="#cog" transform="translate(6 94)"/>
+  <use href="#cog" transform="translate(94 94)"/>
+  <use href="#cog" transform="translate(5 5) scale(.82)"/>
+  <use href="#cog" transform="translate(95 5) scale(.82)"/>
+  <path d="M29-8 41-2 50-13 59-2 71-8 65 7H35Z" stroke="#442235" fill="url(#g)" stroke-width="2.5"/>
+  <path d="M35 7H65" stroke="#ffe995" stroke-width="3"/>
+  <path d="M50-8 56-1 50 6 44-1Z" fill="#147acf" stroke="#4c3023" stroke-width="1.5"/>
+  <g class="spark"><path transform="translate(50 -2) scale(0.82)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(82 99) scale(0.7)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+  <use href="#cog" transform="translate(50 99) scale(.69)"/>
+</svg>

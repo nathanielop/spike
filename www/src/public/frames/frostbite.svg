@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .snow{animation:snow 3.8s linear infinite}@keyframes snow{from{opacity:0;transform:translateY(-16px)}22%,65%{opacity:1}to{opacity:0;transform:translateY(17px)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.3" y2="1"><stop offset="0%" stop-color="#f8feff"/><stop offset="25%" stop-color="#77e9fe"/><stop offset="50%" stop-color="#4287df"/><stop offset="75%" stop-color="#83effc"/><stop offset="100%" stop-color="#e9feff"/></linearGradient>
+    <g id="ice">
+      <path d="M-5 30-10 17-6 20-8-8 8 1 15-13 19 1 33-5 25 7 9 9 1 24Z" fill="url(#g)" stroke="#2767b3" stroke-width="2"/>
+      <path d="M-8-8 5 8-2 5ZM15-13 15 5 9 7ZM33-5 22 5H17Z" fill="#f4ffff"/>
+      <path d="M1 21 1 1 8 8ZM15-11 19 2 15 5Z" fill="#5680dc"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="#18418d" stroke-width="9"/>
+  <rect x="1" y="1" width="98" height="98" rx="10" stroke="url(#g)" stroke-width="6"/>
+  <use href="#ice" transform="rotate(0 50 50)"/>
+  <use href="#ice" transform="rotate(180 50 50)"/>
+  <use href="#ice" transform="translate(100 0) scale(-1 1)"/>
+  <use href="#ice" transform="translate(0 100) scale(1 -1)"/>
+  <path d="M29 3 32 17 37 3 46 5 50 13 54 4H60L63 21 68 3Z" fill="url(#g)" stroke="#377bba" stroke-width="1.5"/>
+  <path d="M23 1H77" stroke="#f2ffff" stroke-width="4"/>
+  <g class="spark"><path transform="translate(3 4) scale(1.15)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(95 91) scale(1.15)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><path transform="translate(44 99) scale(1)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+  <g class="snow" fill="#eaffff" stroke="#54aed6" stroke-width=".8"><circle cx="105" cy="43" r="2.4"/><circle cx="95" cy="31" r="1.7"/><circle cx="-4" cy="65" r="2.7"/><circle cx="8" cy="42" r="2"/></g>
+</svg>

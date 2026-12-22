@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+
+    .split{animation:split 3.2s steps(1) infinite}.jitter{animation:jitter 2.8s steps(1) infinite}@keyframes split{30%,69%{transform:translate(3px,-2px)}40%,77%{transform:translate(-1px,1px)}}@keyframes jitter{18%,78%{transform:translateY(-5px)}25%,81%{transform:translateY(9px)}41%,84%{transform:none}}
+    }
+  </style>
+  <defs>
+    <path id="trace" d="M18 0H87L100 13V86L86 100H14L0 86V15L15 0Z" stroke-width="6" stroke-linecap="square"/>
+  </defs>
+  <use href="#trace" stroke="#ff246d" x="-4" y="3" class="split"/>
+  <use href="#trace" stroke="#00d8fb" x="4" y="-3"/>
+  <use href="#trace" stroke="#171331"/>
+  <path d="M0 45V15L15 0H45M55 100H85L100 85V56" stroke="#fbf8ff" stroke-width="2.2"/>
+  <g class="jitter">
+    <path d="M-9 32H8M74 5H94M92 59H108M12 96H28" stroke="#00f0ff" stroke-width="5" stroke-linecap="square"/>
+    <path d="M-3 36H12M70-1H97M96 65H110M8 102H23" stroke="#ff1763" stroke-width="4" stroke-linecap="square"/>
+    <path d="M-11 39H3M-5 29H12M93 66H102M84 53H105" stroke="#3735af" stroke-width="2"/>
+  </g>
+  <path d="M-6 77V88L12 106H28M72-6H89L106 11V26" stroke="#ffe952" stroke-width="3"/>
+</svg>

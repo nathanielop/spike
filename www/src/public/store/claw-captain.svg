@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Claw Captain</title>
+  <defs>
+  <g id="claw">
+  <path fill="#ec4e46" d="M66 100 31 83 23 58l19-12 15 26 23 5Z"/>
+  <path fill="#ff795b" d="M17 71Q-6 47 24 13l8 24L53 19q20 31-10 56Z"/>
+  <path fill="#c6334c" stroke="none" d="M16 61q19-4 37-22-2 18-12 30l-19-1Z"/>
+  <path d="M19 34q-5 7-5 14" stroke="#ffeaa4"/>
+  <path fill="#fa5d43" d="m62 117-35-6-17 14 24-3 25 12Z"/>
+  </g>
+  </defs>
+  <use href="#claw"/><use href="#claw" transform="translate(200) scale(-1 1)"/>
+  <path fill="#ff784c" d="M36 121 24 93l16 3q10-39 60-39t60 39l16-3-12 28Z"/>
+  <g fill="#fff3ca"><circle cx="75" cy="58" r="18"/><circle cx="125" cy="58" r="18"/></g>
+  <path d="m59 39 23 6m59-6-23 6" stroke-width="6"/>
+  <path d="M78 59v4m44-4v4" stroke-width="10"/>
+  <path d="M85 86q15 8 30 0" stroke-width="4"/>
+  <path d="M59 87h5m72 0h5" stroke="#df3146" stroke-width="7"/>
+  <path fill="#f94e38" d="M34 115q66-21 132 0l-4 21q-62 14-124 0Z"/>
+  <path fill="#ffc979" d="M50 129q50-13 100 0l-2 7q-48 10-96 0Z" stroke-width="3"/>
+</svg>

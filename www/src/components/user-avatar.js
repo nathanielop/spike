@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 
+import AvatarFrame from '#src/components/avatar-frame.js';
 import CrosshairIcon from '#src/components/icons/crosshair.js';
 
 export default ({
@@ -52,18 +53,12 @@ export default ({
         src={player.avatarUrl}
         alt=''
       />
-      {showItems && borderItem && (
-        <div
-          className={clsx(
-            'absolute z-10 inset-0',
-            !resetRounding && 'rounded-xl'
-          )}
-          style={borderItem.attributes}
-        />
-      )}
+      {showItems && borderItem && <AvatarFrame item={borderItem} />}
       {showItems && badgeItem && (
-        <div className='absolute p-1 text-xs shadow bg-white z-10 w-[min(40%,2rem)] h-[min(40%,2rem)] flex items-center justify-center -top-[min(20%,1rem)] -left-[min(20%,1rem)] rounded-full'>
-          {badgeItem.attributes.children}
+        <div className='avatar-badge'>
+          {badgeItem.attributes.src ? (
+            <img alt='' src={`/store/${badgeItem.attributes.src}`} />
+          ) : badgeItem.attributes.children}
         </div>
       )}
       {showItems && hatItem && (

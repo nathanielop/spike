@@ -97,6 +97,10 @@ export default {
     builds: {
       'src/entry.js': { base: 'src', dir: 'dist' },
       'src/index.css': { base: 'src', dir: 'dist' },
+      'src/inventory.css': { base: 'src', dir: 'dist' },
+      'src/frames.css': { base: 'src', dir: 'dist' },
+      'src/match-motion.css': { base: 'src', dir: 'dist' },
+      'src/courts.css': { base: 'src', dir: 'dist' },
       'src/store.css': { base: 'src', dir: 'dist' }
     },
     manifestPath: 'dist/manifest.json'

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Apex Circuit</title>
+  <defs>
+  <linearGradient id="glass" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#e5ffff"/><stop offset=".23" stop-color="#23e1ff"/><stop offset=".56" stop-color="#5368f6"/><stop offset=".85" stop-color="#8344e7"/><stop offset="1" stop-color="#ff5cac"/></linearGradient>
+  <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#5f6ac9"/><stop offset=".65" stop-color="#273062"/><stop offset="1" stop-color="#17192f"/></linearGradient>
+  </defs>
+  <path fill="#182039" d="M55 51 19 41l8 20 25 15M56 97l-40-5 16 24 33 5Z"/>
+  <path fill="url(#shell)" d="M32 101Q20 26 82 14t87 40l9 35 10 22-8 23-94 12-22-21-25-5Z"/>
+  <path fill="#fc4c8e" stroke="none" d="m35 91 28-36 38-13 23-23q9 3 17 8l-19 25-50 14-37 45Z"/>
+  <path d="m34 77 22-30 39-14 15-17" stroke="#3cf7f3" stroke-width="7"/>
+  <path fill="#161c37" d="M92 55q31-17 78-5l10 42-72 17-28-19Z"/>
+  <path fill="url(#glass)" d="M98 59q40-11 74-5l7 31-70 17-22-16Z"/>
+  <path fill="#f7fdff" stroke="none" opacity=".76" d="M117 58h12l-17 37-9-7Zm18-1h6l-15 34-6 2Z"/>
+  <path stroke="#40eef9" stroke-width="5" d="m111 111 70-17"/>
+  <path fill="#363e79" d="m87 111 34 20 65-13-6 16-94 12-22-21Z"/>
+  <path fill="#ff4e94" stroke="none" d="m105 119 74-16 5 8-61 13Z"/>
+  <path stroke="#99eeff" stroke-width="3" d="m126 135 7-1m3-1 7-1m3-1 7-1"/>
+  <circle cx="70" cy="89" r="24" fill="#333f77"/><circle cx="70" cy="89" r="15" fill="#101a34" stroke="#63f8f5" stroke-width="4"/>
+  <path fill="#fff" stroke="none" d="m62 91 14-12-4 8h6L64 99l4-8Z"/>
+  <path d="M47 45q16-20 45-23" stroke="#acb5ff" stroke-width="4"/>
+</svg>

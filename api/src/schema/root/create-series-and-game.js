@@ -7,6 +7,7 @@ import getPlayerRank from '#src/functions/get-player-rank.js';
 import getSeriesOdds from '#src/functions/get-series-odds.js';
 import groupBy from '#src/functions/group-by.js';
 import indexBy from '#src/functions/index-by.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 import postToSlack from '#src/functions/post-to-slack.js';
 import titleize from '#src/functions/titleize.js';
 import unique from '#src/functions/unique.js';
@@ -146,6 +147,7 @@ export default {
           }))
         )
         .into('seriesTeamMembers');
+      await notifyGameChange(tx);
     });
 
     if (shouldNotify !== false) {

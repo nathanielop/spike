@@ -1,16 +1,12 @@
-import { useEffect } from 'endr';
-
 import ActiveGames from '#src/components/active-games.js';
 import formatNumber from '#src/functions/format-number.js';
+import useGameUpdates from '#src/hooks/use-game-updates.js';
 
 export default ({ bets, refresh }) => {
-  useEffect(() => {
-    if (!bets.some(bet => bet.isActive)) return;
-    const timer = globalThis.setInterval(() => {
-      if (!globalThis.document.hidden) refresh();
-    }, 30000);
-    return () => globalThis.clearInterval(timer);
-  }, [bets, refresh]);
+  useGameUpdates(
+    refresh,
+    bets.some(bet => bet.isActive)
+  );
 
   return (
     <div className='space-y-4'>

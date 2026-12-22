@@ -26,7 +26,7 @@ export default () => {
       }
       await pave.execute({ query: { deletePasskey: { $: { id: key.id } } } });
     } else {
-      await passkey(name.trim() || 'My passkey');
+      await passkey({ name: name.trim() || 'My passkey' });
       setName('');
     }
     await refresh();

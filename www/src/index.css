@@ -141,8 +141,7 @@ a {
   width: 47px;
   margin-right: 6px;
 }
-.brand span,
-.poster-title span {
+.brand span {
   color: var(--lime);
 }
 .muted {
@@ -224,14 +223,20 @@ a {
   position: absolute;
   z-index: -1;
   width: 100%;
+  max-height: 78%;
+  object-fit: cover;
+  object-position: center 33%;
   bottom: 0;
   right: 0;
 }
-.poster-title {
-  font-size: clamp(86px, min(10vw, 17vh), 180px);
-  line-height: 0.84;
-  letter-spacing: -0.025em;
-  margin: clamp(38px, 7vh, 100px) 0 0 -0.025em;
+.poster .brand {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(20px, 15vh - 4vw, 180px);
+  font-size: clamp(80px, min(13vw, 19vh), 230px);
+}
+.poster .brand img {
+  display: none;
 }
 .auth-body {
   display: grid;
@@ -268,11 +273,6 @@ a {
 .auth-form .primary {
   font-size: 16px;
   margin-top: 4px;
-}
-.auth-form .primary span,
-.setup .primary span {
-  font-size: 21px;
-  line-height: 1;
 }
 .auth-form a,
 .subtle {
@@ -368,7 +368,7 @@ a {
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--navy) 8%, #101a30ec 27%, transparent 68%),
+    linear-gradient(90deg, var(--navy) max(16%, 100% - 460px), transparent max(76%, 100% - 260px)),
     url('/court.svg') right 42% / 460px auto no-repeat,
     linear-gradient(112deg, #101a30 36%, #1b4094 71%);
 }
@@ -391,13 +391,18 @@ a {
   font-size: 15px;
 }
 .panel,
-.player-card,
 .item-card,
 .profile-content .bg-white.border.rounded {
   background: white;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 2px 4px #14234604;
+  border-radius: 12px;
+}
+.room .banner {
+  padding-block: 20px;
+  margin-bottom: 24px;
+}
+.room .banner h1 {
+  margin-bottom: 0;
 }
 .room-grid {
   display: grid;
@@ -434,38 +439,33 @@ a {
 }
 .player-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr));
+  column-gap: 12px;
 }
 .player-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: center;
+  align-content: center;
+  column-gap: 18px;
   min-width: 0;
-  padding: 24px 8px 15px;
-  transition:
-    box-shadow 0.16s,
-    border-color 0.16s;
-}
-.player-card:nth-child(4n + 2) {
-  --avatar: #d5f4e9;
-}
-.player-card:nth-child(4n + 3) {
-  --avatar: #f0e3ff;
-}
-.player-card:nth-child(4n) {
-  --avatar: #ffead9;
+  text-align: left;
+  padding: 17px 14px;
+  border-bottom: 1px solid var(--line);
+  background: white;
 }
 .roster-photo {
-  width: 66px;
-  margin-bottom: 12px;
+  grid-row: span 2;
+  width: 46px;
 }
-.player-card strong {
+.player-card > strong {
   font-size: 15px;
   letter-spacing: -0.025em;
 }
-.player-card:enabled:hover,
+.player-card:enabled:hover {
+  background: #edf3ff;
+}
 .item-card:hover {
   border-color: #91a8cf;
   box-shadow: 0 5px 16px #101a3010;
@@ -479,26 +479,28 @@ a {
 .record {
   font-size: 12px;
   color: var(--muted);
-  margin-top: 2px;
-}
-.selection,
-.streak {
-  position: absolute;
-  top: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  z-index: 11;
+  font-variant-numeric: tabular-nums;
 }
 .selection {
-  right: 8px;
-  width: 22px;
-  line-height: 22px;
+  position: absolute;
+  left: 45px;
+  bottom: 9px;
+  width: 23px;
+  line-height: 23px;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  z-index: 11;
   background: var(--navy);
   color: var(--lime);
   border-radius: 50%;
 }
 .streak {
-  left: 7px;
+  margin-left: 6px;
+  color: #af392e;
+}
+.streak[data-winning='true'] {
+  color: #127045;
 }
 .setup {
   display: flex;
@@ -746,7 +748,7 @@ a {
   position: relative;
   background: #e9eef8;
 }
-.item-art img,
+.item-art > img,
 .item-art .frame {
   position: absolute;
   width: 65%;
@@ -777,8 +779,19 @@ a {
     grid-template-columns: minmax(0, 1fr) 330px;
   }
   .player-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .player-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 15px 9px;
+  }
+  .roster-photo {
+    width: 38px;
+  }
+  .selection {
+    left: 30px;
+    bottom: 6px;
   }
   .banner::before {
     background-position:
@@ -798,14 +811,18 @@ a {
     height: clamp(150px, 27dvh, 240px);
     padding: 22px;
   }
-  .poster-title {
-    font-size: clamp(44px, 7.5dvh, 68px);
-    margin-top: 16px;
+  .poster .brand {
+    font-size: clamp(56px, 14vw, 88px);
+    margin-top: 0;
+    height: 100%;
+    justify-content: flex-start;
   }
   .court-art {
-    width: 70%;
+    width: min(69%, 42dvh);
+    max-height: 116%;
     right: -6%;
-    bottom: -16%;
+    bottom: -12%;
+    mask-image: linear-gradient(to right, transparent, black 32%);
   }
   .auth-body {
     padding: 30px 24px;
@@ -889,6 +906,15 @@ a {
     order: -1;
     gap: 11px;
   }
+  .setup[data-ready='false'] .draw,
+  .setup[data-ready='false'] .format,
+  .setup[data-ready='false'] .primary {
+    display: none;
+  }
+  .room .banner {
+    padding-block: 12px;
+    margin-bottom: 14px;
+  }
   .setup h2,
   .roster-title h2 {
     font-size: 21px;
@@ -901,17 +927,25 @@ a {
     padding-top: 10px;
   }
   .player-grid {
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-    gap: 8px;
+    column-gap: 6px;
   }
   .player-card {
-    padding: 19px 4px 11px;
+    grid-template-columns: 35px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 14px 8px;
   }
   .roster-photo {
-    width: 51px;
+    width: 35px;
   }
-  .player-card strong {
-    font-size: 13px;
+  .player-card > strong {
+    font-size: 14px;
+  }
+  .selection {
+    left: 29px;
+    bottom: 6px;
+    width: 19px;
+    line-height: 19px;
+    font-size: 11px;
   }
   .record {
     font-size: 11px;

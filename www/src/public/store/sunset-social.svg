@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Sunset Social</title>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff6952"/><stop offset=".55" stop-color="#ffc347"/><stop offset="1" stop-color="#ffe983"/></linearGradient><clipPath id="disc"><circle cx="50" cy="50" r="43"/></clipPath></defs>
+  <circle cx="50" cy="50" r="43" fill="url(#sky)"/>
+  <g clip-path="url(#disc)">
+  <circle cx="64" cy="49" r="16" fill="#fff5b0" stroke="none"/>
+  <path d="M4 58h92v37H4Z" fill="#20c3cb"/>
+  <path d="M46 65h30m-25 8h20m-14 8h8" stroke="#fff5b0" stroke-width="3"/>
+  <path fill="#182744" d="M9 80q16-13 54 8l31 7H9ZM23 79Q49 47 35 30q22 18 0 49Z"/>
+  <path fill="#274660" d="M36 33Q11 21 10 43q13-8 24-6-17 1-12 19 7-12 16-18l16 13q1-13-9-18l21-1q-11-15-25-5Q34 9 23 17Z" stroke-width="3"/>
+  </g>
+  <circle cx="50" cy="50" r="43"/>
+</svg>

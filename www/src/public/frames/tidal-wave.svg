@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+    .rise{animation:rise 2.6s ease-in-out infinite}@keyframes rise{0%{opacity:0;transform:translateY(7px)}45%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+    .bob{animation:bob 2.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop offset="0%" stop-color="#aafaff"/><stop offset="25%" stop-color="#2addec"/><stop offset="50%" stop-color="#0974d4"/><stop offset="75%" stop-color="#144dae"/><stop offset="100%" stop-color="#061268"/></linearGradient>
+    <g id="wave">
+      <path d="M0 57Q-7 67-6 82Q-7 94-11 101Q-3 99 1 95C-7 107 27 113 53 100L59 97Q33 100 29 84C27 74 38 74 42 82C42 66 24 62 14 74Q2 89 0 57Z" fill="url(#g)" stroke="#12356e" stroke-width="2"/>
+      <path d="M9 80Q9 64 27 65T44 84Q40 77 33 80Q36 75 30 74Q25 74 24 81Q19 77 16 84L14 79Z" fill="#f5ffff" stroke="#0b5eaa" stroke-width="1.2"/>
+      <path d="M1 91Q8 91 17 83Q16 95 29 99M10 100Q17 98 18 94M21 84Q22 91 35 96" stroke="#52ecfa" stroke-width="2.5"/>
+      <g class="rise" fill="#9ff5ff" stroke="#128cc9"><circle cx="33" cy="62" r="2.4"/><circle cx="41" cy="66" r="1.9"/><circle cx="15" cy="60" r="2.8"/></g>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="#0e4089" stroke-width="10"/>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="url(#g)" stroke-width="7"/>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="#e5ffff" stroke-width="2.8" class="rush" stroke-dasharray="12 44" pathLength="448"/>
+  <g class="bob"><use href="#wave"/></g>
+  <g transform="rotate(180 50 50)"><g class="bob"><use href="#wave"/></g></g>
+  <path d="M-2 42Q5 29 1 20Q-4 9 17-3L38 0Q27 4 15 3T5 16Q10 32-2 42ZM102 58Q95 71 99 80Q104 91 83 103L62 100Q73 96 85 97T95 84Q90 68 102 58Z" fill="#6cecff" stroke="#137ac2" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;}@keyframes twinkle{0%,20%{opacity:.2}85%,100%{opacity:1}}
+    .bloom{animation:open 3s ease-in-out infinite alternate}@keyframes open{to{transform:scale(1.18,.85)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop offset="0%" stop-color="#d69dff"/><stop offset="33%" stop-color="#8153e3"/><stop offset="67%" stop-color="#1f1957"/><stop offset="100%" stop-color="#6345bd"/></linearGradient>
+    <linearGradient id="petal" x2="0" y2="1"><stop offset="0%" stop-color="#fff2fe"/><stop offset="33%" stop-color="#f98ee8"/><stop offset="67%" stop-color="#9751f7"/><stop offset="100%" stop-color="#4924b4"/></linearGradient>
+    <g id="leaf">
+      <path d="M0 0Q-13-7-7-19Q5-14 0 0Z" stroke="#073c54" stroke-width="1.5" fill="#21c4a6"/>
+      <path d="M0 0-5-13" stroke="#a1ffd8" stroke-width="1.5"/>
+    </g>
+    <g id="vine">
+      <path d="M6 85Q-4 70 0 60T0 35Q-6 16 12 1Q21-7 40 2" stroke="#123452" stroke-width="6"/>
+      <path d="M6 85Q-4 70 0 60T0 35Q-6 16 12 1Q21-7 40 2" stroke="#45dda5" stroke-width="2.6"/>
+      <use href="#leaf" transform="translate(1 70) rotate(-15)"/>
+      <use href="#leaf" transform="translate(0 52) scale(-.8 .8)"/>
+      <use href="#leaf" transform="translate(0 34) rotate(-9)"/>
+      <use href="#leaf" transform="translate(15 1) rotate(-27) scale(.76)"/>
+      <use href="#leaf" transform="translate(24 1) rotate(84) scale(.8)"/>
+    </g>
+    <g id="lotus" stroke="#351960" stroke-width="1.5" fill="url(#petal)">
+      <path d="M0 6Q-17 9-22-6Q-8-8 0 6M0 6Q17 9 22-6Q8-8 0 6"/>
+      <path class="bloom" d="M0 6Q-15 1-13-13Q0-9 0 6M0 6Q15 1 13-13Q0-9 0 6"/>
+      <path d="M0 5Q-12-6 0-19Q12-6 0 5Z"/>
+      <path d="M0 5-16 1Q-12 12 0 8Q12 12 16 1Z" fill="#f3abff"/>
+      <circle r="3.5" cy="3" fill="#ffe887"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="#191440" stroke-width="8"/>
+  <rect x="1" y="1" width="98" height="98" rx="14" stroke="url(#g)" stroke-width="5"/>
+  <use href="#vine"/>
+  <use href="#vine" transform="translate(100 0) scale(-1 1)"/>
+  <path d="M-2 84Q2 112 39 100M102 84Q98 112 61 100" stroke="#57ddb2" stroke-width="4"/>
+  <use href="#lotus" transform="translate(50 102) scale(1.22)"/>
+  <use href="#lotus" transform="translate(4 8) rotate(-42) scale(.75)"/>
+  <use href="#lotus" transform="translate(96 8) rotate(42) scale(.75)"/>
+  <g class="spark"><path transform="translate(50 0) scale(1.12)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#ffe594"/><path transform="translate(8 89) scale(0.75)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#ffdc8c"/><path transform="translate(92 89) scale(0.75)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#ffdc8c"/></g>
+</svg>

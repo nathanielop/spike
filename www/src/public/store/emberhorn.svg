@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Emberhorn</title>
+  <defs>
+  <linearGradient id="horn" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#fff4a3"/><stop offset=".32" stop-color="#f8a52d"/><stop offset=".7" stop-color="#f5502d"/><stop offset="1" stop-color="#ac294e"/></linearGradient>
+  <g id="side">
+  <path fill="url(#horn)" d="M78 104C17 94 50 51 18 9q9 33-6 62-13 40 34 59l29 8Z"/>
+  <path fill="#7e2346" stroke="none" d="M36 74q-16 28 33 56l-20-3q-39-17-13-53"/>
+  <path d="M20 47 31 42M14 74l22-10M14 96l24-15M27 115l19-20" stroke="#672645" stroke-width="4"/>
+  <path fill="#ff7441" d="m82 95-38-55 22 7 27 26Z"/>
+  <path fill="#5d2444" d="M32 100 14 90l13 29 38 21 39-8-4-27-33-21-15-19 3 35-18-21Z"/>
+  <path fill="#ffac37" stroke="none" d="m36 108 26 4 22 13-19 4Z"/>
+  <path fill="#f64d2a" stroke="none" d="m60 89 13 17-13-6Z"/>
+  </g>
+  </defs>
+  <use href="#side"/><use href="#side" transform="translate(200) scale(-1 1)"/>
+  <path fill="#2b1a38" d="m100 50 14 26 16-13-6 43 12 13-36 32-36-32 12-13-6-43 16 13Z"/>
+  <path fill="#f99630" d="m100 69 24 42-24 33-24-33Z"/>
+  <path fill="#f82a3b" stroke="#6b1535" stroke-width="3" d="m100 86 15 24-15 23-15-23Z"/>
+  <path fill="#fff39a" stroke="none" d="m100 90 1 15-13 6Z"/>
+  <path fill="#ae1741" stroke="none" d="m101 105 11 5-12 19Z"/>
+  <path fill="#ffb830" stroke="#a03b2c" stroke-width="2" d="m100 9 6 11-6 10-6-10zm-23 23 3 7-3 6-3-6zm47-9 5 8-5 9-5-9Z"/>
+</svg>

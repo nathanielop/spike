@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none" stroke="#101a34" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Frostspire Crown</title>
+  <defs>
+  <linearGradient id="ice" x2=".25" y2="1"><stop stop-color="#edffff"/><stop offset=".5" stop-color="#63e9ff"/><stop offset="1" stop-color="#477ceb"/></linearGradient>
+  <linearGradient id="silver" x2="1" y2=".2"><stop stop-color="#7189da"/><stop offset=".42" stop-color="#fff"/><stop offset=".75" stop-color="#cadaff"/><stop offset="1" stop-color="#7484c8"/></linearGradient>
+  <g id="spire">
+  <path fill="url(#ice)" d="m29 109 1-36 10-51 29 32 16 66Z"/>
+  <path fill="#438ee4" stroke="none" d="M40 28 47 72l34 42-15-58Z"/>
+  <path fill="#fff" stroke="none" d="m40 29-7 43 14-1Z"/>
+  <path fill="#95c3ff" d="M26 118 8 58l11-13 30 19 13 62Z"/>
+  <path fill="#e9ffff" stroke="none" d="m19 49 9 30-16-20Z"/>
+  <path fill="#43dfff" stroke="none" d="m20 49 10 30 16-14Z"/>
+  <path fill="#3d79d1" stroke="none" d="m30 79 14 39 14 4-11-53Z"/>
+  </g>
+  </defs>
+  <use href="#spire"/><use href="#spire" transform="translate(200) scale(-1 1)"/>
+  <path fill="url(#ice)" d="m100 7 31 49-15 78H84L69 56Z"/>
+  <path fill="#fff" stroke="none" d="M99 13 73 56l25-9Z"/>
+  <path fill="#4596ed" stroke="none" d="m101 13 1 34 25 9Z"/>
+  <path fill="#2464c2" stroke="none" d="m102 50 1 78 23-69Z"/>
+  <path fill="#cdf6ff" stroke="none" d="m73 59 25-9v79Z"/>
+  <path fill="url(#silver)" d="M22 99q78 15 156 0l-8 28q-70 30-140 0Z"/>
+  <path stroke="#4763b6" stroke-width="4" d="M30 117q70 22 140 0"/>
+  <path fill="#e7fcff" d="m100 77 31 35-31 38-31-38Z"/>
+  <path fill="#236ff2" stroke="#223476" stroke-width="3" d="m100 91 20 21-20 24-20-24Z"/>
+  <path fill="#95fdff" stroke="none" d="m100 94-17 17 17-3Z"/>
+  <path fill="#1826ad" stroke="none" d="m100 108 17 4-17 21Z"/>
+  <path d="m49 104 8 10-8 9-8-9zm102 0 8 10-8 9-8-9Z" fill="#1fa8f5" stroke-width="3"/>
+  <path d="m70 16 2 8 7 2-7 2-2 8-2-8-7-2 7-2zm69 39 2 8 7 2-7 2-2 8-2-8-7-2 7-2Z" fill="#fff" stroke="#3659ac" stroke-width="2"/>
+</svg>

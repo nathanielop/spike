@@ -54,9 +54,7 @@ export default ({ player, onClose, onPurchase }) => {
 
   const items = data?.items ?? [];
   const owned = new Set(player.items?.map(({ item }) => item.id));
-  const cart = items.filter(
-    item => item.isForSale && cartIds.includes(item.id)
-  );
+  const cart = cartIds.map(id => items.find(item => item.id === id && item.isForSale)).filter(Boolean);
   const total = cart.reduce(
     (sum, item) => sum + (item.discountedPrice ?? item.price),
     0
@@ -114,7 +112,7 @@ export default ({ player, onClose, onPurchase }) => {
         <header className='store-header'>
           <StoreIcon className='w-6 h-6' />
           <h2 id='store-title' className='display'>
-            Store
+            Club store
           </h2>
           <span>{formatNumber(player.credits)} cr</span>
           <button aria-label='Close store' disabled={busy} onclick={onClose}>
@@ -132,6 +130,11 @@ export default ({ player, onClose, onPurchase }) => {
           {data && (
             <Catalog
               items={items}
+              player={player}
+              onAdd={additions => {
+                setCartIds([...new Set([...cartIds, ...additions.map(item => item.id)])]);
+                setReviewing(true);
+              }}
               credits={player.credits}
               cart={cart}
               owned={owned}
@@ -147,6 +150,7 @@ export default ({ player, onClose, onPurchase }) => {
             {reviewing ? (
               <Cart
                 items={cart}
+                player={player}
                 remove={toggleItem}
                 remaining={player.credits - total}
                 busy={busy}

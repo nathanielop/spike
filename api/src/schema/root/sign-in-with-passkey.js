@@ -24,7 +24,7 @@ export default {
       const result = await verifyAuthenticationResponse({
         response,
         expectedChallenge: challenge,
-        ...passkeyOrigin(),
+        ...passkeyOrigin({ authenticate: true }),
         requireUserVerification: true,
         credential: {
           id: key.credentialId,

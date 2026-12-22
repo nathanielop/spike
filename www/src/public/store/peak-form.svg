@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Peak Form</title>
+  <defs><clipPath id="shape"><path d="m50 6 42 24v42L50 95 8 72V30Z"/></clipPath></defs>
+  <path fill="#93daff" d="m50 6 42 24v42L50 95 8 72V30Z"/>
+  <g clip-path="url(#shape)">
+  <circle cx="70" cy="35" r="13" fill="#ffbf47" stroke-width="3"/>
+  <path d="M41 35V12" stroke-width="3"/>
+  <path fill="#ff5548" d="M41 13h21l-6 6 6 6H41Z" stroke-width="3"/>
+  <path fill="#4675c8" d="m3 73 38-43 19 22 10-9 27 30-47 27Z"/>
+  <path fill="#fffafa" d="m21 53 20-23 19 22-12-2-5 8-10-9Z" stroke-width="3"/>
+  <path fill="#203262" d="M1 66q29-10 57 11l40-17-5 30-43 10L7 86Z"/>
+  <path d="m28 74 22 11" stroke="#9ee3ff" stroke-width="3"/>
+  </g>
+  <path d="m50 6 42 24v42L50 95 8 72V30Z"/>
+</svg>

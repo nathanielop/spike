@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .spark{animation:twinkle 2.2s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}@keyframes twinkle{0%,20%{opacity:.3;transform:scale(.65)}85%,100%{opacity:1;transform:scale(1.15)}}
+
+    }
+  </style>
+  <defs>
+    <linearGradient id="g" x2="0.22" y2="1"><stop offset="0%" stop-color="#ffe9b5"/><stop offset="33%" stop-color="#e0a550"/><stop offset="67%" stop-color="#a85d23"/><stop offset="100%" stop-color="#f9cc7d"/></linearGradient>
+    <g id="badge">
+      <polygon points="0,-15 4,-6.93 12.99,-7.5 8,0 12.99,7.5 4,6.93 0,15 -4,6.93 -12.99,7.5 -8,0 -12.99,-7.5 -4,-6.93" fill="url(#g)" stroke="#552b25" stroke-width="1.8"/>
+      <circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(0)"/><circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(60)"/><circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(120)"/><circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(180)"/><circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(240)"/><circle cy="-14" r="2.3" fill="#ffdb81" stroke="#653b24" stroke-width="1.2" transform="rotate(300)"/>
+      <circle r="6.5" fill="#87481d" stroke="#ffd879" stroke-width="1.5"/>
+      <polygon points="0,-5 1.47,-2.02 4.76,-1.55 2.38,0.77 2.94,4.05 0,2.5 -2.94,4.05 -2.38,0.77 -4.76,-1.55 -1.47,-2.02" fill="#ffdb74"/>
+    </g>
+    <g id="wrap"><path d="M-5 41H7V59H-5Z" fill="#99502b" stroke="#47262c" stroke-width="2"/><path d="M-4 56 6 45M-4 45 6 56" stroke="#f9bf58" stroke-width="2"/></g>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#704123" stroke-width="10"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="url(#g)" stroke-width="7"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#793b1b" stroke-width="6.4" stroke-dasharray="1.3 6"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#ffd17c" stroke-width="5" stroke-dasharray="1.5 5.8" stroke-dashoffset="2"/>
+  <rect x="1" y="1" width="98" height="98" rx="17" stroke="#f6d998" stroke-width="1.5"/>
+  <use href="#wrap"/>
+  <use href="#wrap" transform="translate(100 0) scale(-1 1)"/>
+  <use href="#badge" transform="translate(50 1) scale(.95)"/>
+  <path d="M34 94Q15 103 27 109L47 103 50 107 53 103 73 109Q85 103 66 94L50 100Z" fill="#9c3824" stroke="#51232b" stroke-width="2"/>
+  <circle cx="50" cy="100" r="7" fill="#e8ba5a" stroke="#633222" stroke-width="2"/>
+  <g class="spark"><path transform="translate(45 -4) scale(1.4)" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/></g>
+</svg>

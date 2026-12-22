@@ -5,6 +5,7 @@ import getBettingLimits from '#src/functions/get-betting-limits.js';
 import getBettingStatus from '#src/functions/get-betting-status.js';
 import getQuotedProfit from '#src/functions/get-quoted-profit.js';
 import getSeriesTeams from '#src/functions/get-series-teams.js';
+import notifyGameChange from '#src/functions/notify-game-change.js';
 
 export default {
   type: 'root',
@@ -83,6 +84,7 @@ export default {
         isBoosted,
         createdAt: now
       });
+      await notifyGameChange(tx, player.id);
     });
 
     return { createdBet: { id } };

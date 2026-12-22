@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#a14342"/><stop offset="0.50" stop-color="#ff9463"/><stop offset="1.00" stop-color="#ffe198"/></linearGradient></defs>
+<style>
+@keyframes drift{to{transform:translate(15px,-12px)}}
+@keyframes sway{to{transform:translateX(-14px)}}
+@keyframes shimmer{to{opacity:.35}}
+@keyframes flight{from{transform:translateX(-340px)}to{transform:translateX(730px)}}
+@keyframes fall{from{transform:translate(0,-25px)}to{transform:translate(-32px,50px)}}
+@media(prefers-reduced-motion:reduce){g{animation:none!important}}
+</style>
+<path fill="url(#sky)" d="M0 0h720v360H0z"/>
+<circle cx="397" cy="155" r="76" fill="#fff492"/><g opacity=".16"><circle cx="397" cy="155" r="90" fill="#fff492"/><circle cx="397" cy="155" r="110" fill="#fff492"/></g><path d="M0 233l88-24 53 11 88-53 121 54 55-19 73 20 118-47 29 7 95-36v214H0Z" fill="#c55339" /><path d="M0 77l152-14 22 106 27 5 13 26 97 46H0Zm482 144 67-66 10-67 74-6 16 96 71-54v134H444Z" fill="#8a2938" /><path d="M137 65l12 115 42 33 119 33-96-46-13-26-27-5-22-106zm422 23-10 67-67 66 79-34 16-96Z" fill="#ef6938" /><rect x="0" y="246" width="720" height="114" fill="#bc4738"/><path d="M380 244Q11 275 317 308L90 360h499Q492 303 299 291T380 244" fill="#39203c" /><path d="M384 244Q107 278 292 297L356 304L285 299Q87 271 384 244M389 311l55 41h-25Z" fill="#ffc15f" /><g style="animation:sway 8s ease-in-out infinite alternate"><path d="M100 106l187-6-117 8zm307-48 193-7-121 11Z" fill="#ffd78f" /></g>
+</svg>

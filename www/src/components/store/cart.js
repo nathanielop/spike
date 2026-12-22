@@ -1,10 +1,12 @@
 import ItemPreview from '#src/components/item-preview.js';
+import TryOn from '#src/components/store/try-on.js';
 import Price from '#src/components/store/price.js';
 import formatNumber from '#src/functions/format-number.js';
 
-export default ({ items, remove, remaining, busy }) => (
+export default ({ items, player, remove, remaining, busy }) => (
   <div className='store-cart'>
     <h3>Your cart</h3>
+    <TryOn player={player} items={items} caption={new Set(items.map(item => item.type)).size === items.length ? 'Your look' : 'Showing the last item in each category'} />
     {items.map(item => (
       <div className='store-cart-row' key={item.id}>
         <ItemPreview item={item} />

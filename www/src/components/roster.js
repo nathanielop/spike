@@ -45,17 +45,21 @@ export default ({ players, selected, toggle }) => {
                 showItems
                 resetShadow
                 className='roster-photo'
-                textClassName='text-2xl'
+                textClassName='text-lg'
               />
               <strong className='truncate w-full'>{p.name}</strong>
               <span className='record'>
                 {rank ? titleize(rank) : 'Unranked'} · {wins}–{losses}
+                {Math.max(winStreak, lossStreak) >= 2 && (
+                  <strong
+                    className='streak'
+                    data-winning={winStreak > 0 ? 'true' : 'false'}
+                  >
+                    {winStreak ? 'W' : 'L'}
+                    {winStreak || lossStreak}
+                  </strong>
+                )}
               </span>
-              {Math.max(winStreak, lossStreak) >= 2 && (
-                <span className='streak'>
-                  {winStreak ? '🔥' : '🧊'} {winStreak || lossStreak}
-                </span>
-              )}
             </button>
           );
         })}

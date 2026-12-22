@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#101a34" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Rocket Rally</title>
+  <path fill="#ff8928" d="M35 61Q14 61 7 93q25-2 32-25Z"/>
+  <path fill="#fff682" stroke="none" d="M35 65 15 85l20-9Z"/>
+  <path fill="#fb546b" d="M45 36Q18 31 6 59l25-3 12 12-2 25q27-12 22-38Z"/>
+  <path fill="#e6f3ff" d="M26 55Q51 6 93 7 94 50 46 74Z"/>
+  <path fill="#9fa5de" stroke="none" d="M88 24Q78 54 46 71l-7-7Q73 45 88 24"/>
+  <path fill="#ff5458" d="M66 13Q76 7 93 7q0 16-7 28Z"/>
+  <circle cx="60" cy="40" r="11" fill="#45c9ef"/><path d="m57 38 4-2" stroke="#fff" stroke-width="3"/>
+  <path d="m26 56-6 8 16 16 9-7Z" fill="#5b6fbb"/>
+  <path d="M24 13v12m-6-6h12m52 50v12m-6-6h12" stroke="#f2a82d" stroke-width="4"/>
+</svg>

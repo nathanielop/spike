@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 130 130" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+    .rush{animation:dash 3.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-112}}
+    .bob{animation:bob 2.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-1.6px)}to{transform:translateY(1.6px)}}
+    .blink{animation:blink 3.4s steps(1) infinite}@keyframes blink{94%{opacity:.15}98%{opacity:1}}
+    }
+  </style>
+  <defs>
+    <path id="rail" d="M1 83V18H6V8H13V1H83"/>
+    <g id="heart" fill="#ff3977" stroke="#190e42" stroke-width="2.5" stroke-linejoin="miter">
+      <path d="M-10-5H-7V-8H-2V-5H2V-8H7V-5H10V2H7V5H4V8H1V11H-1V8H-4V5H-7V2H-10Z"/>
+      <path d="M-7-1H-4V-4" stroke="white" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <g stroke="#1b103f" stroke-width="12" stroke-linecap="square"><use href="#rail" transform="rotate(0 50 50)"/>
+  <use href="#rail" transform="rotate(90 50 50)"/>
+  <use href="#rail" transform="rotate(180 50 50)"/>
+  <use href="#rail" transform="rotate(270 50 50)"/></g>
+  <g stroke="#09f2e9" stroke-width="4" stroke-linecap="square"><use href="#rail" transform="rotate(0 50 50)"/>
+  <use href="#rail" transform="rotate(90 50 50)"/>
+  <use href="#rail" transform="rotate(180 50 50)"/>
+  <use href="#rail" transform="rotate(270 50 50)"/></g>
+  <g stroke="#ff60e8" stroke-width="6" stroke-linecap="butt" stroke-dasharray="7 7" class="rush"><use href="#rail" transform="rotate(0 50 50)"/>
+  <use href="#rail" transform="rotate(90 50 50)"/>
+  <use href="#rail" transform="rotate(180 50 50)"/>
+  <use href="#rail" transform="rotate(270 50 50)"/></g>
+  <g class="bob"><use href="#heart" transform="translate(4 4)"/><use href="#heart" transform="translate(96 4)"/></g>
+  <g transform="translate(50 99)" stroke-linejoin="miter">
+    <path d="M-9-8H9V-4H13V0H17V9H13V4H9V9H4V5H-4V9H-9V4H-13V9H-17V0H-13V-4H-9Z" fill="#c6ff25" stroke="#1b103f" stroke-width="3"/>
+    <path d="M-7-9V-13M7-9V-13" stroke="#1b103f" stroke-width="4"/>
+    <path d="M-7-2H-3M3-2H7" stroke="#161234" stroke-width="4" class="blink"/>
+  </g>
+  <path d="M-5 92H7V104H-5ZM93 92H105V104H93Z" fill="#ffe352" stroke="#1b103f" stroke-width="3"/>
+</svg>
