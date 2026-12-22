@@ -1,0 +1,259 @@
+.locker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.locker-heading,
+.locker-tools,
+.locker-categories,
+.locker-equipped,
+.locker-equipped button,
+.locker .item-card > span {
+  display: flex;
+  align-items: center;
+}
+
+.locker-heading,
+.locker-tools {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.locker-preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 10px 42px;
+  padding: 38px 36px 30px;
+  min-height: 178px;
+  background: var(--navy);
+  color: white;
+  border-radius: 16px;
+}
+
+.locker-backdrop {
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -2;
+}
+
+.locker-backdrop .court-scene {
+  position: absolute;
+  inset: 0;
+  background: var(--court-art, url('/court.svg')) center 45% / cover no-repeat;
+}
+
+.locker-preview::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    95deg,
+    var(--navy) 31%,
+    #101a30d9 44%,
+    #101a3000 86%
+  );
+}
+
+.locker-avatar {
+  grid-row: span 2;
+  width: 90px;
+  align-self: center;
+}
+
+.locker-player {
+  min-width: 0;
+  max-width: min(80%, 420px);
+}
+
+.locker-player h2 {
+  font-size: clamp(32px, 4vw, 46px);
+  padding: 4px 6px 3px 0;
+  text-shadow: 0 1px 8px #101a3066;
+}
+
+.locker-player p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #dbe5ff;
+}
+
+.locker-equipped {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.locker-equipped button {
+  gap: 8px;
+  max-width: 100%;
+  border-radius: 8px;
+  padding: 5px 10px;
+  min-height: 34px;
+  background: #1e2e4eeb;
+  border: 1px solid #ffffff38;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.locker-equipped button:hover {
+  background: #354774;
+}
+
+.locker-equipped button span:last-child {
+  font-size: 18px;
+  line-height: 1;
+  color: #d7e1f4;
+}
+
+.locker-tools {
+  flex-wrap: wrap;
+}
+
+.locker-categories {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.locker-categories button {
+  padding: 9px 15px;
+  color: var(--muted);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.locker-categories button:hover {
+  background: #e4eaf5;
+}
+
+.locker-categories button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+}
+
+.locker-tools .field {
+  padding: 9px 14px;
+  width: 190px;
+  font-size: 14px;
+}
+
+.locker .item-card > span {
+  margin-top: auto;
+  font-weight: 650;
+  gap: 5px;
+}
+
+.locker .item-card[aria-pressed='true'] > span {
+  color: #346200;
+}
+
+.locker .item-art[data-kind='hat'] {
+  background: #e1ecff;
+}
+
+.locker .item-art[data-kind='avatarEffect'] {
+  background: #e7e5fc;
+}
+
+.locker .item-art[data-kind='badge'] {
+  background: #fff0d8;
+}
+
+.locker-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 18px;
+}
+
+.locker-empty h3 {
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 980px) {
+  .locker-tools .field {
+    flex: 1 1 150px;
+  }
+
+  .locker-preview {
+    gap: 10px 34px;
+    padding: 32px 24px 24px;
+  }
+
+  .locker-avatar {
+    width: 76px;
+  }
+}
+
+@media (max-width: 640px) {
+  .locker {
+    gap: 14px;
+  }
+
+  .locker-heading .primary {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .locker-preview {
+    min-height: 134px;
+    padding: 30px 18px 20px;
+    gap: 18px 29px;
+  }
+
+  .locker-backdrop {
+    left: 0;
+  }
+
+  .locker-preview::before {
+    background: linear-gradient(95deg, #101a30f2 9%, #101a30be 53%, #101a3026);
+  }
+
+  .locker-avatar {
+    grid-row: auto;
+    width: 60px;
+  }
+
+  .locker-player {
+    max-width: 100%;
+  }
+
+  .locker-player .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+
+  .locker-equipped {
+    grid-column: 1 / -1;
+  }
+
+  .locker-equipped button {
+    font-size: 12px;
+    min-height: 38px;
+  }
+
+  .locker-categories {
+    width: 100%;
+    gap: 0;
+  }
+
+  .locker-categories button {
+    flex: 1;
+    padding: 11px 4px;
+    font-size: 13px;
+  }
+
+  .locker-tools .field {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+}
