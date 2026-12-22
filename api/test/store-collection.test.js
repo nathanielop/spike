@@ -167,6 +167,37 @@ test(
     );
 
     await migration.up(tx);
+    await t.test(
+      'updates only original item descriptions and preserves purchases',
+      async subtest => {
+        const { default: descriptions } = await import(
+          '#src/migrations/2026-12-22-05.js'
+        );
+        const fixture = await tx.transaction();
+        subtest.after(() => fixture.rollback());
+        const before = await fixture('items').orderBy('id');
+        const owned = await fixture('itemPurchases').select();
+        await fixture('items').where({ name: 'Match Day' }).update({
+          description: 'A lime roundnet ball bounces above a woven net.'
+        });
+        await fixture('items').where({ name: 'Round Trip' }).update({
+          description: 'A lime roundnet ball caught in a metallic orbit.'
+        });
+        await descriptions.up(fixture);
+        assert.deepEqual(await fixture('items').orderBy('id'), before);
+        await fixture('items')
+          .where({ name: 'Match Day' })
+          .update({ description: 'Custom artwork' });
+        await descriptions.up(fixture);
+        assert.equal(
+          (await fixture('items').where({ name: 'Match Day' }).first())
+            .description,
+          'Custom artwork'
+        );
+        assert.deepEqual(await fixture('itemPurchases').select(), owned);
+      }
+    );
+
     const { items } = await run({
       items: {
         id: {},

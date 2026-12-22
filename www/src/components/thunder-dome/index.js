@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'endr';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'endr';
 
 import MatchBackdrop from '#src/components/match-backdrop.js';
 import Keypad from '#src/components/thunder-dome/keypad.js';
-import MatchResult from '#src/components/thunder-dome/match-result.js';
 import Warrior from '#src/components/thunder-dome/warrior.js';
 import pave from '#src/constants/pave.js';
+import teamCourt from '#src/functions/team-court.js';
 import useAsync from '#src/hooks/use-async.js';
+import useGameUpdates from '#src/hooks/use-game-updates.js';
 import useNotification from '#src/hooks/use-notification.js';
 
-export default ({ matchDetails, onComplete, onExit }) => {
+export default ({ matchDetails, onFinish, onExit }) => {
   const { series } = matchDetails;
   const [teamA, teamB] = series.teams;
   const [results, setResults] = useState(series.games ?? []);
@@ -18,10 +19,58 @@ export default ({ matchDetails, onComplete, onExit }) => {
   const savingGame = useRef(false);
 
   useEffect(() => {
-    if (!win || win.final) return;
+    if (!win) return;
     const timer = globalThis.setTimeout(() => setWin(), 3000);
     return () => globalThis.clearTimeout(timer);
   }, [win]);
+
+  const scores = useMemo(
+    () => ({
+      $: { id: series.id },
+      id: {},
+      completedAt: {},
+      games: {
+        id: {},
+        completedAt: {},
+        winningTeamId: {},
+        winningTeamScore: {},
+        losingTeamScore: {}
+      }
+    }),
+    [series.id]
+  );
+  const updateScore = useCallback(
+    ({ games, completedAt }) => {
+      const next = games.find(g => !g.completedAt);
+      if (next?.id === game.id) return;
+      const latest = games
+        .filter(g => g.completedAt)
+        .sort(
+          (a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt)
+        )[0];
+      if (!latest) return onExit();
+      const teamNumber = latest.winningTeamId === teamA.id ? 1 : 2;
+      const gameScore = `${latest.winningTeamScore}–${latest.losingTeamScore}`;
+      if (completedAt) {
+        const wins = games.filter(
+          g => g.winningTeamId === latest.winningTeamId
+        ).length;
+        if (wins <= series.bestOf / 2) return onExit();
+        onFinish({
+          team: series.teams[teamNumber - 1],
+          teamNumber,
+          score: `${wins}–${games.length - wins}`,
+          gameScore
+        });
+        return;
+      }
+      if (!next) return;
+      setResults(games);
+      setWin({ gameId: latest.id, teamNumber, gameScore });
+      setGame(next);
+    },
+    [game.id, teamA.id, onExit, onFinish, series, setGame, setResults, setWin]
+  );
 
   const {
     execute: completeGame,
@@ -41,25 +90,11 @@ export default ({ matchDetails, onComplete, onExit }) => {
               winningTeamId: winningTeam.id,
               winningTeamScore: winningTeam.score
             },
-            createdGame: { id: {} },
-            series: {
-              $: { id: series.id },
-              id: {},
-              completedAt: {},
-              games: { id: {}, winningTeamId: {} }
-            }
+            series: scores
           }
         }
       });
-
-      setResults(completeGame.series.games);
-      setWin({
-        gameId: game.id,
-        teamNumber: winningTeam.id === teamA.id ? 1 : 2,
-        gameScore: `${winningTeam.score}–${losingTeam.score}`,
-        final: !!completeGame.series.completedAt
-      });
-      if (!completeGame.series.completedAt) setGame(completeGame.createdGame);
+      updateScore(completeGame.series);
     } finally {
       savingGame.current = false;
     }
@@ -77,24 +112,23 @@ export default ({ matchDetails, onComplete, onExit }) => {
   });
   useNotification(cancelGameError);
   const busy = saving || cancelGameIsLoading;
+  const refresh = useCallback(
+    async isCurrent => {
+      try {
+        const { series: current } = await pave.execute({
+          query: { series: scores }
+        });
+        if (isCurrent() && !savingGame.current && current) updateScore(current);
+      } catch {
+        return;
+      }
+    },
+    [scores, updateScore]
+  );
+  useGameUpdates(refresh, !busy && !keypadState);
   const wins = series.teams.map(
     team => results.filter(g => g.winningTeamId === team.id).length
   );
-  if (win?.final) {
-    const index = win.teamNumber - 1;
-    return (
-      <MatchResult
-        team={series.teams[index]}
-        teamNumber={win.teamNumber}
-        score={`${wins[index]}–${wins[1 - index]}`}
-        gameScore={win.gameScore}
-        onContinue={() => {
-          onComplete();
-          onExit();
-        }}
-      />
-    );
-  }
 
   return (
     <main className='scoreboard'>
@@ -108,7 +142,11 @@ export default ({ matchDetails, onComplete, onExit }) => {
         </button>
       </div>
       <div className='score-teams'>
-        <MatchBackdrop scene='score' paused={!!keypadState} />
+        <MatchBackdrop
+          scene='score'
+          courts={series.teams.map(teamCourt)}
+          paused={!!keypadState}
+        />
         {series.teams.map((team, i) => (
           <button
             key={team.id}
@@ -123,7 +161,7 @@ export default ({ matchDetails, onComplete, onExit }) => {
           >
             <h1 className='display'>Team {i + 1}</h1>
             <strong
-              key={wins[i]}
+              key={`wins-${wins[i]}`}
               className={
                 win?.teamNumber === i + 1 ? 'match-increment' : undefined
               }

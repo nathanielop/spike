@@ -91,7 +91,7 @@
 .match-shadow {
   animation: match-shade 2.2s ease-in-out -.65s infinite;
 }
-.match-net {
+.match-board {
   transform-origin: 280px 199px;
   animation: match-recoil 2.2s ease-out -.65s infinite;
 }
@@ -142,10 +142,26 @@
   inset: 0;
   background: radial-gradient(ellipse at 50% 78%, transparent 18%, var(--court-ink) 115%);
 }
-[data-scene='score'] .match-stands {
-  height: 65%;
+.team-court {
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: url('/match/arena.svg') center bottom / 200% 65% no-repeat;
   opacity: .55;
-  mask-image: linear-gradient(transparent, black 65%);
+  mask-image: linear-gradient(transparent 32%, black 80%);
+}
+.team-court + .team-court {
+  inset: 0 0 0 50%;
+  background-position: right bottom;
+}
+.team-court:first-child {
+  background-position: left bottom;
+}
+.team-court[data-court] {
+  background:
+    linear-gradient(to bottom, var(--court-night), transparent 75%),
+    var(--court-art) center / cover no-repeat var(--court-sky, var(--navy));
+  opacity: .78;
+  mask-image: none;
 }
 [data-scene='score'] .match-lights {
   width: 9%;
@@ -362,9 +378,9 @@
 }
 @keyframes match-recoil {
   0%, 47%, 74%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(.83); }
-  56% { transform: scaleY(1.05); }
-  63% { transform: scaleY(.98); }
+  50% { transform: translateY(2px); }
+  56% { transform: translateY(-1px); }
+  63% { transform: translateY(0); }
 }
 @keyframes match-snap {
   0%, 46%, 67%, 100% { opacity: 0; transform: scale(.55); }

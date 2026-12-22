@@ -1,7 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 132">
   <defs>
-    <pattern id="mesh" width="16" height="6" patternUnits="userSpaceOnUse">
-      <path d="M0 0l16 6M16 0L0 6" stroke="#e3f4ff" stroke-opacity=".9" stroke-width="1.15"/>
+    <linearGradient id="maple" x2="0" y2="1">
+      <stop stop-color="#ffc37b"/>
+      <stop offset=".55" stop-color="#ffe1a4"/>
+      <stop offset="1" stop-color="#da8d45"/>
+    </linearGradient>
+    <pattern id="grain" width="118" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+      <path fill="none" stroke="#a75a29" stroke-width="1.6" d="M0 1h118M35 1v14M0 15h118M91 15v14"/>
+      <path fill="none" stroke="#bd6a32" d="M0 9q30 4 62-1t56 1M0 21q39 6 70 0t48 0M9 5h19m19 7h51M17 26h44"/>
+      <ellipse cx="81" cy="5" rx="9" ry="2" fill="#cd8243"/>
     </pattern>
     <linearGradient id="highlight" x2="0" y2="1">
       <stop stop-color="#fff" stop-opacity=".62"/>
@@ -15,8 +22,8 @@
     </g>
   </defs>
   <use href="#leg" x="79" y="19"/><use href="#leg" x="241" y="19"/>
-  <ellipse cx="160" cy="48" rx="143" ry="37" fill="#071a33" fill-opacity=".65"/>
-  <ellipse cx="160" cy="48" rx="143" ry="37" fill="url(#mesh)"/>
+  <ellipse cx="160" cy="48" rx="143" ry="37" fill="url(#maple)"/>
+  <ellipse cx="160" cy="48" rx="143" ry="37" fill="url(#grain)" opacity=".58"/>
   <use href="#leg" x="16" y="54"/><use href="#leg" x="304" y="54"/>
   <use href="#leg" x="160" y="89"/>
   <ellipse cx="160" cy="51" rx="144" ry="38" stroke="#07152e" stroke-width="17" fill="none"/>

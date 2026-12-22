@@ -397,30 +397,60 @@ a {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+.bet-slip > fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 20px);
+  min-width: 0;
+}
+.arena .wrap {
+  width: min(1440px, calc(100% - 32px));
+}
+.arena .club-header .wrap {
+  min-height: 56px;
+}
+.arena .club-header a {
+  min-height: 44px;
+}
+.room {
+  padding-block: 12px max(16px, env(safe-area-inset-bottom));
+}
 .room .banner {
-  padding-block: 20px;
-  margin-bottom: 24px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
 }
 .room .banner h1 {
-  margin-bottom: 0;
+  order: -1;
+  margin: 0;
+  font-size: 38px;
 }
 .room-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(340px, 31%, 390px);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) clamp(314px, 31%, 400px);
+  gap: 16px;
   align-items: start;
 }
 .roster-title {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #f4f6fa;
+  padding-block: 5px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin: 0 0 18px;
+  margin-bottom: 5px;
 }
 .roster-title .field {
-  width: min(52%, 260px);
-  font-size: 14px;
-  padding: 10px 15px;
+  width: min(56%, 300px);
+  font-size: 16px;
+  min-height: 46px;
+  padding: 8px 14px;
 }
 .roster-title h2,
 .setup h2 {
@@ -439,25 +469,27 @@ a {
 }
 .player-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr));
-  column-gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 6px;
 }
 .player-card {
   position: relative;
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
   align-content: center;
-  column-gap: 18px;
+  column-gap: 15px;
   min-width: 0;
+  min-height: 64px;
   text-align: left;
-  padding: 17px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: white;
 }
 .roster-photo {
   grid-row: span 2;
-  width: 46px;
+  width: 36px;
 }
 .player-card > strong {
   font-size: 15px;
@@ -477,14 +509,17 @@ a {
   box-shadow: inset 0 0 0 1px #87b92b;
 }
 .record {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .selection {
   position: absolute;
-  left: 45px;
-  bottom: 9px;
+  left: 34px;
+  bottom: 4px;
   width: 23px;
   line-height: 23px;
   font-weight: 800;
@@ -505,11 +540,21 @@ a {
 .setup {
   display: flex;
   flex-direction: column;
-  gap: 17px;
+  gap: 10px;
   min-width: 0;
-  padding: 22px;
+  padding: 14px;
   position: sticky;
-  top: 18px;
+  top: 10px;
+}
+.setup .subtle,
+.setup .segments button,
+.slot button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.setup .subtle {
+  font-weight: 700;
+  color: var(--blue);
 }
 .subtle {
   font-size: 14px;
@@ -600,8 +645,8 @@ a {
   box-shadow: 0 0 0 2px var(--blue);
 }
 .slot button + button {
-  font-size: 19px;
-  width: 23px;
+  font-size: 22px;
+  width: 44px;
   color: var(--muted);
 }
 .format {
@@ -609,7 +654,7 @@ a {
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--line);
-  padding-top: 15px;
+  padding-top: 10px;
   font-size: 14px;
 }
 .setup .primary {
@@ -775,23 +820,10 @@ a {
     gap: 20px;
   }
   .room-grid {
-    gap: 18px;
-    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 12px;
   }
   .player-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .player-card {
-    grid-template-columns: 38px minmax(0, 1fr);
-    column-gap: 14px;
-    padding: 15px 9px;
-  }
-  .roster-photo {
-    width: 38px;
-  }
-  .selection {
-    left: 30px;
-    bottom: 6px;
   }
   .banner::before {
     background-position:
@@ -800,7 +832,7 @@ a {
       center;
   }
   .setup {
-    padding: 16px;
+    padding: 12px;
   }
 }
 @media (max-width: 767px) {
@@ -912,7 +944,8 @@ a {
     display: none;
   }
   .room .banner {
-    padding-block: 12px;
+    display: block;
+    padding: 12px 16px;
     margin-bottom: 14px;
   }
   .setup h2,
@@ -921,7 +954,7 @@ a {
   }
   .draw button,
   .slot {
-    height: 44px;
+    height: 52px;
   }
   .format {
     padding-top: 10px;
@@ -1011,7 +1044,11 @@ a {
   gap: 8px;
   font-size: 14px;
   font-weight: 700;
-  padding: 20px 4vw;
+  padding: max(4px, env(safe-area-inset-top)) 2vw 4px;
+}
+.score-toolbar button {
+  padding: 0 12px;
+  min-height: 50px;
 }
 .score-toolbar span {
   color: var(--lime);
@@ -1055,8 +1092,15 @@ a {
   width: min(14vw, 25vh, 200px);
 }
 .scoreboard > p {
-  padding: 20px;
+  padding: 12px 10px max(12px, env(safe-area-inset-bottom));
   font-size: 15px;
+}
+.score-pad button {
+  min-height: 50px;
+}
+.score-pad .primary {
+  min-height: 56px;
+  font-size: 18px;
 }
 @media (max-width: 700px) {
   .warriors {

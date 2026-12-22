@@ -5,31 +5,47 @@ export default ({ onComplete, onClose, state }) => {
   const [score, setScore] = useState(state);
   const [input, setInput] = useState('');
   const mode = score.winningTeam.score ? 'loser' : 'winner';
+  const difference = score.winningTeam.score - Number(input);
+  const valid =
+    mode === 'winner'
+      ? Number(input) >= 11
+      : score.winningTeam.score === 11
+        ? difference >= 2
+        : difference === 2;
   const players = (mode === 'loser' ? score.losingTeam : score.winningTeam)
     .players;
   return (
     <div
+      role='dialog'
+      aria-modal='true'
+      aria-labelledby='score-title'
       className={clsx(
         'fixed inset-0 flex p-4 overflow-auto bg-gray-900 bg-opacity-70 z-50',
         mode === 'winner' ? 'animate-slideInLeft' : 'animate-slideInUp'
       )}
     >
-      <div className='relative bg-white p-6 rounded-2xl shadow-lg w-full max-w-md m-auto text-slate-900'>
+      <div className='score-pad relative bg-white p-5 rounded-2xl shadow-lg w-full max-w-md m-auto text-slate-900'>
         <button
           onclick={onClose}
-          className='absolute px-3 py-1 top-0 right-0 text-4xl'
+          aria-label='Close score entry'
+          className='absolute w-12 h-12 top-1 right-1 text-4xl'
         >
           &times;
         </button>
-        <div className='muted'>
+        <div className='muted px-8'>
           {mode === 'winner'
             ? 'Winner · 11 points or more'
-            : 'Opponent · win by at least two'}
+            : score.winningTeam.score === 11
+              ? 'Opponent · 9 points or fewer'
+              : `Opponent · Enter ${score.winningTeam.score - 2} for a two-point margin`}
         </div>
-        <h2 className='text-xl font-semibold mb-4 pr-7'>
+        <h2
+          id='score-title'
+          className='text-xl font-bold mb-3 px-6 [overflow-wrap:anywhere]'
+        >
           {players.map(({ name }) => name).join(' & ')}&apos;s score
         </h2>
-        <div className='text-center text-3xl p-4 bg-gray-100 mb-4 rounded-md'>
+        <div className='text-center text-4xl tabular-nums font-bold p-2 bg-slate-100 mb-3 rounded-lg'>
           {input}&zwnj;
         </div>
         <div className='grid grid-cols-3 gap-2'>
@@ -43,9 +59,8 @@ export default ({ onComplete, onClose, state }) => {
             </button>
           ))}
         </div>
-        <div className='w-full flex justify-center py-2 space-x-2'>
+        <div className='w-full flex justify-center py-2 gap-2'>
           <button
-            key={0}
             className='w-full bg-slate-100 text-2xl p-3 rounded-lg hover:bg-slate-200 transition'
             onclick={() => setInput(input + 0)}
           >
@@ -53,6 +68,7 @@ export default ({ onComplete, onClose, state }) => {
           </button>
           <button
             className='bg-slate-200 text-2xl p-3 rounded-lg hover:bg-slate-300 transition'
+            aria-label='Delete last digit'
             onclick={() => setInput(input.slice(0, -1))}
           >
             ←
@@ -60,7 +76,7 @@ export default ({ onComplete, onClose, state }) => {
         </div>
         <button
           className='primary w-full'
-          disabled={!input || (mode === 'winner' && Number(input) < 11)}
+          disabled={!input || !valid}
           onclick={() => {
             if (mode === 'loser') {
               onComplete({

@@ -62,22 +62,14 @@
     var(--court-art) right center / 72% auto no-repeat var(--court-night);
   opacity: 1;
 }
-[data-court] .summary .banner .eyebrow,
-[data-court] .room .banner .eyebrow {
+[data-court] .summary .banner .eyebrow {
   color: var(--court-accent);
 }
 [data-court] .match-art:not([data-scene='lineup']) .match-stands {
   background: var(--court-art) center / cover;
 }
-[data-court] .match-art[data-scene='score'] .match-stands {
-  opacity: .34;
-  height: 100%;
-}
 [data-court] .match-art[data-scene='victory'] .match-stands {
   opacity: .45;
-}
-[data-court] .match-art[data-scene='banner'] .match-stands {
-  opacity: .85;
 }
 [data-court] .club-header {
   background: var(--court-night);

@@ -112,7 +112,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
   return (
     <dialog
       ref={dialog}
-      className='panel m-auto p-4 sm:p-6 w-[min(94vw,34rem)] max-h-[94dvh] overflow-y-auto backdrop:bg-[#101a30]/75 text-[#101a30]'
+      className='bet-slip panel m-auto p-4 sm:p-6 w-[min(94vw,34rem)] max-h-[94dvh] overflow-y-auto backdrop:bg-[#101a30]/75 text-[#101a30]'
       aria-labelledby='bet-title'
       oncancel={event => {
         event.preventDefault();
@@ -124,7 +124,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
           {review ? 'Review bet' : 'Place bet'}
         </h2>
         <button
-          className='w-9 h-9 rounded-full bg-slate-100 text-2xl'
+          className='w-11 h-11 rounded-full bg-slate-100 text-2xl'
           disabled={isPlacing}
           aria-label='Close bet'
           onclick={onClose}
@@ -138,7 +138,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
         <p className='muted'>{series?.bettingStatus ?? 'Series not found.'}</p>
       )}
       {series && limits && !isClosed && (
-        <fieldset className='min-w-0 space-y-3' disabled={isPlacing}>
+        <fieldset disabled={isPlacing}>
           {review ? (
             <div className='space-y-2'>
               <h3 className='text-lg font-bold [overflow-wrap:anywhere]'>
@@ -160,7 +160,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
                 Pick the winner · Best of {series.bestOf}
                 {ownTeam && ' · You can only back your team.'}
               </p>
-              <div className='grid grid-cols-2 gap-2'>
+              <div className='grid grid-cols-2 gap-3'>
                 {series.teams.map(t => (
                   <button
                     key={t.id}
@@ -174,7 +174,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
                     )}
                     onclick={() => setTeamId(t.id)}
                   >
-                    <div className='flex gap-2 mb-2 items-center'>
+                    <div className='flex gap-5 px-1 pt-2 pb-4 items-center'>
                       {t.players.map(p => (
                         <UserAvatar
                           key={p.id}
@@ -254,7 +254,7 @@ export default ({ onClose, onPlaced, seriesId }) => {
                 role='switch'
                 aria-checked={String(isBoosted)}
                 disabled={!limits.boostAvailable}
-                className='w-full flex items-center justify-between gap-3 text-left rounded-xl bg-slate-50 px-3 py-2'
+                className='w-full flex items-center justify-between gap-3 text-left rounded-xl bg-slate-50 p-3'
                 onclick={() => setBoost(!isBoosted)}
               >
                 <span className='text-sm'>

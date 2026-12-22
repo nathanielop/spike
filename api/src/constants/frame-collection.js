@@ -87,7 +87,7 @@ export default [
     'Match Day',
     'match-day',
     950,
-    'A lime roundnet ball bounces above a woven net.'
+    'A lime ball bounces off a wooden board.'
   ],
   [
     'Sugar Twist',

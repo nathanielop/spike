@@ -1,6 +1,6 @@
 display_information:
   name: JTSpike
-  description: Organize 2v2 roundnet matches in Slack.
+  description: Organize 2v2 spike matches in Slack.
 features:
   bot_user:
     display_name: JTSpike

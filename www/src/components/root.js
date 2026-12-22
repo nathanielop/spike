@@ -6,6 +6,7 @@ import LoginOrSignup from '#src/components/login.js';
 import Notice from '#src/components/notice.js';
 import Notifications from '#src/components/notifications.js';
 import Profile from '#src/components/profile.js';
+import Store from '#src/components/store/index.js';
 import disk from '#src/constants/disk.js';
 import history from '#src/constants/history.js';
 import rootContextQuery from '#src/constants/root-context-query.js';
@@ -28,9 +29,14 @@ export default () => {
 
   const unauthenticated = !grantKey || !data?.currentGrant;
 
+  const canManageMatches = data?.currentGrant?.player?.isAdmin === true;
   const isProfilePath =
     urlLocation.pathname === '/profile' ||
     urlLocation.pathname.startsWith('/profile/');
+
+  const redirectToStore =
+    (isProfilePath && urlLocation.query?.shop === '1') ||
+    urlLocation.pathname === '/store/';
 
   useEffect(() => {
     if (unauthenticatedPaths.has(urlLocation.pathname)) {
@@ -38,8 +44,10 @@ export default () => {
       else return;
     } else if (!grantKey && !unauthenticatedPaths.has(urlLocation.pathname)) {
       history.replace('/login');
+    } else if (redirectToStore) {
+      history.replace('/store');
     }
-  }, [urlLocation.pathname, data, grantKey]);
+  }, [urlLocation.pathname, data, grantKey, redirectToStore]);
 
   if (grantKey && error) {
     return (
@@ -72,6 +80,7 @@ export default () => {
         location: urlLocation,
         season: data?.currentSeason,
         player: data?.currentGrant?.player,
+        canManageMatches,
         grant: data?.currentGrant
       }}
     >
@@ -79,7 +88,9 @@ export default () => {
         <Notifications />
         {unauthenticated ? (
           <LoginOrSignup onLogin={execute} />
-        ) : !data.currentGrant.player.isAdmin || isProfilePath ? (
+        ) : urlLocation.pathname === '/store' || redirectToStore ? (
+          <Store />
+        ) : !canManageMatches || isProfilePath ? (
           <Profile reload={execute} />
         ) : (
           <App />

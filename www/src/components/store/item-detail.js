@@ -36,7 +36,7 @@ export default ({
           </small>
           <h3>{item.name}</h3>
           {item.description && <p className='muted'>{item.description}</p>}
-          {item.attributes.court && <p className='muted'>Changes your profile backdrop and match room.</p>}
+          {item.attributes.court && <p className='muted'>Shows on your profile and can appear on your team’s side of the court.</p>}
           <div className='flex items-center flex-wrap gap-3'>
             <Price item={item} />
             {cost < item.price && (

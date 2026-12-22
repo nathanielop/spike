@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'endr';
 
 const { document, IntersectionObserver } = globalThis;
 
-export default ({ scene, picks = 0, paused = false }) => {
+export default ({ scene, courts, picks = 0, paused = false }) => {
   const art = useRef();
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default ({ scene, picks = 0, paused = false }) => {
           ].map(([cx, cy], i) => (
             <circle
               class='match-marker'
-              key={i}
+              key={`marker-${i}`}
               data-picked={String(i < picks)}
               cx={cx}
               cy={cy}
@@ -72,7 +72,13 @@ export default ({ scene, picks = 0, paused = false }) => {
         </svg>
       ) : (
         <>
-          <div className='match-stands' />
+          {courts ? (
+            courts.map((court, i) => (
+              <div className='team-court' key={i} data-court={court} />
+            ))
+          ) : (
+            <div className='match-stands' />
+          )}
           <div className='match-lights' />
           <div className='match-lights match-lights-right' />
           {scene !== 'victory' && (
@@ -95,9 +101,9 @@ export default ({ scene, picks = 0, paused = false }) => {
                 stroke-dasharray='18 10'
                 opacity='.55'
               />
-              <g class='match-net'>
+              <g class='match-board'>
                 <image
-                  href='/match/net.svg'
+                  href='/match/board.svg'
                   x='120'
                   y='97'
                   width='320'

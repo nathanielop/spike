@@ -4,15 +4,15 @@ import UserAvatar from '#src/components/user-avatar.js';
 import formatNumber from '#src/functions/format-number.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
-export default ({ openStore, credits }) => {
-  const { player } = useRootContext();
+export default ({ credits }) => {
+  const { player, canManageMatches, location } = useRootContext();
   return (
     <header className='club-header'>
       <div className='wrap'>
-        <a href='/' aria-label='JTSpike home'>
+        <a href={canManageMatches ? '/' : '/profile'} aria-label='JTSpike home'>
           <Brand />
         </a>
-        {player.isAdmin && (
+        {canManageMatches && (
           <a href='/' className='room-link'>
             Match room
           </a>
@@ -20,15 +20,8 @@ export default ({ openStore, credits }) => {
         <div className='grow' />
         <a
           className='shop-link'
-          href='/profile?shop=1'
-          onclick={
-            openStore
-              ? event => {
-                  event.preventDefault();
-                  openStore();
-                }
-              : undefined
-          }
+          href='/store'
+          aria-current={location.pathname === '/store' ? 'page' : undefined}
         >
           <StoreIcon className='w-5 h-5' /> Store
           <span>{formatNumber(credits ?? player.credits)} cr</span>

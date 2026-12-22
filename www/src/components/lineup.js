@@ -1,7 +1,5 @@
 import { useState } from 'endr';
 
-import UserAvatar from '#src/components/user-avatar.js';
-
 export default ({ players, onChange, onRemove }) => {
   const [swapId, setSwapId] = useState();
   const swap = player => {
@@ -26,16 +24,11 @@ export default ({ players, onChange, onRemove }) => {
                 <div className='slot' key={player.id}>
                   <button
                     className='pick'
+                    aria-label={player.name}
                     aria-pressed={swapId === player.id ? 'true' : 'false'}
                     disabled={players.length < 4}
                     onclick={() => swap(player)}
                   >
-                    <UserAvatar
-                      player={player}
-                      showItems
-                      resetShadow
-                      className='w-8 h-8 shrink-0'
-                    />
                     <span className='truncate'>{player.name}</span>
                   </button>
                   <button
@@ -46,7 +39,7 @@ export default ({ players, onChange, onRemove }) => {
                   </button>
                 </div>
               ) : (
-                <div className='slot empty' key={i}>
+                <div className='slot empty' key={`empty-${i}`}>
                   + <span>Player {team * 2 + i + 1}</span>
                 </div>
               );

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'endr';
 import MatchBackdrop from '#src/components/match-backdrop.js';
 import VictoryConfetti from '#src/components/thunder-dome/victory-confetti.js';
 import UserAvatar from '#src/components/user-avatar.js';
+import teamCourt from '#src/functions/team-court.js';
 
 export default ({ team, teamNumber, score, gameScore, onContinue }) => {
   const next = useRef();
@@ -23,7 +24,7 @@ export default ({ team, teamNumber, score, gameScore, onContinue }) => {
   }, []);
 
   return (
-    <main className='match-result'>
+    <main className='match-result' data-court={teamCourt(team)}>
       <MatchBackdrop scene='victory' />
       <VictoryConfetti />
       <div className='match-podium'>

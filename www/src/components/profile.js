@@ -26,7 +26,6 @@ import PlaceBetOverlay from '#src/components/place-bet-overlay.js';
 import PlaceBountyOverlay from '#src/components/place-bounty-overlay.js';
 import PlayerSummary from '#src/components/player-summary.js';
 import ProfileStats from '#src/components/profile-stats.js';
-import StoreOverlay from '#src/components/store-overlay.js';
 import Tooltip from '#src/components/tooltip.js';
 import UserAvatar from '#src/components/user-avatar.js';
 import disk from '#src/constants/disk.js';
@@ -365,9 +364,6 @@ export default ({ reload }) => {
       false
     );
 
-  const [storeIsOpen, openStore, closeStore] = useToggle(
-    location.query?.shop === '1'
-  );
   const signOut = async () => {
     try {
       await pave.execute({ query: { deleteGrant: { $: { id: grant.id } } } });
@@ -544,8 +540,11 @@ export default ({ reload }) => {
   }
 
   return (
-    <div className='profile-shell' data-court={equippedCourt(profileData?.player)}>
-      <ClubHeader openStore={openStore} credits={profileData?.player.credits} />
+    <div
+      className='profile-shell'
+      data-court={equippedCourt(profileData?.player)}
+    >
+      <ClubHeader credits={profileData?.player.credits} />
       <MobileTabBar tab={tab} setTab={setTab} />
       <div className='wrap dashboard'>
         <nav className='profile-nav'>
@@ -596,7 +595,6 @@ export default ({ reload }) => {
               ) : tab === 'inventory' ? (
                 <Inventory
                   player={profileData.player}
-                  openStore={openStore}
                   onEquip={updateEquippedItems}
                   busy={isEquipping}
                 />
@@ -825,7 +823,7 @@ export default ({ reload }) => {
           )}
         </div>
       </div>
-      {dailyRewardIsOpen && !storeIsOpen && !bet && (
+      {dailyRewardIsOpen && !bet && (
         <ClaimDailyRewardOverlay
           onClose={closeDailyReward}
           onClaimed={reloadProfileData}
@@ -843,16 +841,6 @@ export default ({ reload }) => {
           seriesId={seriesId}
           onPlaced={reloadProfileData}
           onClose={() => history.replace(pathname)}
-        />
-      )}
-      {storeIsOpen && (
-        <StoreOverlay
-          player={profileData?.player ?? player}
-          onPurchase={reloadProfileData}
-          onClose={() => {
-            closeStore();
-            if (location.query?.shop) history.replace(pathname);
-          }}
         />
       )}
     </div>

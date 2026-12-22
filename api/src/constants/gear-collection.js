@@ -146,7 +146,7 @@ export default [
       src: 'round-trip.svg'
     },
     price: 950,
-    description: 'A lime roundnet ball caught in a metallic orbit.'
+    description: 'A lime ball caught in a metallic orbit.'
   },
   {
     name: 'Air Mail',

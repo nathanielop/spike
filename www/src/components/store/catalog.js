@@ -1,12 +1,19 @@
-import { useState } from 'endr';
+import { useEffect, useRef, useState } from 'endr';
 
 import Input from '#src/components/input.js';
 import FeaturedSet from '#src/components/store/featured-set.js';
 import ItemCard from '#src/components/store/item-card.js';
 
-export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
+export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
+  const catalog = useRef();
   const [filters, setFilters] = useState({});
   const [showFilters, setShowFilters] = useState(false);
+  useEffect(() => {
+    if (catalog.current.getBoundingClientRect().top < 0) {
+      catalog.current.scrollIntoView();
+    }
+  }, [filters, showFilters]);
+
   const update = change => setFilters({ ...filters, ...change });
   const {
     search = '',
@@ -29,10 +36,12 @@ export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
       item =>
         (!type || item.type === type) &&
         (!unowned || !owned.has(item.id)) &&
-        (!affordable || cost(item) <= credits) &&
+        (!affordable || cost(item) <= player.credits) &&
         (min === '' || cost(item) >= Number(min)) &&
         (max === '' || cost(item) <= Number(max)) &&
-        [item.name, item.description].some(value => value?.toLowerCase().includes(search.trim().toLowerCase()))
+        [item.name, item.description].some(value =>
+          value?.toLowerCase().includes(search.trim().toLowerCase())
+        )
     )
     .sort((a, b) => {
       if (a.isForSale !== b.isForSale) return a.isForSale ? -1 : 1;
@@ -43,15 +52,25 @@ export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
         b.createdAt.slice(0, 10).localeCompare(a.createdAt.slice(0, 10)) ||
         Object.keys(categories).indexOf(a.type) -
           Object.keys(categories).indexOf(b.type) ||
-        (a.type === 'avatarEffect' ? Number(!!b.attributes.frame) - Number(!!a.attributes.frame) : 0) ||
-        cost(b) - cost(a) || a.name.localeCompare(b.name)
+        (a.type === 'avatarEffect'
+          ? Number(!!b.attributes.frame) - Number(!!a.attributes.frame)
+          : 0) ||
+        cost(b) - cost(a) ||
+        a.name.localeCompare(b.name)
       );
     });
   const hasFilters = min !== '' || max !== '' || affordable || unowned || sort;
   return (
-    <>
+    <div ref={catalog} hidden={hidden}>
       {!type && !search.trim() && !hasFilters && !showFilters && (
-        <FeaturedSet items={items} player={player} cart={cart} owned={owned} onAdd={onAdd} onSelect={onSelect} />
+        <FeaturedSet
+          items={items}
+          player={player}
+          cart={cart}
+          owned={owned}
+          onAdd={onAdd}
+          onSelect={onSelect}
+        />
       )}
       <div className='store-tools'>
         <div className='store-types'>
@@ -61,13 +80,14 @@ export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
                 <button
                   key={label}
                   aria-pressed={String(type === value)}
-                  onclick={event => {
-                    event.currentTarget.closest('.store-body').scrollTop = 0;
-                    update({ type: value });
-                  }}
+                  onclick={() => update({ type: value })}
                 >
                   {label}
-                  <span>{value ? items.filter(i => i.type === value).length : items.length}</span>
+                  <span>
+                    {value
+                      ? items.filter(i => i.type === value).length
+                      : items.length}
+                  </span>
                 </button>
               )
           )}
@@ -162,8 +182,12 @@ export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
       )}
       {(hasFilters || search) && (
         <div className='store-results'>
-          <span role='status'>{results.length} {results.length === 1 ? 'item' : 'items'}</span>
-          <button className='subtle' onclick={() => setFilters({ type })}>Clear filters</button>
+          <span role='status'>
+            {results.length} {results.length === 1 ? 'item' : 'items'}
+          </span>
+          <button className='subtle' onclick={() => setFilters({ type })}>
+            Clear filters
+          </button>
         </div>
       )}
       {results.length ? (
@@ -188,6 +212,6 @@ export default ({ items, player, credits, cart, owned, onSelect, onAdd }) => {
           )}
         </div>
       )}
-    </>
+    </div>
   );
 };

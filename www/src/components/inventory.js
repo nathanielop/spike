@@ -7,7 +7,7 @@ import Input from '#src/components/input.js';
 import ItemPreview from '#src/components/item-preview.js';
 import UserAvatar from '#src/components/user-avatar.js';
 
-export default ({ player, onEquip, openStore, busy }) => {
+export default ({ player, onEquip, busy }) => {
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
   const categories = {
@@ -31,9 +31,9 @@ export default ({ player, onEquip, openStore, busy }) => {
     <div className='locker'>
       <div className='locker-heading'>
         <h1>Inventory</h1>
-        <button className='primary' onclick={openStore}>
+        <a className='primary' href='/store'>
           <StoreIcon className='w-5 h-5' /> Visit store
-        </button>
+        </a>
       </div>
       <section className='locker-preview' aria-label='Equipped gear'>
         <div className='locker-backdrop' aria-hidden='true'>
@@ -147,9 +147,9 @@ export default ({ player, onEquip, openStore, busy }) => {
           <p className='muted'>
             Pick up a hat, frame, badge, or court in the store.
           </p>
-          <button className='secondary' onclick={openStore}>
+          <a className='secondary' href='/store'>
             Browse gear →
-          </button>
+          </a>
         </div>
       )}
     </div>

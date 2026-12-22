@@ -6,10 +6,12 @@ import Lineup from '#src/components/lineup.js';
 import MatchBackdrop from '#src/components/match-backdrop.js';
 import Roster from '#src/components/roster.js';
 import ThunderDome from '#src/components/thunder-dome/index.js';
+import MatchResult from '#src/components/thunder-dome/match-result.js';
 import pave from '#src/constants/pave.js';
 import shuffleLineup from '#src/functions/shuffle-lineup.js';
+import useActiveGames from '#src/hooks/use-active-games.js';
+import useArenaMatch from '#src/hooks/use-arena-match.js';
 import useAsync from '#src/hooks/use-async.js';
-import useQuickGame from '#src/hooks/use-quick-game.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
 export default ({ players, reload }) => {
@@ -21,7 +23,16 @@ export default ({ players, reload }) => {
   const [bestOf, setBestOf] = useState(3);
   const setup = useRef();
   const ready = lineup.length === 4;
-  useQuickGame(!matchDetails && !selected.length, setMatchDetails);
+  const [result, setResult] = useState();
+  const feed = useActiveGames(!matchDetails);
+  const openMatch = useArenaMatch(
+    feed.games,
+    !matchDetails && !selected.length,
+    match => {
+      setResult();
+      setMatchDetails(match);
+    }
+  );
 
   const select = (next, random = randomize) => {
     if (next.length === 4 && !ready) {
@@ -74,20 +85,29 @@ export default ({ players, reload }) => {
       }
     });
 
-    setMatchDetails({ series: createdSeries, game: createdGame });
+    openMatch({ series: createdSeries, game: createdGame });
   });
 
   if (matchDetails) {
     return (
       <ThunderDome
         matchDetails={matchDetails}
-        onComplete={reload}
+        onFinish={outcome => {
+          setResult(outcome);
+          setMatchDetails();
+          select([]);
+          reload();
+        }}
         onExit={() => {
           setMatchDetails();
           select([]);
         }}
       />
     );
+  }
+
+  if (result) {
+    return <MatchResult {...result} onContinue={() => setResult()} />;
   }
 
   return (
@@ -99,7 +119,7 @@ export default ({ players, reload }) => {
           <div className='eyebrow'>Season {season?.season} · 2v2</div>
           <h1 className='display'>Match room</h1>
         </div>
-        <ActiveGames onResume={setMatchDetails} />
+        <ActiveGames feed={feed} onResume={openMatch} />
         <div className='room-grid'>
           <Roster
             players={players}
