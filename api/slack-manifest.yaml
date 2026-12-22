@@ -9,7 +9,7 @@ features:
     - command: /qg
       url: https://api.jtspike.com/slack/commands
       description: Start or join a quick game in this channel
-      usage_hint: "[leave]"
+      usage_hint: "[leave | link]"
       should_escape: false
 oauth_config:
   scopes:

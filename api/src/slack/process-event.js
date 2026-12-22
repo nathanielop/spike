@@ -1,6 +1,7 @@
 import config from '#src/config.js';
 import PublicError from '#src/constants/public-error.js';
 import applyEvent from '#src/slack/apply-event.js';
+import issueLinkCode from '#src/slack/issue-link-code.js';
 import lookupPlayer from '#src/slack/lookup-player.js';
 import notifyPlayer from '#src/slack/notify-player.js';
 
@@ -19,6 +20,7 @@ export default async tx => {
       throw new PublicError('This request timed out. Run /qg again.');
     }
     await tx.transaction(async trx => {
+      if (event.action === 'link') return issueLinkCode(trx, event);
       const player = await lookupPlayer({
         tx: trx,
         userId: event.userId,

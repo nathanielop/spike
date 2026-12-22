@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
+import validateItemSupply from '#src/functions/validate-item-supply.js';
 
 export default {
   type: 'root',
@@ -12,6 +13,7 @@ export default {
       limitedTo: { nullable: { type: 'integer', typeInput: { min: 0 } } },
       name: 'string',
       price: { type: 'integer', typeInput: { min: 0 } },
+      rarity: { type: 'itemRarity', defaultValue: 'common' },
       type: 'itemType'
     }
   },
@@ -25,6 +27,7 @@ export default {
       limitedTo,
       name,
       price,
+      rarity,
       type
     }
   }) => {
@@ -34,6 +37,7 @@ export default {
       );
     }
 
+    validateItemSupply({ rarity, limitedTo });
     const id = createId();
     await load.tx
       .insert({
@@ -45,6 +49,7 @@ export default {
         limitedTo,
         name,
         price,
+        rarity,
         type,
         createdAt: new Date()
       })

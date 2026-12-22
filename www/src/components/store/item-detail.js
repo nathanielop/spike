@@ -1,3 +1,4 @@
+import ItemRarity from '#src/components/item-rarity.js';
 import ItemCard from '#src/components/store/item-card.js';
 import Price from '#src/components/store/price.js';
 import TryOn from '#src/components/store/try-on.js';
@@ -27,16 +28,36 @@ export default ({
   return (
     <>
       <div className='store-feature'>
-        <TryOn player={player} items={[...cart, item]} caption={cart.some(other => other.type !== item.type) ? 'With your cart' : 'On your profile'} />
+        <TryOn
+          player={player}
+          items={[...cart, item]}
+          caption={
+            cart.some(other => other.type !== item.type)
+              ? 'With your cart'
+              : 'On your profile'
+          }
+        />
         <div className='store-info'>
-          <small>
-            {item.type === 'avatarEffect' ? 'Frame' : item.type === 'theme' ? 'Court' : titleize(item.type)}
-            {item.limitedTo != null &&
-              ` · Limited to ${formatNumber(item.limitedTo)}`}
-          </small>
+          <div className='flex gap-3 items-center flex-wrap'>
+            <ItemRarity item={item} />
+            <small>
+              {item.type === 'avatarEffect'
+                ? 'Frame'
+                : item.type === 'theme'
+                  ? 'Court'
+                  : titleize(item.type)}
+              {item.limitedTo != null &&
+                ` · Limited to ${formatNumber(item.limitedTo)}`}
+            </small>
+          </div>
           <h3>{item.name}</h3>
           {item.description && <p className='muted'>{item.description}</p>}
-          {item.attributes.court && <p className='muted'>Shows on your profile and can appear on your team’s side of the court.</p>}
+          {item.attributes.court && (
+            <p className='muted'>
+              Shows on your profile and can appear on your team’s side of the
+              court.
+            </p>
+          )}
           <div className='flex items-center flex-wrap gap-3'>
             <Price item={item} />
             {cost < item.price && (

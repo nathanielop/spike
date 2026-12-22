@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import config from '#src/config.js';
 import PublicError from '#src/constants/public-error.js';
 import activeGames from '#src/schema/root/active-games.js';
+import casino from '#src/schema/root/casino.js';
 import claimDailyReward from '#src/schema/root/claim-daily-reward.js';
 import completeGame from '#src/schema/root/complete-game.js';
 import createBet from '#src/schema/root/create-bet.js';
@@ -19,6 +20,7 @@ import deleteBet from '#src/schema/root/delete-bet.js';
 import deleteGame from '#src/schema/root/delete-game.js';
 import deleteGrant from '#src/schema/root/delete-grant.js';
 import deletePasskey from '#src/schema/root/delete-passkey.js';
+import itemRarities from '#src/schema/root/item-rarities.js';
 import items from '#src/schema/root/items.js';
 import passkeyOptions from '#src/schema/root/passkey-options.js';
 import passkeys from '#src/schema/root/passkeys.js';
@@ -29,9 +31,11 @@ import quickGame from '#src/schema/root/quick-game.js';
 import registerPasskey from '#src/schema/root/register-passkey.js';
 import series from '#src/schema/root/series.js';
 import signInWithPasskey from '#src/schema/root/sign-in-with-passkey.js';
+import slackAccount from '#src/schema/root/slack-account.js';
 import stats from '#src/schema/root/stats.js';
 import updateItem from '#src/schema/root/update-item.js';
 import updatePlayer from '#src/schema/root/update-player.js';
+import updateSlackEmail from '#src/schema/root/update-slack-email.js';
 
 const { sharedKey } = config.jtspike;
 
@@ -40,6 +44,7 @@ export default {
   type: {
     object: {
       activeGames,
+      casino,
       passkeyOptions,
       registerPasskey,
       signInWithPasskey,
@@ -67,15 +72,18 @@ export default {
       deleteBet,
       deleteGame,
       deleteGrant,
+      itemRarities,
       items,
       purchaseCart,
       quickGame,
       players,
       player,
       series,
+      slackAccount,
       stats,
       updateItem,
-      updatePlayer
+      updatePlayer,
+      updateSlackEmail
     }
   },
   input: {

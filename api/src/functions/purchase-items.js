@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
+import itemPrice from '#src/functions/item-price.js';
 
 export default async ({ load, player }, itemIds, expectedTotal) => {
   if (!player) throw new PublicError('Sign in to buy items.');
@@ -17,7 +18,8 @@ export default async ({ load, player }, itemIds, expectedTotal) => {
       throw new PublicError('Select each available item only once.');
     }
     const total = items.reduce(
-      (sum, item) => sum + (item.discountedPrice ?? item.price),
+      (sum, item) =>
+        sum + (itemPrice(item, 'discountedPrice') ?? itemPrice(item, 'price')),
       0
     );
     if (expectedTotal != null && total !== expectedTotal) {

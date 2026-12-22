@@ -3,8 +3,18 @@ import { useEffect, useRef, useState } from 'endr';
 import Input from '#src/components/input.js';
 import FeaturedSet from '#src/components/store/featured-set.js';
 import ItemCard from '#src/components/store/item-card.js';
+import titleize from '#src/functions/titleize.js';
 
-export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
+export default ({
+  items,
+  rarities,
+  player,
+  cart,
+  owned,
+  onSelect,
+  onAdd,
+  hidden
+}) => {
   const catalog = useRef();
   const [filters, setFilters] = useState({});
   const [showFilters, setShowFilters] = useState(false);
@@ -18,6 +28,7 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
   const {
     search = '',
     type = '',
+    rarity = '',
     min = '',
     max = '',
     affordable,
@@ -31,15 +42,17 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
     badge: 'Badges',
     theme: 'Courts'
   };
+  const ranks = rarities.map(tier => tier.name);
   const results = items
     .filter(
       item =>
         (!type || item.type === type) &&
+        (!rarity || item.rarity === rarity) &&
         (!unowned || !owned.has(item.id)) &&
         (!affordable || cost(item) <= player.credits) &&
         (min === '' || cost(item) >= Number(min)) &&
         (max === '' || cost(item) <= Number(max)) &&
-        [item.name, item.description].some(value =>
+        [item.name, item.description, item.rarity].some(value =>
           value?.toLowerCase().includes(search.trim().toLowerCase())
         )
     )
@@ -47,6 +60,9 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
       if (a.isForSale !== b.isForSale) return a.isForSale ? -1 : 1;
       if (sort === 'low') return cost(a) - cost(b);
       if (sort === 'high') return cost(b) - cost(a);
+      if (sort === 'rarity' && a.rarity !== b.rarity) {
+        return ranks.indexOf(b.rarity) - ranks.indexOf(a.rarity);
+      }
       if (sort === 'name') return a.name.localeCompare(b.name);
       return (
         b.createdAt.slice(0, 10).localeCompare(a.createdAt.slice(0, 10)) ||
@@ -59,7 +75,8 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
         a.name.localeCompare(b.name)
       );
     });
-  const hasFilters = min !== '' || max !== '' || affordable || unowned || sort;
+  const hasFilters =
+    rarity || min !== '' || max !== '' || affordable || unowned || sort;
   return (
     <div ref={catalog} hidden={hidden}>
       {!type && !search.trim() && !hasFilters && !showFilters && (
@@ -132,6 +149,7 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
               '': 'Newest first',
               low: 'Price ↑',
               high: 'Price ↓',
+              rarity: 'Rarest first',
               name: 'Name A–Z'
             }).map(([value, label]) => (
               <option
@@ -140,6 +158,20 @@ export default ({ items, player, cart, owned, onSelect, onAdd, hidden }) => {
                 selected={(sort ?? '') === value}
               >
                 {label}
+              </option>
+            ))}
+          </select>
+          <select
+            className='field'
+            aria-label='Filter by rarity'
+            onchange={e => update({ rarity: e.target.value })}
+          >
+            <option value='' selected={!rarity}>
+              All rarities
+            </option>
+            {ranks.map(value => (
+              <option key={value} value={value} selected={value === rarity}>
+                {titleize(value)}
               </option>
             ))}
           </select>

@@ -42,7 +42,9 @@ export default () => {
           isEquipped: {}
         }
       },
+      itemRarities: { name: {}, percent: {} },
       items: {
+        ...(isSuperAdmin && { basePrice: {}, baseDiscountedPrice: {} }),
         attributes: {},
         createdAt: {},
         description: {},
@@ -52,6 +54,7 @@ export default () => {
         limitedTo: {},
         name: {},
         price: {},
+        rarity: {},
         type: {}
       }
     }
@@ -120,7 +123,8 @@ export default () => {
                 edit({
                   name: '',
                   type: 'badge',
-                  price: 0,
+                  basePrice: 0,
+                  rarity: 'common',
                   isForSale: true,
                   attributes: {}
                 })
@@ -138,6 +142,7 @@ export default () => {
         {data && (
           <Catalog
             hidden={!!view}
+            rarities={data.itemRarities}
             items={items}
             player={player}
             onAdd={additions => {
@@ -166,6 +171,7 @@ export default () => {
             ) : view.editing ? (
               <ItemEditor
                 initial={view.editing}
+                rarities={data.itemRarities}
                 onSave={async () => {
                   await reload();
                   browse();

@@ -2,7 +2,12 @@ import AvatarFrame from '#src/components/avatar-frame.js';
 import UserIcon from '#src/components/icons/user.js';
 
 export default ({ item }) => (
-  <div className='item-art' data-court={item.type === 'theme' ? item.attributes.court : undefined} data-kind={item.type}>
+  <div
+    className='item-art'
+    data-rarity={item.rarity}
+    data-court={item.type === 'theme' ? item.attributes.court : undefined}
+    data-kind={item.type}
+  >
     {item.type === 'avatarEffect' ? (
       <div className='frame'>
         <UserIcon className='w-1/2 h-1/2' />

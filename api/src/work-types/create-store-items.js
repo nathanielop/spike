@@ -1,98 +1,41 @@
+import { randomInt } from 'node:crypto';
+
+import { DateTime } from 'luxon';
+
+import availableStarterGear from '#src/functions/available-starter-gear.js';
 import createId from '#src/functions/create-id.js';
-
-const runEvery = 1000 * 60 * 60 * 24 * 7; // Once per week
-
-const badgePool = [
-  { children: '⚡' },
-  { children: '🔥' },
-  { children: '💀' },
-  { children: '🌟' },
-  { children: '🎯' },
-  { children: '🐉' },
-  { children: '👻' },
-  { children: '🦅' },
-  { children: '💎' },
-  { children: '🍀' }
-];
-
-const avatarEffectPool = [
-  { borderColor: 'red', borderStyle: 'solid', borderWidth: 3 },
-  { borderColor: 'gold', borderStyle: 'solid', borderWidth: 3 },
-  { borderColor: 'cyan', borderStyle: 'dashed', borderWidth: 2 },
-  { borderColor: 'magenta', borderStyle: 'double', borderWidth: 4 },
-  { borderColor: 'limegreen', borderStyle: 'solid', borderWidth: 3 },
-  { borderColor: 'orange', borderStyle: 'solid', borderWidth: 3 },
-  { borderColor: 'purple', borderStyle: 'dotted', borderWidth: 3 },
-  { borderColor: 'deepskyblue', borderStyle: 'solid', borderWidth: 3 }
-];
-
-const badgeNames = [
-  'Lightning',
-  'Inferno',
-  'Skull',
-  'Superstar',
-  'Bullseye',
-  'Dragon',
-  'Phantom',
-  'Eagle',
-  'Diamond',
-  'Lucky'
-];
-
-const effectNames = [
-  'Red Glow',
-  'Gold Frame',
-  'Cyan Dash',
-  'Magenta Double',
-  'Lime Surge',
-  'Orange Blaze',
-  'Purple Dots',
-  'Sky Blue'
-];
-
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-const randPrice = (min, max) =>
-  Math.round((min + Math.random() * (max - min)) / 50) * 50;
+import rankStoreRelease from '#src/functions/rank-store-release.js';
 
 const fn = async ({ load }) => {
-  const existingItems = await load.tx.select('name').from('items');
-  const existingNames = new Set(existingItems.map(i => i.name));
-
-  const newItems = [];
-
-  // Try to generate a badge
-  const badgeIndex = Math.floor(Math.random() * badgePool.length);
-  const badgeName = `${badgeNames[badgeIndex]} Badge`;
-  if (!existingNames.has(badgeName)) {
-    newItems.push({
+  const tx = load.tx;
+  const week = DateTime.utc().toFormat("kkkk-'W'WW");
+  const name = `Prism ${week}`;
+  await tx.raw('select pg_advisory_xact_lock(hashtext(?))', [
+    'createStoreItems'
+  ]);
+  if (await tx('items').where({ name }).first()) return;
+  const pool = await availableStarterGear(tx);
+  const hue = randomInt(360);
+  const color = `hsl(${hue} 96% 64%)`;
+  const accent = `hsl(${hue + randomInt(40, 200)} 92% 70%)`;
+  const items = [
+    {
       id: createId(),
-      attributes: badgePool[badgeIndex],
-      isForSale: true,
-      name: badgeName,
-      price: randPrice(3_000, 8_000),
-      type: 'badge',
-      createdAt: new Date()
-    });
-  }
-
-  // Try to generate an avatar effect
-  const effectIndex = Math.floor(Math.random() * avatarEffectPool.length);
-  const effectName = `${effectNames[effectIndex]} Border`;
-  if (!existingNames.has(effectName)) {
-    newItems.push({
-      id: createId(),
-      attributes: avatarEffectPool[effectIndex],
-      isForSale: true,
-      name: effectName,
-      price: randPrice(8_000, 15_000),
+      name,
+      price: randomInt(45, 121) * 50,
       type: 'avatarEffect',
+      attributes: {
+        border: `4px solid ${color}`,
+        borderTopColor: accent,
+        borderBottomColor: accent,
+        boxShadow: `0 0 13px ${color}, inset 0 0 0 2px ${accent}`
+      },
+      isForSale: true,
       createdAt: new Date()
-    });
-  }
-
-  if (newItems.length > 0) {
-    await load.tx.insert(newItems).into('items');
-  }
+    }
+  ];
+  if (pool.length) items.push(pool[randomInt(pool.length)]);
+  await tx('items').insert(rankStoreRelease(items));
 };
 
-export default Object.assign(fn, { runEvery });
+export default Object.assign(fn, { runEvery: 7 * 24 * 60 * 60 * 1000 });

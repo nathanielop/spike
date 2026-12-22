@@ -76,12 +76,13 @@ test('signed quick-game commands and buttons store only the intended event field
     {},
     {},
     { body: command + 'leave' },
+    { body: command + 'link' },
     { url: '/slack/actions', body: action('qg_join', 'lobby1') },
     { url: '/slack/actions', body: action('qg_leave', 'lobby1') }
   ]) {
     assert.equal(await request({ ...args, timestamp, insert }), 200);
   }
-  assert.equal(events.size, 4);
+  assert.equal(events.size, 5);
   const rows = [...events.values()].map(({ id, createdAt, ...event }) => {
     assert.match(id, /^[a-f0-9]{64}$/);
     assert.ok(createdAt instanceof Date);
@@ -91,6 +92,7 @@ test('signed quick-game commands and buttons store only the intended event field
   assert.deepEqual(rows, [
     { ...ids, action: 'join', lobbyId: null },
     { ...ids, action: 'leave', lobbyId: null },
+    { ...ids, action: 'link', lobbyId: null },
     { ...ids, action: 'join', lobbyId: 'lobby1' },
     { ...ids, action: 'leave', lobbyId: 'lobby1' }
   ]);

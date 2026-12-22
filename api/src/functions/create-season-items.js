@@ -1,4 +1,5 @@
 import createId from '#src/functions/create-id.js';
+import rankStoreRelease from '#src/functions/rank-store-release.js';
 
 export default async ({ tx, season, createdAt }) => {
   const themes = [
@@ -44,12 +45,14 @@ export default async ({ tx, season, createdAt }) => {
   ];
 
   await tx('items').insert(
-    items.map(item => ({
-      ...item,
-      id: createId(),
-      name: `Season ${season} · ${item.name}`,
-      isForSale: true,
-      createdAt
-    }))
+    rankStoreRelease(
+      items.map(item => ({
+        ...item,
+        id: createId(),
+        name: `Season ${season} · ${item.name}`,
+        isForSale: true,
+        createdAt
+      }))
+    )
   );
 };

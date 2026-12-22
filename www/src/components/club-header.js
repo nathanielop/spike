@@ -1,4 +1,5 @@
 import Brand from '#src/components/brand.js';
+import DiceIcon from '#src/components/icons/dice.js';
 import StoreIcon from '#src/components/icons/store.js';
 import UserAvatar from '#src/components/user-avatar.js';
 import formatNumber from '#src/functions/format-number.js';
@@ -18,6 +19,13 @@ export default ({ credits }) => {
           </a>
         )}
         <div className='grow' />
+        <a
+          className='casino-link'
+          href='/casino'
+          aria-current={location.pathname === '/casino' ? 'page' : undefined}
+        >
+          <DiceIcon className='w-5 h-5' /> Casino
+        </a>
         <a
           className='shop-link'
           href='/store'

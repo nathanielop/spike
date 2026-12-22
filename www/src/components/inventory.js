@@ -5,6 +5,7 @@ import PlusIcon from '#src/components/icons/plus.js';
 import StoreIcon from '#src/components/icons/store.js';
 import Input from '#src/components/input.js';
 import ItemPreview from '#src/components/item-preview.js';
+import ItemRarity from '#src/components/item-rarity.js';
 import UserAvatar from '#src/components/user-avatar.js';
 
 export default ({ player, onEquip, busy }) => {
@@ -23,7 +24,9 @@ export default ({ player, onEquip, busy }) => {
     .filter(
       ({ item }) =>
         (!category || item.type === category) &&
-        item.name.toLowerCase().includes(term)
+        [item.name, item.rarity].some(value =>
+          value.toLowerCase().includes(term)
+        )
     )
     .sort((a, b) => a.item.name.localeCompare(b.item.name));
 
@@ -109,12 +112,13 @@ export default ({ player, onEquip, busy }) => {
                   key={item.id}
                   className='item-card'
                   aria-pressed={String(isEquipped)}
-                  aria-label={`${isEquipped ? 'Unequip' : 'Equip'} ${item.name}`}
+                  aria-label={`${isEquipped ? 'Unequip' : 'Equip'} ${item.name}, ${item.rarity}`}
                   disabled={busy}
                   onclick={() => onEquip(item)}
                 >
                   <ItemPreview item={item} />
                   <strong>{item.name}</strong>
+                  <ItemRarity item={item} />
                   <span>
                     {isEquipped ? (
                       <CircleCheckIcon className='h-4 w-4' />

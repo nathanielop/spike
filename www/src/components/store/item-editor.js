@@ -2,15 +2,19 @@ import { useState } from 'endr';
 
 import Input from '#src/components/input.js';
 import ItemPreview from '#src/components/item-preview.js';
+import ItemRarity from '#src/components/item-rarity.js';
 import Notice from '#src/components/notice.js';
+import Price from '#src/components/store/price.js';
 import pave from '#src/constants/pave.js';
 import titleize from '#src/functions/titleize.js';
 import useAsync from '#src/hooks/use-async.js';
 
-export default ({ initial, onSave }) => {
+export default ({ initial, rarities, onSave }) => {
   const [item, setItem] = useState(initial);
   const [entries, setEntries] = useState(Object.entries(initial.attributes));
   const attributes = Object.fromEntries(entries);
+  const { percent } = rarities.find(tier => tier.name === item.rarity);
+  const isLegendary = item.rarity === 'legendary';
   const update = change => setItem({ ...item, ...change });
   const { execute, error, isLoading } = useAsync(async () => {
     if (!item.name.trim()) throw new Error('Enter an item name.');
@@ -24,8 +28,9 @@ export default ({ initial, onSave }) => {
       id,
       name,
       type,
-      price,
-      discountedPrice,
+      rarity,
+      basePrice: price,
+      baseDiscountedPrice: discountedPrice,
       isForSale,
       limitedTo,
       description
@@ -38,6 +43,7 @@ export default ({ initial, onSave }) => {
             attributes,
             name,
             type,
+            rarity,
             price,
             discountedPrice,
             isForSale,
@@ -91,10 +97,23 @@ export default ({ initial, onSave }) => {
               ))}
             </select>
           </label>
+          <label>
+            Rarity
+            <select
+              className='field'
+              onchange={e => update({ rarity: e.target.value })}
+            >
+              {rarities.map(({ name, percent }) => (
+                <option key={name} value={name} selected={name === item.rarity}>
+                  {titleize(name)} · {percent / 100}×
+                </option>
+              ))}
+            </select>
+          </label>
           {Object.entries({
-            price: 'Price',
-            discountedPrice: 'Sale price',
-            limitedTo: 'Quantity limit'
+            basePrice: 'Base price',
+            baseDiscountedPrice: 'Base sale price',
+            limitedTo: isLegendary ? 'Quantity limit (1–3)' : 'Quantity limit'
           }).map(([key, label]) => (
             <label key={key}>
               {label}
@@ -102,7 +121,10 @@ export default ({ initial, onSave }) => {
                 type='number'
                 min={key === 'limitedTo' ? 1 : 0}
                 value={item[key] ?? ''}
-                required={key === 'price'}
+                max={key === 'limitedTo' && isLegendary ? 3 : undefined}
+                required={
+                  key === 'basePrice' || (key === 'limitedTo' && isLegendary)
+                }
                 oninput={e =>
                   update({
                     [key]: e.target.value === '' ? null : Number(e.target.value)
@@ -111,6 +133,19 @@ export default ({ initial, onSave }) => {
               />
             </label>
           ))}
+          <div className='flex flex-col justify-center gap-1'>
+            <ItemRarity item={item} />
+            <Price
+              item={{
+                rarity: item.rarity,
+                price: Math.round((item.basePrice * percent) / 100),
+                discountedPrice:
+                  item.baseDiscountedPrice == null
+                    ? null
+                    : Math.round((item.baseDiscountedPrice * percent) / 100)
+              }}
+            />
+          </div>
         </div>
         <label>
           <input

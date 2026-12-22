@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import maybeUpdate from '#src/functions/maybe-update.js';
+import validateItemSupply from '#src/functions/validate-item-supply.js';
 
 export default {
   type: 'root',
@@ -17,49 +18,35 @@ export default {
       },
       name: { optional: 'string' },
       price: { optional: { type: 'integer', typeInput: { min: 0 } } },
+      rarity: { optional: 'itemRarity' },
       type: { optional: 'itemType' }
     }
   },
-  resolve: async ({
-    input: {
-      attributes,
-      description,
-      discountedPrice,
-      isForSale,
-      id,
-      limitedTo,
-      name,
-      price,
-      type
-    },
-    context: { load, player }
-  }) => {
+  resolve: async ({ input: { id, ...changes }, context: { load, player } }) => {
     if (!player?.isSuperAdmin) {
-      throw new PublicError(
-        'You do not have permission to create a new store item'
-      );
+      throw new PublicError('You do not have permission to edit store items.');
     }
-
-    const item = await load('items', id);
-    if (!item) {
-      throw new PublicError('Item not found');
-    }
-
-    const update = {};
-    maybeUpdate(update, item, {
-      description,
-      discountedPrice,
-      isForSale,
-      limitedTo,
-      name,
-      price,
-      type
+    await load.tx.transaction(async tx => {
+      const item = await tx('items').where({ id }).forUpdate().first();
+      if (!item) throw new PublicError('Item not found');
+      const update = {};
+      maybeUpdate(update, item, changes);
+      if (!Object.keys(update).length) return;
+      const next = { ...item, ...update };
+      validateItemSupply(next);
+      if (next.limitedTo != null) {
+        const { count } = await tx('itemPurchases')
+          .where({ itemId: id })
+          .count()
+          .first();
+        if (Number(count) > next.limitedTo) {
+          throw new PublicError(
+            'The quantity limit cannot be lower than the number already owned.'
+          );
+        }
+        if (Number(count) === next.limitedTo) update.isForSale = false;
+      }
+      await tx('items').where({ id }).update(update);
     });
-
-    if (attributes) update.attributes = attributes;
-
-    if (!Object.keys(update).length) return;
-
-    await load.tx.table('items').update(update).where({ id });
   }
 };

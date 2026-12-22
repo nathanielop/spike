@@ -1,4 +1,5 @@
 import ItemPreview from '#src/components/item-preview.js';
+import ItemRarity from '#src/components/item-rarity.js';
 import Price from '#src/components/store/price.js';
 
 export default ({ item, isOwned, inCart, onSelect }) => {
@@ -9,7 +10,7 @@ export default ({ item, isOwned, inCart, onSelect }) => {
       : !item.isForSale
         ? 'Off sale'
         : item.limitedTo != null
-          ? 'Limited'
+          ? `Limit · ${item.limitedTo}`
           : item.discountedPrice != null && item.discountedPrice < item.price
             ? 'Sale'
             : null;
@@ -22,7 +23,10 @@ export default ({ item, isOwned, inCart, onSelect }) => {
       <ItemPreview item={item} />
       {status && <small data-state={status}>{status}</small>}
       <strong>{item.name}</strong>
-      <Price item={item} />
+      <div className='item-meta'>
+        <ItemRarity item={item} />
+        <Price item={item} />
+      </div>
     </button>
   );
 };

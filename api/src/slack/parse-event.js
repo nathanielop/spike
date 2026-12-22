@@ -5,7 +5,7 @@ export default (url, body) => {
   if (url === '/slack/commands') {
     if (form.get('command') !== '/qg') return;
     const text = form.get('text')?.trim();
-    if (text && text !== 'leave') return;
+    if (text && !['leave', 'link'].includes(text)) return;
     return {
       teamId: form.get('team_id'),
       channelId: form.get('channel_id'),

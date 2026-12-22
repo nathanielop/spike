@@ -11,6 +11,7 @@ import grant from '#src/schema/grant/index.js';
 import id from '#src/schema/id/index.js';
 import integer from '#src/schema/integer/index.js';
 import item from '#src/schema/item/index.js';
+import itemRarity from '#src/schema/item-rarity/index.js';
 import itemType from '#src/schema/item-type/index.js';
 import modifier from '#src/schema/modifier/index.js';
 import number from '#src/schema/number/index.js';
@@ -37,6 +38,7 @@ export default {
   id,
   integer,
   item,
+  itemRarity,
   itemType,
   modifier,
   number,

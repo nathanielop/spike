@@ -1,6 +1,7 @@
 import { useEffect } from 'endr';
 
 import App from '#src/components/app.js';
+import Casino from '#src/components/casino/index.js';
 import LoadingArea from '#src/components/loading-area.js';
 import LoginOrSignup from '#src/components/login.js';
 import Notice from '#src/components/notice.js';
@@ -34,6 +35,9 @@ export default () => {
     urlLocation.pathname === '/profile' ||
     urlLocation.pathname.startsWith('/profile/');
 
+  const redirectToCasino =
+    urlLocation.pathname === '/profile/casino' ||
+    urlLocation.pathname === '/casino/';
   const redirectToStore =
     (isProfilePath && urlLocation.query?.shop === '1') ||
     urlLocation.pathname === '/store/';
@@ -44,10 +48,12 @@ export default () => {
       else return;
     } else if (!grantKey && !unauthenticatedPaths.has(urlLocation.pathname)) {
       history.replace('/login');
+    } else if (redirectToCasino) {
+      history.replace('/casino');
     } else if (redirectToStore) {
       history.replace('/store');
     }
-  }, [urlLocation.pathname, data, grantKey, redirectToStore]);
+  }, [urlLocation.pathname, data, grantKey, redirectToStore, redirectToCasino]);
 
   if (grantKey && error) {
     return (
@@ -88,6 +94,8 @@ export default () => {
         <Notifications />
         {unauthenticated ? (
           <LoginOrSignup onLogin={execute} />
+        ) : urlLocation.pathname === '/casino' || redirectToCasino ? (
+          <Casino />
         ) : urlLocation.pathname === '/store' || redirectToStore ? (
           <Store />
         ) : !canManageMatches || isProfilePath ? (

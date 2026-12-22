@@ -10,6 +10,7 @@ import BackpackIcon from '#src/components/icons/backpack.js';
 import ChartColumnIcon from '#src/components/icons/chart-column.js';
 import ChevronRightIcon from '#src/components/icons/chevron-right.js';
 import CrosshairIcon from '#src/components/icons/crosshair.js';
+import DiceIcon from '#src/components/icons/dice.js';
 import EllipsisIcon from '#src/components/icons/ellipsis.js';
 import LogOutIcon from '#src/components/icons/log-out.js';
 import ReceiptIcon from '#src/components/icons/receipt.js';
@@ -26,6 +27,7 @@ import PlaceBetOverlay from '#src/components/place-bet-overlay.js';
 import PlaceBountyOverlay from '#src/components/place-bounty-overlay.js';
 import PlayerSummary from '#src/components/player-summary.js';
 import ProfileStats from '#src/components/profile-stats.js';
+import SlackSettings from '#src/components/slack-settings.js';
 import Tooltip from '#src/components/tooltip.js';
 import UserAvatar from '#src/components/user-avatar.js';
 import disk from '#src/constants/disk.js';
@@ -47,6 +49,7 @@ const { window, Set } = globalThis;
 const tabs = [
   { name: 'home', Icon: SwordsIcon },
   { name: 'bets', Icon: ReceiptIcon },
+  { name: 'casino', Icon: DiceIcon },
   { name: 'inventory', Icon: BackpackIcon },
   { name: 'leaderboard', Icon: CrosshairIcon },
   { name: 'stats', Icon: ChartColumnIcon },
@@ -63,7 +66,12 @@ const tabFromPathname = pathname => {
   return tabNames.has(segment) ? segment : 'home';
 };
 
-const pathForTab = name => (name === 'home' ? '/profile' : `/profile/${name}`);
+const pathForTab = name =>
+  name === 'casino'
+    ? '/casino'
+    : name === 'home'
+      ? '/profile'
+      : `/profile/${name}`;
 
 // Approximate minimum width (px) a vertical tab needs before its label starts
 // to feel cramped. Used to decide how many tabs fit before spilling into the
@@ -431,6 +439,7 @@ export default ({ reload }) => {
             name: {},
             type: {},
             limitedTo: {},
+            rarity: {},
             description: {},
             attributes: {}
           },
@@ -747,6 +756,7 @@ export default ({ reload }) => {
                 <div className='space-y-4'>
                   <h1 className='text-2xl font-bold text-gray-800'>Settings</h1>
                   <PasskeySettings />
+                  <SlackSettings />
                   <form
                     autocomplete='off'
                     onsubmit={ev => {

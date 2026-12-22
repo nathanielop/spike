@@ -13,6 +13,7 @@ const run = async () => {
     busy = await processQueue();
     if (Date.now() - lastCleanup > 3600000) {
       const cutoff = new Date(Date.now() - 24 * 3600000);
+      await db('slackLinkCodes').where('expiresAt', '<=', new Date()).delete();
       await db('quickGameEvents').where('processedAt', '<', cutoff).delete();
       await db('quickGameLobbies')
         .whereNot('status', 'open')
