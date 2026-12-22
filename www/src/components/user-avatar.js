@@ -33,19 +33,24 @@ export default ({
       )}
       {...props}
     >
-      <div className='absolute inset-0 p-1 flex flex-col bg-white items-center text-center rounded-xl justify-center'>
+      <div className='avatar-initials absolute inset-0 flex items-center justify-center'>
         <div className={clsx('max-w-full truncate', textClassName)}>
-          {player.name}
+          {player.name
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0])
+            .join('')
+            .toUpperCase()}
         </div>
       </div>
       <img
         className={clsx(
-          'relative z-10 w-full h-full',
+          'relative z-10 w-full h-full object-cover',
           !resetRounding && 'rounded-xl'
         )}
         key={player.id}
         src={player.avatarUrl}
-        alt={player.name}
+        alt=''
       />
       {showItems && borderItem && (
         <div
@@ -64,7 +69,7 @@ export default ({
       {showItems && hatItem && (
         <div
           className='absolute w-2/3 -top-1/3 -right-1/3 z-10 rotate-45 aspect-square bg-center bg-no-repeat bg-contain'
-          style={{ backgroundImage: `url("store/${hatItem.attributes.src}")` }}
+          style={{ backgroundImage: `url("/store/${hatItem.attributes.src}")` }}
         />
       )}
       {hasBounty && (

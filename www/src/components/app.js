@@ -11,6 +11,13 @@ export default () => {
         id: {},
         name: {},
         nickname: {},
+        rosterRecord: {
+          wins: {},
+          losses: {},
+          rank: {},
+          winStreak: {},
+          lossStreak: {}
+        },
         avatarUrl: { $: { size: 200 } },
         activeBounties: { id: {} },
         items: { item: { id: {}, type: {}, attributes: {} }, isEquipped: {} }

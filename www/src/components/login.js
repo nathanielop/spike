@@ -1,11 +1,13 @@
+import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import { useState } from 'endr';
 
+import Brand from '#src/components/brand.js';
+import PasskeyIcon from '#src/components/icons/passkey.js';
 import Input from '#src/components/input.js';
 import disk from '#src/constants/disk.js';
 import pave from '#src/constants/pave.js';
-import rootContextQuery from '#src/constants/root-context-query.js';
+import passkey from '#src/functions/passkey.js';
 import useAsync from '#src/hooks/use-async.js';
-import useNotification from '#src/hooks/use-notification.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
 export default ({ onLogin }) => {
@@ -13,123 +15,137 @@ export default ({ onLogin }) => {
     location: { pathname }
   } = useRootContext();
   const [details, setDetails] = useState({});
-  const isLogin = pathname === '/login';
-
-  const { execute, error } = useAsync(async () => {
-    let data;
-    if (isLogin) {
-      data = await pave.execute({
-        query: {
-          createGrant: {
-            $: {
-              emailAddress: details.emailAddress,
-              password: details.password
-            },
-            createdGrant: { ...rootContextQuery.currentGrant, secret: {} }
-          }
-        }
-      });
+  const isLogin = pathname !== '/register';
+  const canUsePasskeys =
+    browserSupportsWebAuthn() && globalThis.isSecureContext;
+  const { execute, error, isLoading } = useAsync(async usePasskey => {
+    let secret;
+    if (usePasskey) {
+      secret = await passkey();
     } else {
-      if (details.password !== details.passwordConfirmation) {
-        throw new Error('Passwords do not match');
-      }
-
-      await pave.execute({
-        query: {
-          createPlayer: {
-            $: {
-              name: details.name,
-              emailAddress: details.emailAddress,
-              password: details.password
-            }
-          }
+      const { emailAddress, password, name, passwordConfirmation } = details;
+      if (!isLogin) {
+        if (password !== passwordConfirmation) {
+          throw new Error('Passwords do not match');
         }
-      });
-
-      data = await pave.execute({
+        await pave.execute({
+          query: { createPlayer: { $: { emailAddress, password, name } } }
+        });
+      }
+      const { createGrant } = await pave.execute({
         query: {
           createGrant: {
-            $: {
-              emailAddress: details.emailAddress,
-              password: details.password
-            },
-            createdGrant: { ...rootContextQuery.currentGrant, secret: {} }
+            $: { emailAddress, password },
+            createdGrant: { id: {}, secret: {} }
           }
         }
       });
+      secret = createGrant.createdGrant.secret;
     }
-
-    disk.set('grantKey', data.createGrant.createdGrant.secret);
-    onLogin();
+    disk.set('grantKey', secret);
+    await onLogin();
   });
-  useNotification(error);
 
+  const field = (key, label, type, autocomplete, placeholder) => (
+    <label>
+      {label}
+      <Input
+        required
+        type={type}
+        autocomplete={autocomplete}
+        name={key}
+        placeholder={placeholder}
+        value={details[key] ?? ''}
+        minlength={type === 'password' ? 8 : undefined}
+        oninput={event => setDetails({ ...details, [key]: event.target.value })}
+      />
+    </label>
+  );
   return (
-    <div className='absolute inset-0 flex flex-col items-center justify-center grow'>
-      <form
-        onsubmit={ev => {
-          ev.preventDefault();
-          execute();
-        }}
-        className='border rounded p-4 text-center space-y-4'
-      >
-        <img src='/spike.svg' className='h-24' />
-        {!isLogin && (
-          <Input
-            placeholder='Name'
-            required
-            className='w-full'
-            value={details.name ?? ''}
-            onchange={({ target: { value } }) =>
-              setDetails(prev => ({ ...prev, name: value }))
-            }
-          />
-        )}
-        <Input
-          placeholder='Email'
-          required
-          className='w-full'
-          value={details.emailAddress ?? ''}
-          type='email'
-          onchange={({ target: { value } }) =>
-            setDetails(prev => ({ ...prev, emailAddress: value }))
-          }
-        />
-        <Input
-          placeholder='Password'
-          required
-          className='w-full'
-          value={details.password ?? ''}
-          type='password'
-          onchange={({ target: { value } }) =>
-            setDetails(prev => ({ ...prev, password: value }))
-          }
-        />
-        {!isLogin && (
-          <Input
-            placeholder='Confirm Password'
-            required
-            className='w-full'
-            value={details.passwordConfirmation ?? ''}
-            type='password'
-            onchange={({ target: { value } }) =>
-              setDetails(prev => ({ ...prev, passwordConfirmation: value }))
-            }
-          />
-        )}
-        <button
-          type='submit'
-          className='bg-orange-500 hover:bg-orange-600 text-center transition-colors text-white rounded p-2 w-full'
+    <main className='auth'>
+      <div className='poster'>
+        <Brand />
+        <div className='poster-title display'>
+          Own the
+          <br />
+          <span>court.</span>
+        </div>
+        <img className='court-art' src='/court.svg' alt='' />
+      </div>
+      <div className='auth-body'>
+        <form
+          className='auth-form'
+          onsubmit={event => {
+            event.preventDefault();
+            execute(false);
+          }}
         >
-          {isLogin ? 'Login' : 'Register'}
-        </button>
-        <a
-          className='block text-orange-500 hover:text-orange-600 transition-colors text-xs'
-          href={isLogin ? '/register' : '/login'}
-        >
-          {isLogin ? "Don't" : 'Already'} have an account?
-        </a>
-      </form>
-    </div>
+          <div>
+            <h1>{isLogin ? 'Welcome back' : 'Create account'}</h1>
+            <p className='muted'>
+              {isLogin
+                ? 'Sign in to your JTSpike account.'
+                : 'Join your roundnet league on JTSpike.'}
+            </p>
+          </div>
+          {isLogin && canUsePasskeys && (
+            <>
+              <button
+                className='secondary'
+                type='button'
+                disabled={isLoading}
+                onclick={() => execute(true)}
+              >
+                <PasskeyIcon />
+                Sign in with a passkey
+              </button>
+              <div className='divider'>or use email</div>
+            </>
+          )}
+          {!isLogin && field('name', 'Name', 'text', 'name', 'Your name')}
+          {field(
+            'emailAddress',
+            'Email address',
+            'email',
+            'username',
+            'you@example.com'
+          )}
+          {field(
+            'password',
+            'Password',
+            'password',
+            isLogin ? 'current-password' : 'new-password',
+            isLogin ? 'Enter your password' : 'At least 8 characters'
+          )}
+          {!isLogin &&
+            field(
+              'passwordConfirmation',
+              'Confirm password',
+              'password',
+              'new-password',
+              'Repeat your password'
+            )}
+          {error && (
+            <p role='alert' className='text-sm text-red-700'>
+              {error.message}
+            </p>
+          )}
+          <button type='submit' className='primary' disabled={isLoading}>
+            {isLoading
+              ? 'Please wait…'
+              : isLogin
+                ? 'Sign in'
+                : 'Create account'}{' '}
+            <span aria-hidden='true'>→</span>
+          </button>
+          <div className='muted text-center'>
+            {isLogin ? 'New to JTSpike?' : 'Already have an account?'}{' '}
+            <a href={isLogin ? '/register' : '/login'}>
+              {isLogin ? 'Create account' : 'Sign in'}
+            </a>
+          </div>
+        </form>
+      </div>
+    </main>
   );
 };

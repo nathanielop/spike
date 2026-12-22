@@ -1,5 +1,3 @@
-/* global process:false */
-
 import autoprefixer from 'autoprefixer';
 import tailwindcss from 'tailwindcss';
 
@@ -98,7 +96,8 @@ export default {
     ],
     builds: {
       'src/entry.js': { base: 'src', dir: 'dist' },
-      'src/index.css': { base: 'src', dir: 'dist' }
+      'src/index.css': { base: 'src', dir: 'dist' },
+      'src/store.css': { base: 'src', dir: 'dist' }
     },
     manifestPath: 'dist/manifest.json'
   },

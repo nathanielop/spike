@@ -5,8 +5,9 @@ const minimumSeries = 25;
 // Player IDs who are excluded from the minimum series requirement
 const excludedPlayerIds = ['LX26XGOaW0TB'];
 
-export default async ({ load, playerId }) => {
-  if (!excludedPlayerIds.includes(playerId)) {
+export default async ({ load, playerId, seriesCount, elo }) => {
+  const isExempt = excludedPlayerIds.includes(playerId);
+  if (seriesCount == null && !isExempt) {
     const [{ count }] = await load.tx
       .count()
       .from('series')
@@ -23,10 +24,12 @@ export default async ({ load, playerId }) => {
           .where('seriesTeamMembers.playerId', playerId)
       );
 
-    if (count < minimumSeries) return;
+    seriesCount = count;
   }
 
-  const { elo } = await load('players', playerId);
+  if (!isExempt && seriesCount < minimumSeries) return;
+
+  elo ??= (await load('players', playerId)).elo;
   const [rank] = /** @type {[string, number[]]} */ (
     Object.entries(ranks).find(
       ([, [min, max]]) => elo >= min && (!max || elo <= max)

@@ -7,6 +7,7 @@ export default createDbType({
   local: {
     completedAt: { nullable: 'datetime' },
     losingTeamScore: { nullable: 'integer' },
+    winningTeamId: { nullable: 'id' },
     winningTeamScore: { nullable: 'integer' }
   },
   references: {

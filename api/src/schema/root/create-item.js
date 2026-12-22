@@ -37,7 +37,7 @@ export default {
     const id = createId();
     await load.tx
       .insert({
-        id: createId(),
+        id,
         attributes,
         description,
         discountedPrice,

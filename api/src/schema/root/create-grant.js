@@ -1,13 +1,7 @@
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 
-import config from '#src/config.js';
 import PublicError from '#src/constants/public-error.js';
-import createId from '#src/functions/create-id.js';
-
-const {
-  jtspike: { sharedKey }
-} = config;
+import issueGrant from '#src/functions/issue-grant.js';
 
 export default {
   type: 'root',
@@ -24,31 +18,14 @@ export default {
       .where({ emailAddress });
 
     if (
-      !player ||
-      (password && !(await bcrypt.compare(password, player.passwordHash)))
+      !player?.passwordHash ||
+      !(await bcrypt.compare(password, player.passwordHash))
     ) {
       throw new PublicError(
         'The email address or password does not match our records.'
       );
     }
 
-    const id = createId();
-    const [currentGrant] = await context.load.tx
-      .insert({
-        id,
-        secret: jwt.sign(
-          { data: { id, player: { ...player, passwordHash: undefined } } },
-          sharedKey,
-          { expiresIn: 604800000 }
-        ),
-        playerId: player.id,
-        createdAt: new Date()
-      })
-      .into('grants')
-      .returning('*');
-
-    context.grant = currentGrant;
-
-    return { createdGrant: { id } };
+    return issueGrant(context, player.id);
   }
 };

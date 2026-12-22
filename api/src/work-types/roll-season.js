@@ -1,7 +1,5 @@
-import { DateTime } from 'luxon';
-
 import createId from '#src/functions/create-id.js';
-import getCurrentSeason from '#src/functions/get-current-season.js';
+import createSeasonItems from '#src/functions/create-season-items.js';
 
 const seasonLength = 1000 * 60 * 60 * 24 * 30 * 3;
 
@@ -12,82 +10,63 @@ const places = [
 ];
 
 const fn = async ({ load }) => {
-  const currentSeason = await getCurrentSeason(load);
-  if (DateTime.now() > DateTime.fromISO(currentSeason.endsAt)) return;
-
   await load.tx.transaction(async tx => {
-    const winners = await tx
-      .select()
-      .from('players')
+    const now = new Date();
+    const currentSeason = await tx('seasons')
+      .whereNull('endedAt')
+      .where('endsAt', '<=', now)
+      .forUpdate()
+      .first();
+    if (!currentSeason) return;
+
+    const winners = await tx('players')
+      .select('id')
       .limit(places.length)
-      .orderBy('points', 'desc');
+      .orderBy('points', 'desc')
+      .forUpdate();
 
-    const items = places.map(place => ({ id: createId(), ...place }));
-    await tx
-      .insert(
-        items.map(({ id, badge, name }) => ({
-          id,
-          attributes: { children: badge },
-          isForSale: false,
-          name: `JTSpike Season ${currentSeason.season} ${name}`,
-          price: 0,
-          type: 'badge',
-          createdAt: new Date()
-        }))
-      )
-      .into('items');
-
-    await tx
-      .insert(
-        winners.map(({ id: playerId }, i) => ({
-          id: createId(),
-          isEquipped: false,
-          playerId,
-          itemId: items[i].id,
-          createdAt: new Date()
-        }))
-      )
-      .into('itemPurchases');
-
-    await tx.table('players').update({ points: 0 });
-
-    const winnerCreditsById = Object.fromEntries(
-      winners.map((player, i) => [player.id, player.credits + places[i].prize])
-    );
-
-    const players = await tx.select().from('players');
-    await tx
-      .insert(
-        players.map((player, i) => ({
-          ...player,
-          points: 0,
-          credits: winnerCreditsById[player.id] ?? player.credits
-        }))
-      )
-      .into('players')
-      .onConflict('id')
-      .merge();
-
-    await tx
-      .table('seasons')
-      .update({
-        endedAt: new Date(),
-        endsAt: null,
-        firstPlacePlayerId: winners[0].id,
-        secondPlacePlayerId: winners[1].id,
-        thirdPlacePlayerId: winners[2].id
-      })
-      .where({ id: currentSeason.id });
-
-    await tx
-      .insert({
+    for (const [i, winner] of winners.entries()) {
+      const { badge, name, prize } = places[i];
+      const itemId = createId();
+      await tx('items').insert({
+        id: itemId,
+        attributes: { children: badge },
+        isForSale: false,
+        name: `JTSpike Season ${currentSeason.season} ${name}`,
+        price: 0,
+        type: 'badge',
+        createdAt: now
+      });
+      await tx('itemPurchases').insert({
         id: createId(),
-        season: currentSeason.season + 1,
-        createdAt: new Date(),
-        endsAt: new Date(Date.now() + seasonLength)
-      })
-      .into('seasons');
+        isEquipped: false,
+        playerId: winner.id,
+        itemId,
+        createdAt: now
+      });
+      await tx('players').where({ id: winner.id }).increment('credits', prize);
+    }
+
+    await tx('players').update({ points: 0 });
+    await tx('seasons')
+      .where({ id: currentSeason.id })
+      .update({
+        endedAt: now,
+        endsAt: null,
+        firstPlacePlayerId: winners[0]?.id ?? null,
+        secondPlacePlayerId: winners[1]?.id ?? null,
+        thirdPlacePlayerId: winners[2]?.id ?? null
+      });
+
+    const season = currentSeason.season + 1;
+    await tx('seasons').insert({
+      id: createId(),
+      season,
+      createdAt: now,
+      endsAt: new Date(now.getTime() + seasonLength)
+    });
+    await createSeasonItems({ tx, season, createdAt: now });
   });
 };
 
-export default Object.assign(fn, { runEvery: seasonLength });
+export default Object.assign(fn, { runEvery: 60 * 1000 });

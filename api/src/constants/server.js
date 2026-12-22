@@ -3,9 +3,11 @@ import http from 'http';
 import { execute, validateQuery } from 'pave';
 
 import config from '#src/config.js';
+import db from '#src/constants/db.js';
 import PublicError from '#src/constants/public-error.js';
 import createLoad from '#src/functions/create-load.js';
 import schema from '#src/schema/index.js';
+import receiveSlack from '#src/slack/receive.js';
 
 const { console } = globalThis;
 
@@ -14,6 +16,13 @@ const { version } = config;
 const maxPayload = 1024 * 1024;
 
 export default http.createServer(async (request, response) => {
+  if (
+    request.method === 'POST' &&
+    (request.url === '/slack/commands' || request.url === '/slack/actions')
+  ) {
+    return receiveSlack(request, response, { slack: config.slack, db });
+  }
+
   response.setHeader('Access-Control-Allow-Origin', '*');
 
   if (request.url === '/version') return response.end(version);

@@ -3,8 +3,8 @@ import modifiers from '#src/constants/modifiers.js';
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
 import getCurrentSeason from '#src/functions/get-current-season.js';
-import getGameOdds from '#src/functions/get-game-odds.js';
 import getPlayerRank from '#src/functions/get-player-rank.js';
+import getSeriesOdds from '#src/functions/get-series-odds.js';
 import groupBy from '#src/functions/group-by.js';
 import indexBy from '#src/functions/index-by.js';
 import postToSlack from '#src/functions/post-to-slack.js';
@@ -43,8 +43,11 @@ export default {
 
       if (hasTeams) {
         const teams = unique(value.players.map(({ team }) => team));
-        if (teams.length < 2) {
-          throw new PublicError('There must be two teams');
+        if (
+          teams.length !== 2 ||
+          value.players.filter(p => p.team === teams[0]).length !== 2
+        ) {
+          throw new PublicError('Each team must have two players');
         }
       }
 
@@ -119,12 +122,13 @@ export default {
         .insert({ id: gameId, seriesId, createdAt: new Date() })
         .into('games');
 
+      const orderedTeamIds = [createId(), createId()].sort();
       const teamIds = Object.fromEntries(
-        Object.keys(teams).map(teamId => [teamId, createId()])
+        Object.keys(teams).map((team, index) => [team, orderedTeamIds[index]])
       );
       await tx
         .insert(
-          Object.values(teamIds).map(id => ({
+          orderedTeamIds.map(id => ({
             id,
             seriesId,
             createdAt: new Date()
@@ -146,7 +150,7 @@ export default {
 
     if (shouldNotify !== false) {
       try {
-        const odds = getGameOdds(...Object.values(teams));
+        const odds = getSeriesOdds(bestOf, ...Object.values(teams));
         await postToSlack({
           subject:
             Object.values(teams)

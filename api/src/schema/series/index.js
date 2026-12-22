@@ -1,4 +1,6 @@
 import createDbType from '#src/functions/create-db-type.js';
+import bettingLimits from '#src/schema/series/betting-limits.js';
+import bettingStatus from '#src/schema/series/betting-status.js';
 import games from '#src/schema/series/games.js';
 import teams from '#src/schema/series/teams.js';
 
@@ -13,6 +15,8 @@ export default createDbType({
     season: 'season'
   },
   fields: {
+    bettingLimits,
+    bettingStatus,
     games,
     teams
   }

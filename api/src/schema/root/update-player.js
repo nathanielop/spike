@@ -44,7 +44,7 @@ export default {
         );
       }
 
-      if (unique(items, 'type').length !== items.length) {
+      if (unique(items.map(item => item.type)).length !== items.length) {
         throw new PublicError('Equipped items must be unique per type');
       }
     }
@@ -52,7 +52,11 @@ export default {
     const update = {};
     maybeUpdate(update, player, { nickname, name, isActive });
 
-    if (password && !(await bcrypt.compare(password, player.passwordHash))) {
+    if (
+      password &&
+      (!player.passwordHash ||
+        !(await bcrypt.compare(password, player.passwordHash)))
+    ) {
       update.passwordHash = await bcrypt.hash(password, 10);
     }
 

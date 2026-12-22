@@ -1,12 +1,11 @@
 import { execute } from 'pave';
 
-import guaranteedPayoutLimit from '#src/constants/guaranteed-payout-limit.js';
 import playingPayout from '#src/constants/playing-payout.js';
 import PublicError from '#src/constants/public-error.js';
 import createLoad from '#src/functions/create-load.js';
+import getBetPayout from '#src/functions/get-bet-payout.js';
 import getGameOdds from '#src/functions/get-game-odds.js';
 import groupBy from '#src/functions/group-by.js';
-import indexBy from '#src/functions/index-by.js';
 import postToSlack from '#src/functions/post-to-slack.js';
 
 const { Intl, console } = globalThis;
@@ -69,8 +68,6 @@ export default {
       .select(
         'players.id',
         'players.name',
-        'players.credits',
-        'players.points',
         'players.elo',
         'seriesTeamMembers.seriesTeamId'
       )
@@ -78,8 +75,15 @@ export default {
       .join('seriesTeamMembers', 'seriesTeamMembers.playerId', 'players.id')
       .join('seriesTeams', 'seriesTeams.id', 'seriesTeamMembers.seriesTeamId')
       .where({ seriesId: game.seriesId });
-    const playersById = indexBy(players, 'id');
     const teams = groupBy(players, 'seriesTeamId');
+
+    if (
+      winningTeamId === losingTeamId ||
+      !teams[winningTeamId] ||
+      !teams[losingTeamId]
+    ) {
+      throw new PublicError('Select the two teams playing this game.');
+    }
 
     const playersToElo = {};
     const winningTeam = players.filter(
@@ -112,7 +116,14 @@ export default {
     const paidPlayerAmounts = {};
     let createdGameId;
     await load.tx.transaction(async tx => {
-      await tx
+      const series = await tx('series')
+        .where({ id: game.seriesId })
+        .forUpdate()
+        .first();
+      if (series.completedAt) {
+        throw new PublicError('This match has already ended.');
+      }
+      const updated = await tx
         .table('games')
         .update({
           completedAt: new Date(),
@@ -121,7 +132,9 @@ export default {
           winningTeamId,
           losingTeamId
         })
-        .where({ id });
+        .where({ id })
+        .whereNull('completedAt');
+      if (!updated) throw new PublicError('This game has already ended.');
 
       const [{ bestOf, gameCount }] = await tx
         .select('bestOf', tx.raw('count(games.id) as "gameCount"'))
@@ -152,11 +165,10 @@ export default {
           .where({ id: game.seriesId });
 
         const bets = await tx
-          .select('bets.*', 'players.credits as playerCredits')
+          .select('bets.*')
           .from('bets')
           .join('seriesTeams', 'seriesTeams.id', 'bets.seriesTeamId')
-          .where({ seriesId: game.seriesId })
-          .join('players', 'players.id', 'bets.playerId');
+          .where({ seriesId: game.seriesId, isActive: true });
 
         if (bets.length) {
           const winningBets = bets.filter(
@@ -166,47 +178,21 @@ export default {
             bet => bet.seriesTeamId !== seriesWinnerTeamId
           );
 
-          // The pool of stakes forfeited by the losing bets. This is what funds
-          // the winning bets, keeping betting zero-sum apart from the bounded
-          // house-guaranteed floor below.
-          const losingPool = losingBets.reduce(
-            (sum, { amount }) => sum + amount,
-            0
-          );
-          const winningPool = winningBets.reduce(
-            (sum, { amount }) => sum + amount,
-            0
-          );
-
-          const playerValues = [];
+          const legacyTotal = bets =>
+            bets.reduce(
+              (sum, bet) => sum + (bet.quotedProfit == null ? bet.amount : 0),
+              0
+            );
+          const losingPool = legacyTotal(losingBets);
+          const winningPool = legacyTotal(winningBets);
           const betValues = [];
-
           for (const bet of winningBets) {
-            // Parimutuel share: the original stake back plus a cut of the
-            // losing pool proportional to this bet's share of the winning pool.
-            const poolPayout =
-              bet.amount + Math.floor(losingPool * (bet.amount / winningPool));
-            // Odds-based payout the house guarantees, with the house-funded
-            // profit (payout above the stake) capped so the house can only
-            // ever mint a bounded number of credits per bet.
-            const guaranteedPayout =
-              bet.amount +
-              Math.min(
-                Math.round(bet.amount * (bet.payRate - 1)),
-                guaranteedPayoutLimit
-              );
-            const paidOutAmount = Math.max(poolPayout, guaranteedPayout);
+            const paidOutAmount = getBetPayout(bet, winningPool, losingPool);
 
             totalPaidOut += paidOutAmount;
             totalPlayersPaid++;
-            if (bet.playerId in playersToElo) {
-              paidPlayerAmounts[bet.playerId] = paidOutAmount;
-            } else {
-              playerValues.push([
-                bet.playerId,
-                paidOutAmount + bet.playerCredits
-              ]);
-            }
+            paidPlayerAmounts[bet.playerId] =
+              (paidPlayerAmounts[bet.playerId] ?? 0) + paidOutAmount;
             betValues.push([bet.id, paidOutAmount, false]);
           }
 
@@ -214,20 +200,6 @@ export default {
             totalPlayersLost++;
             totalLost += bet.amount;
             betValues.push([bet.id, null, false]);
-          }
-
-          if (playerValues.length) {
-            await tx.raw(
-              `
-              update players
-              set credits = data.credits::bigint
-              from (values ${Array.from(playerValues, () => '(?, ?)').join(
-                ', '
-              )}) as data (id, credits)
-              where players.id = data.id
-              `,
-              playerValues.flat()
-            );
           }
 
           await tx.raw(
@@ -331,29 +303,34 @@ export default {
         createdGameId = createdGame.id;
       }
 
-      for (const [id, elo] of Object.entries(playersToElo)) {
-        await tx
-          .table('players')
+      const recipients = Object.keys({
+        ...playersToElo,
+        ...paidPlayerAmounts
+      }).sort();
+      for (const id of recipients) {
+        const credits = paidPlayerAmounts[id] ?? 0;
+        if (!(id in playersToElo)) {
+          await tx('players').where({ id }).increment('credits', credits);
+          continue;
+        }
+        const won = winningTeamIds.includes(id);
+        const points = won
+          ? Math.round(
+              5 * (1 + Math.max(actualDifference - expectedDifference, 0))
+            )
+          : 0;
+        const reward =
+          playingPayout +
+          (won
+            ? 10 + Math.floor(totalBountiesPaid / winningTeamIds.length)
+            : 0);
+        await tx('players')
+          .where({ id })
           .update({
-            elo: Math.round(elo),
-            points:
-              playersById[id].points +
-              (winningTeamIds.includes(id)
-                ? Math.round(
-                    5 * (1 + Math.max(actualDifference - expectedDifference, 0))
-                  )
-                : 0),
-            credits:
-              playersById[id].credits +
-              playingPayout +
-              (paidPlayerAmounts[id] || 0) +
-              (winningTeamIds.includes(id) ? 10 : 0) +
-              // The following math might not be correct for distribution but don't really care about +- 1 credit
-              (winningTeamIds.includes(id) && totalBountiesPaid
-                ? Math.floor(totalBountiesPaid / winningTeamIds.length)
-                : 0)
-          })
-          .where({ id });
+            elo: Math.round(playersToElo[id]),
+            points: tx.raw('points + ?', [points]),
+            credits: tx.raw('credits + ?', [credits + reward])
+          });
       }
     });
 

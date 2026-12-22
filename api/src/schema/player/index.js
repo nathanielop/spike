@@ -5,6 +5,7 @@ import bets from '#src/schema/player/bets.js';
 import items from '#src/schema/player/items.js';
 import placedBounties from '#src/schema/player/placed-bounties.js';
 import rank from '#src/schema/player/rank.js';
+import rosterRecord from '#src/schema/player/roster-record.js';
 import series from '#src/schema/player/series.js';
 import stats from '#src/schema/player/stats.js';
 import streaks from '#src/schema/player/streaks.js';
@@ -31,6 +32,7 @@ export default createDbType({
     items,
     placedBounties,
     rank,
+    rosterRecord,
     series,
     stats,
     streaks,

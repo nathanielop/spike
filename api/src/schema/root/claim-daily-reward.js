@@ -14,7 +14,6 @@ export default {
       throw new PublicError('You have already claimed your daily reward');
     }
 
-    const { credits } = await load('players', player.id);
     const result = Math.random();
     const reward = Number(
       Object.keys(dailyRewardRanges).find(
@@ -23,16 +22,28 @@ export default {
       )
     );
 
-    await load.tx
+    const updated = await load.tx
       .table('players')
       .update({
-        credits: credits + reward,
+        credits: load.tx.raw('credits + ?', [reward]),
         dailyRewardLastClaimedAt: DateTime.now()
           .setZone('America/Chicago')
           .startOf('day')
           .toISO()
       })
-      .where({ id: player.id });
+      .where({ id: player.id })
+      .where(q =>
+        q
+          .whereNull('dailyRewardLastClaimedAt')
+          .orWhere(
+            'dailyRewardLastClaimedAt',
+            '<=',
+            new Date(Date.now() - 86400000)
+          )
+      );
+    if (!updated) {
+      throw new PublicError('You have already claimed your daily reward');
+    }
 
     return reward;
   }

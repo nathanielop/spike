@@ -17,6 +17,9 @@ export default {
     sharedKey: env.SHARED_KEY
   },
   slack: {
+    signingSecret: env.SLACK_SIGNING_SECRET,
+    botToken: env.SLACK_BOT_TOKEN,
+    teamId: env.SLACK_TEAM_ID,
     webhookUrl: env.SLACK_WEBHOOK_URL
   },
   version: env.VERSION

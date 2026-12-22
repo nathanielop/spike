@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 
 import config from '#src/config.js';
 import PublicError from '#src/constants/public-error.js';
+import activeGames from '#src/schema/root/active-games.js';
 import claimDailyReward from '#src/schema/root/claim-daily-reward.js';
 import completeGame from '#src/schema/root/complete-game.js';
 import createBet from '#src/schema/root/create-bet.js';
@@ -17,10 +18,17 @@ import currentSeason from '#src/schema/root/current-season.js';
 import deleteBet from '#src/schema/root/delete-bet.js';
 import deleteGame from '#src/schema/root/delete-game.js';
 import deleteGrant from '#src/schema/root/delete-grant.js';
+import deletePasskey from '#src/schema/root/delete-passkey.js';
 import items from '#src/schema/root/items.js';
+import passkeyOptions from '#src/schema/root/passkey-options.js';
+import passkeys from '#src/schema/root/passkeys.js';
 import player from '#src/schema/root/player.js';
 import players from '#src/schema/root/players.js';
+import purchaseCart from '#src/schema/root/purchase-cart.js';
+import quickGame from '#src/schema/root/quick-game.js';
+import registerPasskey from '#src/schema/root/register-passkey.js';
 import series from '#src/schema/root/series.js';
+import signInWithPasskey from '#src/schema/root/sign-in-with-passkey.js';
 import stats from '#src/schema/root/stats.js';
 import updateItem from '#src/schema/root/update-item.js';
 import updatePlayer from '#src/schema/root/update-player.js';
@@ -31,6 +39,12 @@ export default {
   defaultValue: {},
   type: {
     object: {
+      activeGames,
+      passkeyOptions,
+      registerPasskey,
+      signInWithPasskey,
+      passkeys,
+      deletePasskey,
       claimDailyReward,
       completeGame,
       createBet,
@@ -54,6 +68,8 @@ export default {
       deleteGame,
       deleteGrant,
       items,
+      purchaseCart,
+      quickGame,
       players,
       player,
       series,
@@ -77,7 +93,14 @@ export default {
       try {
         const token = jwt.verify(grantKey, sharedKey);
         const grant = await context.load('grants', token.data.id);
-        const player = await context.load('players', token.data.player.id);
+        if (
+          !grant ||
+          grant.secret !== grantKey ||
+          grant.playerId !== token.data.player.id
+        ) {
+          throw new PublicError('Invalid grant key provided');
+        }
+        const player = await context.load('players', grant.playerId);
         context.grant = grant;
         context.player = player;
       } catch (er) {

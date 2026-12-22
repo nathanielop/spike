@@ -1,112 +1,88 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
-import getGameOdds from '#src/functions/get-game-odds.js';
-import getPlayerRank from '#src/functions/get-player-rank.js';
-import groupBy from '#src/functions/group-by.js';
-
-const betTimeLimit = 1000 * 60 * 5;
+import createLoad from '#src/functions/create-load.js';
+import getBettingLimits from '#src/functions/get-betting-limits.js';
+import getBettingStatus from '#src/functions/get-betting-status.js';
+import getQuotedProfit from '#src/functions/get-quoted-profit.js';
+import getSeriesTeams from '#src/functions/get-series-teams.js';
 
 export default {
   type: 'root',
   input: {
     object: {
-      amount: { type: 'integer', typeInput: { min: 0 } },
-      teamId: 'id'
+      amount: { type: 'integer', typeInput: { min: 1 } },
+      teamId: 'id',
+      isBoosted: { type: 'boolean', defaultValue: false },
+      expectedProfit: { type: 'integer', typeInput: { min: 1 } }
     }
   },
-  resolve: async ({ context: { load, player }, input: { amount, teamId } }) => {
-    const team = await load('seriesTeams', teamId);
-    if (!team || !player) {
-      throw new PublicError(
-        'You do not have permission to place a bet on this series'
-      );
-    }
-
-    const series = await load('series', team.seriesId);
-    if (series.modifier) {
-      throw new PublicError(
-        'You cannot place a bet on a series with a modifier'
-      );
-    }
-
-    const seriesGame = await load.tx
-      .first()
-      .from('games')
-      .where({ seriesId: series.id })
-      .whereNotNull('completedAt');
-    if (
-      !!seriesGame ||
-      series.completedAt ||
-      series.createdAt < Date.now() - betTimeLimit
-    ) {
-      throw new PublicError('Betting is closed for this series');
-    }
-
-    if (amount > player.credits) {
-      throw new PublicError('You do not have enough credits to place this bet');
-    }
-
-    const [{ count }] = await load.tx
-      .count()
-      .from('bets')
-      .join('seriesTeams', 'seriesTeams.id', 'bets.seriesTeamId')
-      .where({ seriesId: series.id, playerId: player.id });
-    if (count > 0) {
-      throw new PublicError('You have already placed a bet on this series');
-    }
-
-    const seriesPlayers = await load.tx
-      .select('seriesTeamMembers.*', 'players.name', 'players.elo')
-      .from('seriesTeamMembers')
-      .join('seriesTeams', 'seriesTeams.id', 'seriesTeamMembers.seriesTeamId')
-      .join('players', 'players.id', 'seriesTeamMembers.playerId')
-      .where({ seriesId: series.id });
-    const matchingSeriesPlayer = seriesPlayers.find(
-      ({ playerId }) => playerId === player.id
-    );
-    if (matchingSeriesPlayer && matchingSeriesPlayer.seriesTeamId !== teamId) {
-      throw new PublicError('You cannot bet against yourself');
-    }
-
-    const allPlayersRanked = (
-      await Promise.all(
-        seriesPlayers.map(
-          async ({ playerId }) => await getPlayerRank({ load, playerId })
-        )
-      )
-    ).every(rank => !!rank);
-    if (!allPlayersRanked) {
-      throw new PublicError(
-        'All players must be ranked to place a bet on this series'
-      );
-    }
-
-    const byTeamId = groupBy(seriesPlayers, 'seriesTeamId');
-    const oddsByTeamId = Object.fromEntries(
-      getGameOdds(...Object.values(byTeamId)).map((odds, i) => [
-        Object.keys(byTeamId)[i],
-        odds
-      ])
-    );
-
+  resolve: async ({
+    context: { load, player },
+    input: { amount, teamId, isBoosted, expectedProfit }
+  }) => {
+    if (!player) throw new PublicError('Sign in to place a bet.');
+    const playerId = player.id;
     const id = createId();
     await load.tx.transaction(async tx => {
-      await tx
-        .table('players')
-        .update({ credits: player.credits - amount })
-        .where({ id: player.id });
+      const series = await tx('series')
+        .where('id', tx('seriesTeams').select('seriesId').where({ id: teamId }))
+        .forUpdate()
+        .first();
+      if (!series) throw new PublicError('This team is unavailable.');
+      const bettor = await tx('players')
+        .where({ id: playerId })
+        .forUpdate()
+        .first();
+      if (!bettor || amount > bettor.credits) {
+        throw new PublicError(
+          'You do not have enough credits to place this bet.'
+        );
+      }
 
-      await tx
-        .insert({
-          id,
-          isActive: true,
-          playerId: player.id,
-          seriesTeamId: teamId,
-          amount,
-          payRate: 1 / oddsByTeamId[teamId],
-          createdAt: new Date()
-        })
-        .into('bets');
+      const now = new Date();
+      const currentLoad = createLoad({ tx });
+      const status = await getBettingStatus({
+        load: currentLoad,
+        playerId,
+        series,
+        now
+      });
+      if (status !== 'open') throw new PublicError(status);
+      const teams = await getSeriesTeams(currentLoad, series);
+      if (
+        teams.some(
+          t => t.id !== teamId && t.players.some(p => p.id === playerId)
+        )
+      ) {
+        throw new PublicError('You cannot bet against yourself.');
+      }
+
+      const { odds } = teams.find(t => t.id === teamId);
+      const limits = await getBettingLimits({
+        tx,
+        playerId,
+        seasonId: series.seasonId,
+        now
+      });
+      const quotedProfit = getQuotedProfit({ amount, odds, isBoosted, limits });
+      if (quotedProfit !== expectedProfit) {
+        throw new PublicError(
+          'The odds changed. Refresh the quote and try again.'
+        );
+      }
+
+      await tx('players').where({ id: playerId }).decrement('credits', amount);
+      await tx('bets').insert({
+        id,
+        isActive: true,
+        playerId,
+        seriesTeamId: teamId,
+        amount,
+        payRate: 1 / odds,
+        quotedProfit,
+        isBoosted,
+        createdAt: now
+      });
     });
 
     return { createdBet: { id } };

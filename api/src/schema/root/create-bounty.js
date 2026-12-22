@@ -52,10 +52,15 @@ export default {
         })
         .into('bounties');
 
-      await tx
-        .table('players')
-        .update({ credits: player.credits - amount })
-        .where({ id: player.id });
+      const charged = await tx('players')
+        .where({ id: player.id })
+        .where('credits', '>=', amount)
+        .decrement('credits', amount);
+      if (!charged) {
+        throw new PublicError(
+          'You do not have enough credits to place this bounty'
+        );
+      }
     });
 
     try {

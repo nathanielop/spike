@@ -41,7 +41,26 @@ export default () => {
     }
   }, [urlLocation.pathname, data, grantKey]);
 
-  if (error) return <Notice>{error}</Notice>;
+  if (grantKey && error) {
+    return (
+      <div className='m-auto max-w-md p-6'>
+        <Notice>{error}</Notice>
+        <button className='secondary' onclick={execute}>
+          Try again
+        </button>
+        <button
+          className='subtle ml-5'
+          onclick={() => {
+            disk.set('grantKey', null);
+            disk.set('paveCache', null);
+            globalThis.location.replace('/login');
+          }}
+        >
+          Back to sign in
+        </button>
+      </div>
+    );
+  }
 
   if (grantKey && !data && isLoading) {
     return <LoadingArea className='w-full h-full' />;

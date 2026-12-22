@@ -5,9 +5,12 @@ export default createDbType({
   local: {
     amount: 'integer',
     isActive: 'boolean',
+    isBoosted: 'boolean',
+    quotedProfit: { nullable: 'integer' },
     paidOutAmount: { nullable: 'integer' },
     payRate: 'number'
   },
+  fields: { teamName: { nullable: 'string' } },
   references: {
     player: 'player'
   }

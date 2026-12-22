@@ -2,28 +2,29 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState } from 'endr';
 import { DateTime } from 'luxon';
 
+import ActiveGames from '#src/components/active-games.js';
+import BetHistory from '#src/components/bet-history.js';
 import ClaimDailyRewardOverlay from '#src/components/claim-daily-reward-overlay.js';
-import ArrowLeftIcon from '#src/components/icons/arrow-left.js';
+import ClubHeader from '#src/components/club-header.js';
 import BackpackIcon from '#src/components/icons/backpack.js';
 import ChartColumnIcon from '#src/components/icons/chart-column.js';
 import ChevronRightIcon from '#src/components/icons/chevron-right.js';
-import CircleCheckIcon from '#src/components/icons/circle-check.js';
 import CrosshairIcon from '#src/components/icons/crosshair.js';
 import EllipsisIcon from '#src/components/icons/ellipsis.js';
 import LogOutIcon from '#src/components/icons/log-out.js';
 import ReceiptIcon from '#src/components/icons/receipt.js';
 import SettingsIcon from '#src/components/icons/settings.js';
 import SquareCheckIcon from '#src/components/icons/square-check.js';
-import SquarePenIcon from '#src/components/icons/square-pen.js';
 import SquareIcon from '#src/components/icons/square.js';
-import StoreIcon from '#src/components/icons/store.js';
 import SwordsIcon from '#src/components/icons/swords.js';
 import Input from '#src/components/input.js';
-import ItemPreview from '#src/components/item-preview.js';
+import Inventory from '#src/components/inventory.js';
 import LoadingArea from '#src/components/loading-area.js';
 import Notice from '#src/components/notice.js';
+import PasskeySettings from '#src/components/passkey-settings.js';
 import PlaceBetOverlay from '#src/components/place-bet-overlay.js';
 import PlaceBountyOverlay from '#src/components/place-bounty-overlay.js';
+import PlayerSummary from '#src/components/player-summary.js';
 import ProfileStats from '#src/components/profile-stats.js';
 import StoreOverlay from '#src/components/store-overlay.js';
 import Tooltip from '#src/components/tooltip.js';
@@ -115,7 +116,7 @@ const MobileTabBar = ({ tab, setTab }) => {
   return (
     <div
       ref={containerRef}
-      className='md:hidden fixed bottom-0 inset-x-0 z-30 flex border-t border-gray-200 bg-white'
+      className='mobile-tabs md:hidden fixed bottom-0 inset-x-0 z-30 flex border-t border-gray-200 bg-white'
     >
       {visibleTabs.map(renderTab)}
       {overflowing && (
@@ -172,7 +173,7 @@ const Result = ({ player, series }) => {
   const [isOpen, , , toggle] = useToggle();
   const { games, teams } = series;
 
-  const [playerTeam, opposingTeam] = teams.sort(a =>
+  const [playerTeam, opposingTeam] = [...teams].sort(a =>
     a.players.some(({ id }) => id === player.id) ? -1 : 1
   );
 
@@ -180,10 +181,8 @@ const Result = ({ player, series }) => {
     [playerTeam.id]: gamesByPlayerTeam = [],
     [opposingTeam.id]: gamesByOpposingTeam = []
   } = games.reduce((obj, game) => {
-    const winnerIds = game.winners.map(({ id }) => id);
-    const teamId = teams.find(({ players }) =>
-      players.every(({ id }) => winnerIds.includes(id))
-    ).id;
+    const teamId = game.winningTeamId;
+    if (!teamId) return obj;
     return { ...obj, [teamId]: [...(obj[teamId] ?? []), game] };
   }, {});
 
@@ -282,10 +281,7 @@ const Result = ({ player, series }) => {
       {isOpen && (
         <div className='p-2 pl-14 space-y-2'>
           {series.games.map(game => {
-            const winnerIds = game.winners.map(({ id }) => id);
-            const [{ id: winningTeamId }] = teams.sort(a =>
-              a.players.every(({ id }) => winnerIds.includes(id)) ? -1 : 1
-            );
+            const { winningTeamId } = game;
             return (
               <div key={game.id} className='flex items-center gap-2'>
                 <div className='flex items-center gap-0.5'>
@@ -353,6 +349,7 @@ const Result = ({ player, series }) => {
 export default ({ reload }) => {
   const {
     player,
+    grant,
     location,
     location: { pathname, query: { bet, seriesId } = {} },
     season
@@ -367,7 +364,18 @@ export default ({ reload }) => {
       false
     );
 
-  const [storeIsOpen, openStore, closeStore] = useToggle();
+  const [storeIsOpen, openStore, closeStore] = useToggle(
+    location.query?.shop === '1'
+  );
+  const signOut = async () => {
+    try {
+      await pave.execute({ query: { deleteGrant: { $: { id: grant.id } } } });
+    } finally {
+      disk.set('grantKey', null);
+      disk.set('paveCache', null);
+      window.location.replace('/login');
+    }
+  };
   const [placingBountyOnPlayer, setPlacingBountyOnPlayer] = useState(undefined);
 
   const [details, setDetails] = useState({
@@ -441,7 +449,9 @@ export default ({ reload }) => {
           amount: {},
           isActive: {},
           paidOutAmount: {},
-          payRate: {},
+          quotedProfit: {},
+          teamName: {},
+          isBoosted: {},
           createdAt: {}
         },
         series: {
@@ -451,10 +461,9 @@ export default ({ reload }) => {
           teams: { id: {}, players: { id: {}, name: {}, avatarUrl: {} } },
           games: {
             id: {},
-            losers: { id: {} },
             losingTeamScore: {},
-            winners: { id: {} },
-            winningTeamScore: {}
+            winningTeamScore: {},
+            winningTeamId: {}
           }
         }
       }
@@ -484,7 +493,7 @@ export default ({ reload }) => {
             isActive: details.isActive,
             name: details.name,
             nickname: details.nickname,
-            password: details.password?.trim() || null
+            ...(details.password?.trim() && { password: details.password })
           }
         }
       }
@@ -500,34 +509,42 @@ export default ({ reload }) => {
   });
   useNotification(error);
 
-  const { execute: updateEquippedItems, error: updateEquippedItemsError } =
-    useAsync(async item => {
-      await pave.execute({
-        query: {
-          updatePlayer: {
-            $: {
-              id: player.id,
-              equippedItemIds: profileData.player.items.flatMap(
-                ({ item: { id, type }, isEquipped }) => {
-                  if (id === item.id) return !isEquipped ? id : [];
-                  return isEquipped && type !== item.type ? id : [];
-                }
-              )
-            }
+  const {
+    execute: updateEquippedItems,
+    error: updateEquippedItemsError,
+    isLoading: isEquipping
+  } = useAsync(async item => {
+    await pave.execute({
+      query: {
+        updatePlayer: {
+          $: {
+            id: player.id,
+            equippedItemIds: profileData.player.items.flatMap(
+              ({ item: { id, type }, isEquipped }) => {
+                if (id === item.id) return !isEquipped ? id : [];
+                return isEquipped && type !== item.type ? id : [];
+              }
+            )
           }
         }
-      });
-      reloadProfileData();
+      }
     });
+    await reloadProfileData();
+  });
   useNotification(updateEquippedItemsError);
+
+  const historySeries =
+    profileData?.player.series.filter(
+      series => series.completedAt && series.games.length
+    ) ?? [];
 
   if (!profileData && profileDataIsLoading) {
     return <LoadingArea className='absolute inset-0' />;
   }
 
   return (
-    <div className='relative flex flex-col md:flex-row h-screen w-screen bg-gray-50'>
-      {dailyRewardIsOpen && (
+    <div className='profile-shell'>
+      {dailyRewardIsOpen && !storeIsOpen && !bet && (
         <ClaimDailyRewardOverlay
           onClose={closeDailyReward}
           onClaimed={reloadProfileData}
@@ -548,213 +565,70 @@ export default ({ reload }) => {
         />
       )}
       {storeIsOpen && (
-        <StoreOverlay onPurchase={reloadProfileData} onClose={closeStore} />
+        <StoreOverlay
+          player={profileData?.player ?? player}
+          onPurchase={reloadProfileData}
+          onClose={() => {
+            closeStore();
+            if (location.query?.shop) history.replace(pathname);
+          }}
+        />
       )}
-      {/* Mobile bottom tab bar */}
+      <ClubHeader openStore={openStore} credits={profileData?.player.credits} />
       <MobileTabBar tab={tab} setTab={setTab} />
-
-      {/* Desktop sidebar */}
-      <div className='hidden md:flex flex-col h-full shrink-0 border-r border-gray-200 bg-white w-64'>
-        <div className='px-4 py-2 border-b border-gray-100'>
-          <img
-            src='/spike.svg'
-            alt='JTSpike'
-            className='w-full h-8 object-left object-contain'
-          />
-        </div>
-        <div className='flex-1 overflow-y-auto min-h-0'>
+      <div className='wrap dashboard'>
+        <nav className='profile-nav'>
           {tabs.map(({ name, Icon }) => (
-            <div
+            <button
               key={name}
-              className={clsx(
-                'flex border-l-4 items-center gap-2 px-3 py-2 cursor-pointer transition-colors text-sm',
-                tab === name
-                  ? 'bg-blue-50 border-blue-500 text-blue-700 font-semibold'
-                  : 'border-transparent text-gray-700 hover:bg-gray-50'
-              )}
+              aria-current={tab === name ? 'page' : undefined}
               onclick={() => setTab(name)}
             >
-              <Icon className='w-4 h-4 shrink-0' />
-              <span className='truncate flex-1'>{titleize(name)}</span>
-            </div>
+              <Icon className='w-5 h-5' />
+              {titleize(name)}
+            </button>
           ))}
-        </div>
-        <div className='border-t border-gray-100 shrink-0'>
-          <a
-            onclick={openStore}
-            className='flex items-center gap-2 px-4 py-2 cursor-pointer hover:bg-gray-50 transition-colors'
-          >
-            <StoreIcon className='w-4 h-4 text-gray-400' />
-            <span className='text-sm text-gray-600 flex-1'>View Store</span>
-            <ChevronRightIcon className='w-4 h-4 text-gray-400' />
-          </a>
-          <a
-            onclick={() => {
-              disk.set('grantKey', null);
-              disk.set('paveCache', null);
-              window.location.reload();
-            }}
-            className='flex items-center gap-2 px-4 py-2 cursor-pointer hover:bg-gray-50 transition-colors'
-          >
-            <LogOutIcon className='w-4 h-4 text-gray-400' />
-            <span className='text-sm text-gray-600 flex-1'>Log Out</span>
-            <ChevronRightIcon className='w-4 h-4 text-gray-400' />
-          </a>
-          {player.isAdmin && (
-            <a
-              href='/'
-              className='flex items-center gap-2 px-4 py-2 border-t cursor-pointer hover:bg-gray-50 transition-colors'
-            >
-              <ArrowLeftIcon className='w-4 h-4 text-gray-400' />
-              <span className='text-sm text-gray-600 flex-1'>Back to Home</span>
-              <ChevronRightIcon className='w-4 h-4 text-gray-400' />
-            </a>
-          )}
-        </div>
-      </div>
-      <div className='flex-1 flex flex-col overflow-y-auto'>
-        <div className='p-4 pb-24 md:p-6 space-y-4'>
+          <button onclick={signOut}>
+            <LogOutIcon className='w-5 h-5' />
+            Sign out
+          </button>
+        </nav>
+        <div className='profile-content min-w-0'>
           {profileDataError && <Notice>{profileDataError}</Notice>}
           {profileData && (
             <>
               {tab === 'home' ? (
                 <div className='space-y-4'>
-                  <h1 className='text-2xl font-bold text-gray-800'>Profile</h1>
-                  <div className='flex items-center gap-4'>
-                    <div className='relative'>
-                      <UserAvatar
-                        player={profileData.player}
-                        className='h-20 w-20'
-                      />
-                      <a
-                        href='https://gravatar.com/profile'
-                        className='absolute -top-2 -right-2 z-10 bg-white rounded border hover:bg-gray-50 p-1.5'
-                      >
-                        <SquarePenIcon className='h-3 w-3' />
-                      </a>
-                    </div>
-                    <div>
-                      <div className='text-xl font-bold text-gray-800'>
-                        {profileData.player.name}
-                      </div>
-                      <div className='text-sm font-medium text-orange-500'>
-                        {formatNumberWithUnit(profileData.player.credits, 1)}{' '}
-                        credits
-                      </div>
-                    </div>
-                  </div>
-                  <div className='bg-white border rounded leading-tight w-full flex divide-x'>
-                    <div className='text-center p-2 w-full'>
-                      <div className='text-xs text-gray-500'>Wins</div>
-                      <div className='text-lg font-semibold'>
-                        {profileData.player.stats.wins}
-                      </div>
-                    </div>
-                    <div className='text-center p-2 w-full'>
-                      <div className='text-xs text-gray-500'>Losses</div>
-                      <div className='text-lg font-semibold'>
-                        {profileData.player.stats.losses}
-                      </div>
-                    </div>
-                    <div className='text-center p-2 w-full'>
-                      <div className='text-xs text-gray-500'>Win Rate</div>
-                      <div className='text-lg font-semibold'>
-                        {Math.round(profileData.player.stats.winRate * 100)}%
-                      </div>
-                    </div>
-                    <div className='text-center p-2 w-full'>
-                      <div className='text-xs text-gray-500'>Rank</div>
-                      <div className='text-lg font-semibold'>
-                        {profileData.player.stats.rank
-                          ? titleize(profileData.player.stats.rank)
-                          : 'Unranked'}
-                      </div>
-                    </div>
-                  </div>
+                  <PlayerSummary player={profileData.player} season={season} />
+                  <ActiveGames />
+                  <h2 className='text-xl font-bold pt-3'>Match history</h2>
                   <div className='bg-white border rounded w-full'>
                     <div className='grid grid-cols-4'>
                       <div className='p-2 col-span-3'>Result</div>
                       <div className='p-2'>Played On</div>
                     </div>
-                    {!profileData.player.series.length && (
+                    {!historySeries.length && (
                       <div className='px-4 py-12 text-center w-full border-t'>
                         No games played yet
                       </div>
                     )}
-                    {profileData.player.series.map(series => (
+                    {historySeries.map(series => (
                       <Result key={series.id} series={series} player={player} />
                     ))}
                   </div>
                 </div>
               ) : tab === 'bets' ? (
-                <div className='space-y-4'>
-                  <h1 className='text-2xl font-bold text-gray-800'>Bets</h1>
-                  <div className='bg-white border rounded w-full'>
-                    <div className='grid grid-cols-4'>
-                      <div className='p-2'>Amount</div>
-                      <div className='p-2'>Paid Out Amount</div>
-                      <div className='p-2 text-center'>Final</div>
-                      <div className='p-2'>Placed On</div>
-                    </div>
-                    {!profileData.player.bets.length && (
-                      <div className='px-4 py-12 text-center w-full border-t'>
-                        No bets placed yet
-                      </div>
-                    )}
-                    {profileData.player.bets.map(bet => (
-                      <div className='border-t grid grid-cols-4' key={bet.id}>
-                        <div className='p-2'>
-                          {formatNumberWithUnit(bet.amount)}
-                        </div>
-                        <div className='p-2'>
-                          {bet.paidOutAmount
-                            ? formatNumberWithUnit(bet.paidOutAmount)
-                            : '-'}
-                        </div>
-                        <div className='p-2 text-center'>
-                          {!bet.isActive && (
-                            <CircleCheckIcon className='inline-block align-[-0.125rem] h-5 text-green-500' />
-                          )}
-                        </div>
-                        <div className='p-2'>{formatDate(bet.createdAt)}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <BetHistory
+                  bets={profileData.player.bets}
+                  refresh={reloadProfileData}
+                />
               ) : tab === 'inventory' ? (
-                <div className='space-y-4'>
-                  <h1 className='text-2xl font-bold text-gray-800'>
-                    Inventory
-                  </h1>
-                  {profileData.player.items.length ? (
-                    <div className='grid grid-cols-3 sm:grid-cols-4 gap-4'>
-                      {profileData.player.items.map(({ item, isEquipped }) => (
-                        <div
-                          key={item.id}
-                          className='relative cursor-pointer hover:border-orange-500 transition w-full bg-white border rounded aspect-square p-2'
-                          onclick={() => updateEquippedItems(item)}
-                        >
-                          <ItemPreview item={item} />
-                          {isEquipped ? (
-                            <SquareCheckIcon className='absolute h-4 w-4 top-2 right-2' />
-                          ) : (
-                            <SquareIcon className='absolute h-4 w-4 top-2 right-2' />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className='w-full p-8 space-y-1 flex flex-col justify-center items-center bg-white border rounded'>
-                      <div>You don&apos;t own any items yet</div>
-                      <a
-                        onclick={openStore}
-                        className='block cursor-pointer text-sm text-orange-500 hover:text-orange-600'
-                      >
-                        View Store
-                      </a>
-                    </div>
-                  )}
-                </div>
+                <Inventory
+                  player={profileData.player}
+                  openStore={openStore}
+                  onEquip={updateEquippedItems}
+                  busy={isEquipping}
+                />
               ) : tab === 'leaderboard' ? (
                 <div className='space-y-4'>
                   <h1 className='text-2xl font-bold text-gray-800'>
@@ -857,7 +731,7 @@ export default ({ reload }) => {
                             leaderboardTab !== 'bounties' && (
                               <a
                                 onclick={() => setPlacingBountyOnPlayer(player)}
-                                className='block group-hover:visible invisible cursor-pointer text-orange-500 hover:text-orange-600'
+                                className='block md:group-hover:visible md:invisible cursor-pointer text-orange-500 hover:text-orange-600'
                               >
                                 <CrosshairIcon className='h-4 inline-block text-orange-500 align-[-0.125rem]' />{' '}
                                 Place Bounty
@@ -903,14 +777,16 @@ export default ({ reload }) => {
               ) : (
                 <div className='space-y-4'>
                   <h1 className='text-2xl font-bold text-gray-800'>Settings</h1>
+                  <PasskeySettings />
                   <form
                     autocomplete='off'
                     onsubmit={ev => {
                       ev.preventDefault();
                       execute();
                     }}
-                    className='bg-white border rounded p-4 text-center space-y-4 w-full'
+                    className='panel p-5 space-y-4 w-full account-settings'
                   >
+                    <h2 className='text-xl font-bold'>Player details</h2>
                     <Input
                       placeholder='Name'
                       required
@@ -965,13 +841,13 @@ export default ({ reload }) => {
                         }
                       />
                     </label>
-                    <button
-                      type='submit'
-                      className='bg-orange-500 hover:bg-orange-600 text-center transition-colors text-white rounded p-2 w-full'
-                    >
-                      Update
+                    <button type='submit' className='primary'>
+                      Save changes
                     </button>
                   </form>
+                  <button className='secondary md:!hidden' onclick={signOut}>
+                    Sign out
+                  </button>
                 </div>
               )}
             </>

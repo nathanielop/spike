@@ -10,23 +10,33 @@ export default ({ onComplete, onClose, state }) => {
   return (
     <div
       className={clsx(
-        'absolute top-0 left-0 w-full h-full flex items-center justify-center bg-gray-900 bg-opacity-50 z-50',
+        'fixed inset-0 flex p-4 overflow-auto bg-gray-900 bg-opacity-70 z-50',
         mode === 'winner' ? 'animate-slideInLeft' : 'animate-slideInUp'
       )}
     >
-      <div className='relative bg-white p-8 rounded-lg shadow-lg w-full max-w-md'>
-        <button onclick={onClose} className='absolute px-3 py-1 top-0 right-0 text-4xl'>
+      <div className='relative bg-white p-6 rounded-2xl shadow-lg w-full max-w-md m-auto text-slate-900'>
+        <button
+          onclick={onClose}
+          className='absolute px-3 py-1 top-0 right-0 text-4xl'
+        >
           &times;
         </button>
-        <h2 className='text-xl font-semibold mb-4'>
+        <div className='muted'>
+          {mode === 'winner'
+            ? 'Winner · 11 points or more'
+            : 'Opponent · win by at least two'}
+        </div>
+        <h2 className='text-xl font-semibold mb-4 pr-7'>
           {players.map(({ name }) => name).join(' & ')}&apos;s score
         </h2>
-        <div className='text-center text-3xl p-4 bg-gray-100 mb-4 rounded-md'>{input}&zwnj;</div>
+        <div className='text-center text-3xl p-4 bg-gray-100 mb-4 rounded-md'>
+          {input}&zwnj;
+        </div>
         <div className='grid grid-cols-3 gap-2'>
           {Array.from({ length: 9 }, (_, i) => i).map(num => (
             <button
               key={num + 1}
-              className='bg-blue-500 text-white text-2xl p-3 rounded hover:bg-blue-700 transition'
+              className='bg-slate-100 text-2xl p-3 rounded-lg hover:bg-slate-200 transition'
               onclick={() => setInput(input + (num + 1))}
             >
               {num + 1}
@@ -36,20 +46,21 @@ export default ({ onComplete, onClose, state }) => {
         <div className='w-full flex justify-center py-2 space-x-2'>
           <button
             key={0}
-            className='w-full bg-blue-500 text-white text-2xl p-3 rounded hover:bg-blue-700 transition'
+            className='w-full bg-slate-100 text-2xl p-3 rounded-lg hover:bg-slate-200 transition'
             onclick={() => setInput(input + 0)}
           >
             0
           </button>
           <button
-            className='bg-yellow-300 text-white text-2xl p-3 rounded hover:bg-gray-700 transition'
+            className='bg-slate-200 text-2xl p-3 rounded-lg hover:bg-slate-300 transition'
             onclick={() => setInput(input.slice(0, -1))}
           >
             ←
           </button>
         </div>
         <button
-          className='bg-green-500 text-white p-2 rounded w-full hover:bg-green-700 transition'
+          className='primary w-full'
+          disabled={!input || (mode === 'winner' && Number(input) < 11)}
           onclick={() => {
             if (mode === 'loser') {
               onComplete({
@@ -65,7 +76,7 @@ export default ({ onComplete, onClose, state }) => {
             }
           }}
         >
-          Next →
+          {mode === 'winner' ? 'Next →' : 'Save score'}
         </button>
       </div>
     </div>

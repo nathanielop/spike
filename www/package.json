@@ -5,6 +5,7 @@
     "#*": "./*"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^13.3.0",
     "autoprefixer": "10",
     "clsx": "1",
     "cogs": "4",
