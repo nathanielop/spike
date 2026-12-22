@@ -2,8 +2,8 @@ import Home from '#src/components/home.js';
 import LoadingArea from '#src/components/loading-area.js';
 import Notice from '#src/components/notice.js';
 import equippedCourt from '#src/functions/equipped-court.js';
-import useRootContext from '#src/hooks/use-root-context.js';
 import usePave from '#src/hooks/use-pave.js';
+import useRootContext from '#src/hooks/use-root-context.js';
 
 export default () => {
   const { player } = useRootContext();
@@ -29,10 +29,16 @@ export default () => {
   });
 
   return (
-    <div data-court={equippedCourt(data?.players.find(p => p.id === player.id))}>
+    <>
       {isLoading && <LoadingArea />}
       {error && <Notice>{error}</Notice>}
-      {data && <Home players={data?.players ?? []} reload={execute} />}
-    </div>
+      {data && (
+        <div
+          data-court={equippedCourt(data.players.find(p => p.id === player.id))}
+        >
+          <Home players={data.players} reload={execute} />
+        </div>
+      )}
+    </>
   );
 };
