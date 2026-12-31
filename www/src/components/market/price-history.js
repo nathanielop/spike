@@ -33,7 +33,13 @@ export default ({ listing }) => {
         ))}
       </div>
       <HistoryWindow
-        key={[interval, offset, latest.startedAt, latest.games].join(':')}
+        key={[
+          interval,
+          offset,
+          latest.startedAt,
+          latest.games,
+          latest.trades
+        ].join(':')}
         playerId={listing.player.id}
         interval={interval}
         offset={offset}
@@ -41,13 +47,19 @@ export default ({ listing }) => {
       />
       <div className='text-xs flex justify-between items-center gap-2 border-t pt-3 mt-3'>
         <span>
-          Last game · {margin(latest.margin)} points,{' '}
-          {margin(latest.expectedMargin)} expected
+          {latest.lastWasTrade
+            ? 'Last trade'
+            : `Last game · ${margin(latest.margin)} points, ${margin(latest.expectedMargin)} expected`}
         </span>
         <b className='whitespace-nowrap' data-trend={Math.sign(latest.change)}>
           {margin(latest.change)} cr
         </b>
       </div>
+      <p className='text-xs text-slate-600 mt-1'>
+        Game {formatNumber(listing.gamePrice)} cr · Demand{' '}
+        {margin(listing.player.sharePrice - listing.gamePrice)} cr ·{' '}
+        {formatNumber(listing.outstanding)} held
+      </p>
     </section>
   );
 };

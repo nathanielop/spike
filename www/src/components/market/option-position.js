@@ -58,7 +58,11 @@ export default ({ position, onUpdate }) => {
           <b>
             {open
               ? remaining + ' of ' + games + ' games left'
-              : (status === 'sold' ? 'Sold' : 'Expired') +
+              : (position.isRepricingSale
+                  ? 'Auto-sold · Market repricing'
+                  : status === 'sold'
+                    ? 'Sold'
+                    : 'Expired') +
                 ' · ' +
                 new Date(closedAt).toLocaleDateString()}
           </b>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 164 164">
+  <defs>
+    <linearGradient id="violet" x1=".8" x2=".3" y2="1">
+      <stop stop-color="#ffd2ff"/>
+      <stop offset=".34" stop-color="#e75cf5"/>
+      <stop offset=".76" stop-color="#7037dd"/>
+      <stop offset="1" stop-color="#38268a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".15" x2=".8" y2="1">
+      <stop stop-color="#7affff"/>
+      <stop offset=".48" stop-color="#507ffb"/>
+      <stop offset="1" stop-color="#32178d"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M0 0Q-22 -9 0 -38Q22 -9 0 0Z" fill="url(#violet)" stroke="#fec3ff"/>
+      <path d="M0 -36Q-3 -14 0 -1Q-14 -11 0 -36Z" fill="#ffccff" opacity=".6"/>
+      <path d="M1 -24Q5 -16 1 -3Q.5 -15 1 -24Z" fill="#731ac1"/>
+    </g>
+    <g id="flower">
+      <path fill="url(#blue)" stroke="#a7ffff" d="M0 0Q-39 5 -41 -27Q-17 -23 0 0ZM0 0Q39 5 41 -27Q17 -23 0 0Z"/>
+      <use href="#petal" transform="rotate(-44) scale(.95)"/>
+      <use href="#petal" transform="rotate(44) scale(.95)"/>
+      <use href="#petal"/>
+    </g>
+    <g id="side">
+      <use href="#flower" transform="translate(11 14) rotate(-34) scale(.85)"/>
+      <use href="#flower" transform="translate(11 51) rotate(-88) scale(.8)"/>
+      <use href="#flower" transform="translate(10 86) rotate(-129) scale(.85)"/>
+    </g>
+    <g id="jewel">
+      <path fill="#fff6ff" d="M0 -12L8 0 0 12 -8 0Z"/>
+      <path fill="url(#blue)" d="M0 -9L6 0 0 9 -6 0Z"/>
+      <path fill="#d9feff" d="M0 8L-5 0 0 -8Z"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .flower { transform-origin:center; animation: bloom 3s ease-in-out infinite alternate }
+      .jewel { animation: float 2.2s ease-in-out infinite alternate }
+      @keyframes bloom { from { transform: scale(.92) } to { transform: scale(1.04) } }
+      @keyframes float { from { transform: translateY(3px) } to { transform: translateY(-3px) } }
+    }
+  </style>
+  <g class="flower">
+    <use href="#side"/>
+    <use href="#side" transform="translate(100 0) scale(-1 1)"/>
+    <use href="#flower" transform="translate(50 18)"/>
+    <use href="#flower" transform="translate(50 85) rotate(180)"/>
+  </g>
+  <rect x="-3" y="-3" width="106" height="106" rx="16" fill="none" stroke="#ebb7ff" stroke-width="4"/>
+  <g transform="translate(50 -17)"><use href="#jewel" class="jewel"/></g>
+  <g transform="translate(50 117) scale(.7)"><use href="#jewel" class="jewel"/></g>
+</svg>

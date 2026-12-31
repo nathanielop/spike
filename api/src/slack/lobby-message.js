@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 
 import config from '#src/config.js';
 
-export default ({ lobby, players }) => {
+export default ({ lobby, players, start }) => {
   const isOpen = lobby.status === 'open';
   const started = lobby.status === 'started';
   const title = {
@@ -22,9 +22,12 @@ export default ({ lobby, players }) => {
         `Team ${team + 1} · ${players
           .filter(p => p.team === team)
           .map(playerName)
-          .join(' & ')}`
+          .join(' & ')}` + (start ? ` (${start.percentages[team]})` : '')
     );
-    const app = new globalThis.URL('/profile', config.jtspike.appUrl);
+    const { linkUrl, linkText } = start?.link ?? {
+      linkUrl: new globalThis.URL('/profile', config.jtspike.appUrl).href,
+      linkText: 'View active games in JTSpike'
+    };
     blocks.push(
       {
         type: 'section',
@@ -34,11 +37,11 @@ export default ({ lobby, players }) => {
         type: 'section',
         text: {
           type: 'mrkdwn',
-          text: `<${app.href}|View active games in JTSpike>`
+          text: `<${linkUrl}|${linkText}>`
         }
       }
     );
-    fallback.push(...teams, app.href);
+    fallback.push(...teams, linkUrl);
   } else if (isOpen) {
     const expiry = DateTime.fromJSDate(new Date(lobby.expiresAt)).setZone(
       'America/Chicago'

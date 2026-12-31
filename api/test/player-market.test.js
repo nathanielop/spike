@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import shareDemandLevels from '#src/constants/share-demand-levels.js';
 import getGameRatings from '#src/functions/get-game-ratings.js';
+import getSharePremium from '#src/functions/get-share-premium.js';
+import getShareTotal from '#src/functions/get-share-total.js';
 import replaySharePrices from '#src/functions/replay-share-prices.js';
 import matchFixture from '#test-support/match-fixture.js';
+import getShareQuote from '../../www/src/functions/get-share-quote.js';
 
 test('stocks move with the result and reward unexpected margins more than predictable wins', () => {
   const rate = (winnerElo, loserElo, margin, sharePrice = 100) =>
@@ -12,11 +16,83 @@ test('stocks move with the result and reward unexpected margins more than predic
       losers: [3, 4].map(id => ({ id, elo: loserElo, sharePrice })),
       margin
     }).map(r => r.snapshot.price);
-  assert.deepEqual(rate(1000, 1000, 2), [106, 106, 94, 94]);
-  assert.deepEqual(rate(2000, 1000, 2), [101, 101, 99, 99]);
-  assert.deepEqual(rate(2000, 1000, 11), [106, 106, 94, 94]);
-  assert.deepEqual(rate(1000, 2000, 11), [124, 124, 76, 76]);
-  assert.deepEqual(rate(1000, 2000, 11, 8), [32, 32, 1, 1]);
+  assert.deepEqual(rate(250, 250, 2), [110, 110, 90, 90]);
+  assert.deepEqual(rate(1250, 250, 2), [106, 106, 98, 98]);
+  assert.deepEqual(rate(1250, 250, 11), [114, 114, 90, 90]);
+  assert.deepEqual(rate(250, 1250, 11), [124, 124, 80, 80]);
+  assert.deepEqual(rate(250, 1250, 11, 8), [34, 34, 1, 1]);
+});
+
+test('repeated wins sustain a higher price for the stronger team despite occasional upsets', () => {
+  const players = [0, 1, 2, 3].map(id => ({ id, elo: 250, sharePrice: 100 }));
+  for (let i = 0; i < 120; i++) {
+    const upset = i % 4 === 3;
+    const ratings = getGameRatings({
+      winners: upset ? players.slice(2) : players.slice(0, 2),
+      losers: upset ? players.slice(0, 2) : players.slice(2),
+      margin: 4
+    });
+    for (const { elo, snapshot } of ratings) {
+      const player = players[snapshot.playerId];
+      assert.equal(
+        Math.sign(snapshot.price - player.sharePrice),
+        Math.sign(snapshot.margin)
+      );
+      player.elo = elo;
+      player.sharePrice = snapshot.price;
+    }
+  }
+  assert.ok(players[0].elo > players[2].elo);
+  assert.deepEqual(
+    players.map(p => p.sharePrice),
+    [166, 166, 74, 74]
+  );
+});
+
+test('each demand step is reversible, capped, and costs the same in bulk or split trades', () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 2047, 2048, 1e8].map(getSharePremium),
+    [0, 1, 2, 2, 3, 11, 12, 12]
+  );
+  for (const gamePrice of [1, 100, 377]) {
+    for (const outstanding of [0, 1, 3, 11, 31, 1024, 2048, 100000]) {
+      for (const quantity of [1, 2, 7, 29, 666, 3000]) {
+        const total = getShareTotal(gamePrice, outstanding, quantity);
+        assert.equal(
+          total,
+          getShareTotal(gamePrice, outstanding + quantity, -quantity)
+        );
+        const single = Array.from(
+          { length: quantity },
+          (_, i) => gamePrice + getSharePremium(outstanding + i + 1)
+        );
+        assert.equal(
+          total,
+          single.reduce((sum, price) => sum + price, 0)
+        );
+        for (const buying of [true, false]) {
+          const quote = getShareQuote({
+            listing: {
+              gamePrice,
+              outstanding: buying ? outstanding : outstanding + quantity,
+              shares: quantity
+            },
+            demandLevels: shareDemandLevels,
+            credits: total,
+            quantity,
+            buying
+          });
+          assert.equal(quote.maximum, quantity);
+          assert.equal(quote.total, total);
+          assert.equal(
+            quote.price,
+            gamePrice +
+              getSharePremium(buying ? outstanding + quantity : outstanding)
+          );
+        }
+      }
+    }
+  }
 });
 
 matchFixture(
@@ -29,6 +105,8 @@ matchFixture(
       close: {},
       startedAt: {},
       games: {},
+      trades: {},
+      lastWasTrade: {},
       isReconstructed: {},
       change: {},
       margin: {},
@@ -36,28 +114,112 @@ matchFixture(
     };
     const market = {
       credits: {},
+      demandLevels: {},
       listings: {
-        player: { id: {}, sharePrice: {} },
+        player: { id: {}, sharePrice: {}, isActive: {} },
+        isSelf: {},
         inPlay: {},
+        gamePrice: {},
+        holdingValue: {},
+        outstanding: {},
         shares: {},
         history: candles
       },
-      trades: { id: {}, shares: {}, price: {} }
+      trades: { id: {}, shares: {}, price: {}, total: {}, isRepricingSale: {} },
+      activity: { id: {}, shares: {}, price: {}, name: {}, total: {} }
     };
     const trade = (
       quantity,
       expectedPrice = 100,
       lastTradeId = null,
-      action = 'buy'
+      action = 'buy',
+      expectedTotal = getShareTotal(100, 0, quantity)
     ) => ({
       tradeShares: {
-        $: { playerId: ids[0], quantity, expectedPrice, lastTradeId, action }
+        $: {
+          playerId: ids[0],
+          quantity,
+          expectedPrice,
+          expectedTotal,
+          lastTradeId,
+          action
+        }
       }
     });
 
     await check(
+      'the player can inspect their own stock but cannot buy or sell it',
+      async ({ run, tx, balance }) => {
+        const {
+          market: { listings }
+        } = await run(0, { market });
+        assert.deepEqual(
+          listings.filter(l => l.isSelf).map(l => l.player.id),
+          [ids[0]]
+        );
+        for (const side of ['buy', 'sell']) {
+          await assert.rejects(run(0, trade(1, 100, null, side)), /own shares/);
+        }
+        assert.equal(await balance(0), 30000);
+        assert.deepEqual(await tx('shareTrades'), []);
+        assert.deepEqual(await tx('sharePrices'), []);
+      }
+    );
+
+    await check(
+      'inactive players with no game history can be viewed but cannot be bought',
+      async ({ run, tx }) => {
+        await tx('players').where({ id: ids[0] }).update({ isActive: false });
+        const {
+          market: { listings }
+        } = await run(4, { market });
+        const row = listings.find(l => l.player.id === ids[0]);
+        assert.equal(row.player.isActive, false);
+        assert.deepEqual(row.history, []);
+        await assert.rejects(run(4, trade(1)), /unavailable/);
+      }
+    );
+
+    await check(
+      'the live feed shows the last ten completed fills newest first across traders',
+      async ({ run, tx }) => {
+        const stock = { playerId: ids[0], price: 100 };
+        const fills = await tx('shareTrades')
+          .insert(
+            Array.from({ length: 12 }, (_, i) => ({
+              ...stock,
+              ownerId: ids[4 + (i % 2)],
+              shares: i % 4 < 2 ? 2 : -2,
+              total: 200 + i
+            }))
+          )
+          .returning('id');
+        await tx('shareTrades').insert({
+          ...stock,
+          ownerId: ids[4],
+          shares: -1,
+          isRepricingSale: true
+        });
+        await assert.rejects(run(6, trade(301)), /Not enough credits/);
+        const { market: result } = await run(6, { market });
+        assert.deepEqual(result.trades, []);
+        assert.deepEqual(
+          result.activity.map(t => t.id),
+          fills
+            .slice(-10)
+            .reverse()
+            .map(t => t.id)
+        );
+        assert.equal(result.activity[0].shares, -2);
+        assert.equal(result.activity[0].total, 211);
+        assert.equal(result.activity[2].shares, 2);
+      }
+    );
+
+    await check(
       'credits and shares are exchanged once, with quotes locked during play',
       async ({ start, run, settle, tx, balance }) => {
+        await tx('players').update({ elo: 250 });
         await assert.rejects(run(4, trade(301)), /Not enough credits/);
         await assert.rejects(run(4, trade(1, 99)), /changed/);
         await assert.rejects(
@@ -65,7 +227,7 @@ matchFixture(
           /Not enough shares/
         );
         await run(4, trade(3));
-        assert.equal(await balance(4), 29700);
+        assert.equal(await balance(4), 29695);
         await assert.rejects(run(4, trade(3)), /changed/);
         const {
           market: {
@@ -73,8 +235,8 @@ matchFixture(
           }
         } = await run(4, { market });
         const series = await start();
-        await assert.rejects(run(4, trade(1, 100, id, 'sell')), /paused/);
-        await assert.rejects(run(5, trade(1)), /paused/);
+        await assert.rejects(run(4, trade(1, 102, id, 'sell')), /paused/);
+        await assert.rejects(run(5, trade(1, 102)), /paused/);
         const { market: other } = await run(5, { market });
         assert.equal(
           other.listings.find(l => l.player.id === ids[0]).inPlay,
@@ -85,35 +247,96 @@ matchFixture(
           0
         );
         assert.deepEqual(other.trades, []);
+        assert.deepEqual(other.demandLevels, shareDemandLevels);
+        assert.deepEqual(other.activity, [
+          { id, shares: 3, price: 102, total: 305, name: 'Player 0' }
+        ]);
         await settle(series, 0);
         await assert.rejects(settle(series, 0), /already been completed/);
-        assert.equal((await tx('sharePrices')).length, 4);
+        assert.equal((await tx('sharePrices')).length, 5);
         const { market: updated } = await run(4, { market });
         const listing = updated.listings.find(l => l.player.id === ids[0]);
         assert.equal(listing.inPlay, false);
         assert.equal(listing.shares, 3);
-        assert.equal(listing.player.sharePrice, 115);
+        assert.equal(listing.player.sharePrice, 119);
+        assert.equal(listing.gamePrice, 117);
+        assert.equal(listing.holdingValue, 356);
+        assert.equal(listing.outstanding, 3);
+        assert.equal(listing.history[0].trades, 1);
+        assert.equal(listing.history[0].games, 1);
+        assert.equal(listing.history[0].lastWasTrade, false);
         assert.equal(listing.history[0].isReconstructed, false);
-        assert.equal(listing.history[0].change, 15);
+        assert.equal(listing.history[0].change, 17);
         assert.equal(listing.history[0].expectedMargin, 0);
         assert.equal(
           updated.listings.find(l => l.player.id === ids[2]).player.sharePrice,
-          85
+          83
         );
         await assert.rejects(run(4, trade(3, 100, id, 'sell')), /changed/);
         await assert.rejects(
-          run(4, trade(4, 115, id, 'sell')),
+          run(4, trade(4, 119, id, 'sell')),
           /Not enough shares/
         );
         await tx('players').where({ id: ids[0] }).update({ isActive: false });
-        await assert.rejects(run(4, trade(1, 115, id)), /unavailable/);
-        await run(4, trade(3, 115, id, 'sell'));
-        assert.equal(await balance(4), 30045);
+        await assert.rejects(run(4, trade(1, 119, id)), /unavailable/);
+        await run(4, trade(3, 119, id, 'sell', 356));
+        assert.equal(await balance(4), 30051);
         assert.equal(await balance(5), 30000);
         assert.deepEqual(
           await tx('shareTrades').orderBy('id').pluck('shares'),
           [3, -3]
         );
+        const {
+          player: { shareHistory }
+        } = await run(4, {
+          player: {
+            $: { id: ids[0] },
+            shareHistory: { $: { interval: 'game' }, ...candles }
+          }
+        });
+        assert.equal(shareHistory.length, 1);
+        assert.equal(shareHistory[0].trades, 0);
+        assert.equal(shareHistory[0].close, 119);
+        const {
+          market: { listings, activity }
+        } = await run(4, { market });
+        const current = listings.find(l => l.player.id === ids[0]);
+        assert.equal(activity[0].shares, -3);
+        assert.equal(current.player.sharePrice, 117);
+        assert.equal(current.history[0].trades, 2);
+        assert.equal(current.history[0].lastWasTrade, true);
+        assert.equal(current.history[0].open, 100);
+        assert.equal(current.history[0].high, 119);
+        assert.equal(current.history[0].close, 117);
+      }
+    );
+
+    await check(
+      'same displayed price can have a different next fill and requires a new quote',
+      async ({ run, balance }) => {
+        await run(4, trade(2));
+        const { market: first } = await run(5, { market });
+        const row = first.listings.find(l => l.player.id === ids[0]);
+        assert.equal(row.player.sharePrice, 102);
+        assert.equal(row.outstanding, 2);
+        const pending = trade(1, 102, null, 'buy', 102);
+        await run(6, pending);
+        await assert.rejects(run(5, pending), /Demand changed/);
+        assert.equal(await balance(5), 30000);
+        await run(5, trade(1, 102, null, 'buy', 103));
+        const { market: latest } = await run(5, { market });
+        assert.equal(latest.trades.length, 1);
+        assert.equal(latest.activity.length, 3);
+        assert.equal(
+          latest.listings.find(l => l.player.id === ids[0]).player.sharePrice,
+          103
+        );
+        assert.equal(await balance(5), 29897);
+        const {
+          market: { trades }
+        } = await run(4, { market });
+        await run(4, trade(2, 103, trades[0].id, 'sell', 205));
+        assert.equal(await balance(4), 30002);
       }
     );
 
@@ -158,8 +381,8 @@ matchFixture(
           .where({ playerId: ids[0] })
           .orderBy('id');
         assert.equal(prices[0].previousPrice, 100);
-        assert.equal(prices[0].price, 110);
-        assert.equal(prices[1].previousPrice, 110);
+        assert.equal(prices[0].price, 113);
+        assert.equal(prices[1].previousPrice, 113);
         assert.ok(prices[1].price < 100);
         assert.ok(prices.every(p => p.isReconstructed));
         const historyFor = async (interval, offset = 0, size = 24) =>
@@ -180,7 +403,7 @@ matchFixture(
           [2, 1, 1]
         );
         assert.equal(days[0].open, 100);
-        assert.equal(days[0].high, 110);
+        assert.equal(days[0].high, 113);
         assert.equal(days[0].low, prices[1].price);
         assert.equal(days[0].close, prices[1].price);
         for (const interval of ['week', 'month']) {

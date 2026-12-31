@@ -7,6 +7,7 @@ import Notice from '#src/components/notice.js';
 import Price from '#src/components/store/price.js';
 import categories from '#src/constants/gear-categories.js';
 import pave from '#src/constants/pave.js';
+import profileEffects from '#src/constants/profile-effects.js';
 import titleize from '#src/functions/titleize.js';
 import useAsync from '#src/hooks/use-async.js';
 
@@ -168,18 +169,13 @@ export default ({ initial, rarities, onSave }) => {
               className='field'
               onchange={e => setEntries([['effect', e.target.value]])}
             >
-              {Object.entries({
-                fire: 'Fire',
-                gravity: 'Gravity Warp',
-                stardust: 'Stardust',
-                ripple: 'Ripple'
-              }).map(([value, label]) => (
+              {Object.entries(profileEffects).map(([value, { name }]) => (
                 <option
                   key={value}
                   value={value}
                   selected={attributes.effect === value}
                 >
-                  {label}
+                  {name}
                 </option>
               ))}
             </select>

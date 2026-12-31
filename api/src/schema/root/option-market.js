@@ -32,6 +32,7 @@ const position = {
     entryPrice: 'integer',
     entryIv: 'number',
     status: 'string',
+    isRepricingSale: 'boolean',
     payout: { nullable: 'integer' },
     createdAt: 'datetime',
     closedAt: { nullable: 'datetime' }
@@ -41,6 +42,7 @@ const position = {
 const closedPosition = {
   object: {
     ...position.object,
+    bid: 'number',
     delta: { nullable: 'number' },
     gamma: { nullable: 'number' },
     theta: { nullable: 'number' },
@@ -106,7 +108,10 @@ export default {
           sampleSize: market?.model.sampleSize ?? 0,
           inPlay: market?.inPlay ?? false,
           isActive: market?.isActive ?? false,
-          quotes: market ? getOptionChain(market.model, games) : [],
+          quotes:
+            market && playerId !== ownerId
+              ? getOptionChain(market.model, games)
+              : [],
           positions: open.map(row => {
             const { sharePrice, priceId, inPlay, name, model } = markets.get(
               row.playerId

@@ -13,9 +13,10 @@ const send = (response, message) => {
   if (!response.write(message)) response.destroy();
 };
 
-const broadcast = playerId => {
+const broadcast = (playerId, market = false) => {
   for (const [response, id] of clients) {
     if (!playerId || id === playerId) send(response, 'data: games\n\n');
+    else if (market) send(response, 'data: market\n\n');
   }
 };
 
@@ -35,10 +36,13 @@ const listen = async () => {
   };
   client.on('error', retry);
   client.on('end', retry);
-  client.on('notification', ({ payload }) => broadcast(payload));
+  client.on('notification', ({ channel, payload }) =>
+    broadcast(payload, channel === 'jtspike_market')
+  );
   try {
     await client.connect();
     await client.query('listen jtspike_games');
+    await client.query('listen jtspike_market');
     broadcast();
   } catch {
     retry();

@@ -7,12 +7,14 @@ cd dev && bin/up
 ## Deploying the club update
 
 1. Check the target database's `knex_migrations` table and take a backup. The migration runner applies all pending files. If `2026-07-02-00.js` is still pending, review it first. It irreversibly rescales existing balances, bounties and store prices.
-2. Use the new API checkout with its dependencies installed and the target API environment loaded. From the repository root run `cd api && bin/migrate` once. The Fly configuration does not run this command automatically.
-3. Deploy the API, then the web app. Keep `APP_URL` set to `https://www.jtspike.com` in production. New passkeys use `jtspike.com` and work on both the base domain and www. For older credentials, select **Use an older www.jtspike.com passkey** on www, then add a new key in Settings. Browsers supporting related origins can also use the older key on the base domain once the updated web server is deployed. Passwords still work.
+2. Pause scoring and trading for the upgrade. Run the migrations from the new API version. Locally, with the target database configured, run `cd api && bin/migrate`. On Fly, once the running API image contains the new migrations, run `fly ssh console -a jtspike-api -C "sh -c 'cd /code && bin/migrate'"`. The Fly configuration does not run migrations automatically.
+3. Verify the new API and migrations are both in place before switching the web app and resuming play. Keep `APP_URL` set to `https://www.jtspike.com` in production. New passkeys use `jtspike.com` and work on both the base domain and www. For older credentials, select **Use an older www.jtspike.com passkey** on www, then add a new key in Settings. Browsers supporting related origins can also use the older key on the base domain once the updated web server is deployed. Passwords still work.
 
 The first five December 22 migrations add passkeys and challenges (`-00`), nine store items (`-01`), fixed odds and weekly boosts (`-02`), the quick game queue, lobbies and membership (`-03`), and 60 collectibles (`-04`). The collection includes 24 animated frames, 12 hats, 16 badges and eight courts. Migration `2026-12-22-05.js` updates the descriptions for Match Day and Round Trip. Existing items and purchases stay in place. The API's existing season worker adds a badge and two frames on each rollover. No separate cron service is required.
 
-The five December 31 migrations add per-session tablet locking (`-00`), point picks (`-01`), share trading and reconstructed prices (`-02`), four profile effects (`-03`), and option positions (`-04`). Run the migration step above before deploying the updated API. Pause scoring while the price replay and API switch are in progress so every new score is priced by the new code. The replay updates share prices only. Existing credits, Elo, points, gear and bets are preserved.
+The December 31 migrations add per-session tablet locking (`-00`), point picks (`-01`), share trading and reconstructed prices (`-02`), four profile effects (`-03`), option positions (`-04`), quick game announcements (`-05`), market repricing and demand (`-06`), ten more effects (`-07`) and New Year reward eligibility (`-08`).
+
+**The market upgrade is irreversible.** Migration `2026-12-31-06.js` sells existing holdings at the last pre-upgrade share price and closes open options and spreads at their pre-upgrade house bid, including zero bids. It credits the proceeds once, marks the sales in each owner's history, then rebuilds prices from the stored game margins and expectations in the same transaction. Existing closed positions, points, Elo, bets and gear are preserved. The upgrade records replaced prices in `sharePrices.priceBeforeRepricing`.
 
 ## Shared tablet
 
@@ -30,13 +32,21 @@ Lines use up to 50 recent competitive games. The first sample with five results 
 
 ## Player market
 
-**Profile → Market** trades in club credits. Each stock starts at 100 cr. For every scored game, the movement in credits is `max(1, round(4 + winning margin − expected winner margin))`. The expected margin is 11 times the difference between the winner’s and loser’s pregame Elo win probabilities. Winners gain the movement and losers lose it, with a 1 cr price floor. Trading pauses for the players in an active series. Attempts to reuse a stale quote or sell more shares than owned are rejected.
+**Profile → Market** trades in club credits. Each stock starts at 100 cr. The game price tracks a player's rating. Each game contributes one sixth of the signed Elo change, which accounts for the result and margin relative to pregame expectations. The price also moves 10% of the distance toward `100 + (pregame Elo − 250) / 6`, with this correction capped at ±4 cr. The combined move rounds to a whole credit and stays between 1 and 26 cr in the direction of the result, subject to a 1 cr floor.
 
-The history migration replays eligible game scores chronologically from the club cutoff with simulated starting Elo of 250. Reconstructed candles are estimates because exact historic pregame ratings and past decay events were not stored. New games use live pregame ratings. The chart groups played games by game, day, week or month in America/Chicago time. Each candle opens at the price before the first game and closes after the last. Empty periods are omitted.
+The quoted share price includes a demand premium. The first share outstanding adds 1 cr, then every doubling adds another credit up to 12 cr at 2,048 shares. Buyers pay each successive price and sellers receive the same prices in reverse. Holdings are valued at the proceeds of selling the full position now. Trading pauses for the players in an active series. The server checks the quote, order total, balance and ownership before a trade commits.
+
+Tap **Player**, **Price**, **Day %** or **Holding** to sort the market. Tap again to reverse the order. Day % measures the change from the opening quote at midnight in Chicago, including games and trades.
+
+**This Week's Top Movers** shows the five largest percentage changes in either direction since Monday in Chicago. The ticker stays hidden until a game has been scored this week and at least one visible price has moved. It scrolls automatically when the quotes don't all fit, unless reduced motion is enabled. Pause to browse or select any quote to open its chart.
+
+**Live trades** lists the last 10 completed share purchases and sales, newest first. Each row shows the player stock, share count, average execution price and time. Automatic sales during repricing are excluded. The trader's identity stays private. **Show inactive** reveals inactive listings. Existing holdings and options remain accessible for closing even when inactive players are hidden. Your own listing is view-only. You can inspect your chart, but you cannot trade shares, options or spreads on yourself.
+
+The history migration replays eligible game scores chronologically from the club cutoff with simulated starting Elo of 250. Reconstructed candles are estimates because exact historic pregame ratings and past decay events were not stored. New games use live pregame ratings. Game candles show the quoted price immediately before and after each scored game. Day, week and month candles include both games and trades, grouped in America/Chicago time. Empty periods are omitted.
 
 ### Options
 
-The house quotes long calls, long puts, and debit call and put verticals. Each contract covers one share. The full debit is the maximum loss and is deducted at entry. A spread’s legs stay together. A holder may sell the entire position at the current bid between matches. Otherwise it cash-settles after the underlying player’s next 3, 5 or 10 completed games. A call pays the positive difference between spot and strike. A put pays the reverse. A vertical caps that payout at the strike width. The final score, stock prices, expiries, betting payouts and player rewards commit together.
+Options use the game price for spot, volatility and settlement. Share orders cannot influence payouts. The house quotes long calls, long puts, and debit call and put verticals. Each contract covers one share. The full debit is the maximum loss and is deducted at entry. A spread’s legs stay together. A holder may sell the entire position at the current bid between matches. Otherwise it cash-settles after the underlying player’s next 3, 5 or 10 completed games. A call pays the positive difference between spot and strike. A put pays the reverse. A vertical caps that payout at the strike width. The final score, stock prices, expiries, betting payouts and player rewards commit together.
 
 The house models per-game IV from the root mean square of the last 30 price moves blended with eight starting moves, divided by spot. It prices the payoff across a symmetric distribution of those moves with the 1 cr floor. The house marks up its ask and discounts its bid by `min(5%, 1.5% + 0.12 × IV)` using IV as a fraction. Asks round up and bids round down. This favors the house relative to model value and does not guarantee a profit on actual games.
 
@@ -46,7 +56,9 @@ The chain shows per-contract Greeks on model value. Delta and gamma use a one-cr
 
 Daily spins reset at Chicago midnight. The four common awards are 35, 65, 90 and 125 credits. Larger awards and probabilities are unchanged. The weekly activity check benches players after 60 days without a match. Weekly Elo decay keeps its existing schedule.
 
-Fire, Gravity Warp, Ripple and Stardust occupy the **Effects** slot. Equip one alongside a frame in **Inventory**. The effect sits behind the portrait and frame.
+**Happy New Year** offers 10,000 credits once to each player account present when migration `2026-12-31-08.js` runs, including inactive accounts. The migration creates eligibility records with a shared seven-day deadline. Credits are added only when the player selects **Claim**. Dismissed rewards can be reopened on the profile home page through that deadline. The API enforces expiry and records each successful claim in `newYearRewards.claimedAt`.
+
+The **Effects** slot includes Fire, Gravity Warp, Ripple and Stardust plus two new styles per rarity. Mint Fizz and Slipstream are common, Petal Dance and Pixel Pop are uncommon, Thunderclap and Ice Garden are rare, Northern Lights and Meteor Shower are epic, and Sunburst and Midnight Bloom are legendary. The two legendary effects have three copies each. Equip one effect alongside a frame in **Inventory**. Effects sit behind the portrait and frame.
 
 ## Gear rarity
 
@@ -76,4 +88,6 @@ If your Slack email differs from your JTSpike sign-in address, run `/qg link` in
 
 Migration `2026-12-22-07.js` adds Slack account links and expiring verification codes. The existing `/qg` installation has the required permissions.
 
-Use `/qg` to start or join a 30-minute lobby in the channel. The same message updates when someone taps Join or Leave. Players can also use `/qg leave`. The fourth player starts a random best-of-three. Leave the tablet signed in with its admin account on the Match room page. An idle room opens a new match started in Slack or on another device via SSE. Returning to the room keeps that match available under Resume game. Each side of the scoreboard uses a court equipped by one of its players, and the winners’ court fills the results screen.
+Use `/qg` to start or join a 30-minute lobby in the channel. The same message updates when someone taps Join or Leave. Players can also use `/qg leave`. After 10 minutes without a new join, an open lobby posts a separate message such as **Need 2 players**. Each successful join resets the timer. Empty or expired lobbies stop reminders. The fourth player starts a random best-of-three, and a separate message mentions all four Slack users grouped by team. Both the roster and the start message show each team's opening odds. **Place your bets** opens that series' bet slip when all four players are ranked and betting is still open.
+
+Leave the tablet signed in with its admin account on the Match room page. An idle room opens a new match started in Slack or on another device via SSE. Returning to the room keeps that match available under Resume game. Each side of the scoreboard uses a court equipped by one of its players, and the winners’ court fills the results screen.

@@ -22,7 +22,14 @@ export default async (method, params) => {
 
   const response = await globalThis.fetch(url, options);
   if (!response.ok) {
-    throw new Error(`Slack ${method} returned HTTP ${response.status}.`);
+    const error = new Error(
+      `Slack ${method} returned HTTP ${response.status}.`
+    );
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get('retry-after'));
+      if (Number.isFinite(seconds) && seconds > 0) error.retryAfter = seconds;
+    }
+    throw error;
   }
   const data = await response.json();
   if (!data.ok) {

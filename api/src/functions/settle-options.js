@@ -4,7 +4,7 @@ export default async (tx, positions, ratings) => {
   const totals = new Map();
   if (!positions.length) return totals;
   const prices = new Map(
-    ratings.map(({ snapshot }) => [snapshot.playerId, snapshot.price])
+    ratings.map(({ snapshot, gamePrice }) => [snapshot.playerId, gamePrice])
   );
   const expirations = [];
   const continuing = [];

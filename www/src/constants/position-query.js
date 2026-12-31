@@ -16,6 +16,7 @@ export default {
   ask: {},
   bid: {},
   status: {},
+  isRepricingSale: {},
   payout: {},
   entryPrice: {},
   ...greekQuery,

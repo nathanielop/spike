@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 164 164" fill="none">
+  <defs>
+    <linearGradient id="tail" x1="0" x2="1" y1="1" y2="0">
+      <stop stop-color="#fff497"/>
+      <stop offset=".4" stop-color="#ff810d"/>
+      <stop offset="1" stop-color="#ff3968" stop-opacity="0"/>
+    </linearGradient>
+    <g id="comet">
+      <path fill="url(#tail)" d="M-6 -4L44 -44 5 6ZM-10 -7L24 -38 -3 -15ZM10 6L30 -13 14 6Z"/>
+      <path fill="#fff7be" d="M-2 -3L25 -25 3 2Z"/>
+      <path fill="#ffbb35" d="M-12 0L-4 -4 0 -13 4 -4 12 0 4 4 0 13 -4 4Z"/>
+      <circle r="5" fill="white"/>
+      <circle cx="9" cy="-24" r="1.9" fill="#fff184"/>
+      <circle cx="23" cy="-6" r="1.4" fill="white"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .shoot { animation: shoot 3s ease-in-out infinite }
+      .next { animation-delay:-1s }
+      .last { animation-delay:-2s }
+      @keyframes shoot {
+        0% { transform: translate(15px,-15px); opacity:0 }
+        25%,65% { opacity:1 }
+        85%,100% { transform:translate(-14px,14px); opacity:0 }
+      }
+    }
+  </style>
+  <rect x="-2" y="-2" width="104" height="104" rx="16" stroke="url(#tail)" stroke-width="4"/>
+  <g transform="translate(-8 10)"><use class="shoot" href="#comet"/></g>
+  <g transform="translate(101 94) scale(1.15)"><use class="shoot next" href="#comet"/></g>
+  <g transform="translate(-9 81) scale(.8)"><use class="shoot last" href="#comet"/></g>
+  <path stroke="url(#tail)" stroke-width="2" d="M36 -10L52 -26M73 -6L104 -32M112 25L130 7M17 126L44 99M104 60L132 32"/>
+  <g fill="#fff68a">
+    <path d="M54 -23L56 -17 62 -15 56 -13 54 -7 52 -13 46 -15 52 -17ZM53 103L55 109 61 111 55 113 53 119 51 113 45 111 51 109Z"/>
+    <circle cx="111" cy="41" r="2.5"/><circle cx="-16" cy="53" r="2"/><circle cx="17" cy="111" r="2"/><circle cx="24" cy="-10" r="2"/>
+  </g>
+</svg>

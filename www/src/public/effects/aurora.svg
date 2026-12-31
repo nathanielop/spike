@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 164 164" fill="none">
+  <defs>
+    <linearGradient id="veil" x2="1" y2=".25">
+      <stop stop-color="#9452ff" stop-opacity="0"/>
+      <stop offset=".16" stop-color="#c05dff"/>
+      <stop offset=".39" stop-color="#537aff"/>
+      <stop offset=".61" stop-color="#1affb4"/>
+      <stop offset=".84" stop-color="#5bcbff"/>
+      <stop offset="1" stop-color="#3958fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sheen" x2=".05" y2="1">
+      <stop stop-color="#00ff85" stop-opacity="0"/>
+      <stop offset=".56" stop-color="#74ffbd" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#39ffb6" stop-opacity="0"/>
+    </linearGradient>
+    <g id="curtain">
+      <path d="M-23 94C-28 51 2 70 -10 38S3 -20 33 -11S82 -33 103 -18S95 24 124 31C100 43 88 23 91 8C72 37 37 -3 14 17S22 65 -23 94Z" fill="url(#veil)"/>
+      <path d="M-20 55C-12 42 -19 -9 24 -21S77 -4 96 -26L102 -4C70 20 60 -18 29 3S5 33 -20 55Z" fill="url(#sheen)"/>
+      <path d="M-19 78C-24 55 4 65 -6 28S32 -4 40 -5C66 -4 76 -25 99 -13S90 28 122 30" stroke="url(#veil)" stroke-width="2"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .sway { transform-origin: center; animation: sway 4.2s ease-in-out infinite alternate }
+      .late { animation-delay:-3s; animation-duration:5.5s }
+      @keyframes sway {
+        0% { transform: scale(.96,.93) skewX(-3deg); opacity:.75 }
+        55% { transform: scale(1.03,1) skewX(2deg); opacity:1 }
+        100% { transform: scale(.97,1.04) skewX(-1deg); opacity:.95 }
+      }
+    }
+  </style>
+  <rect x="-1" y="-1" width="102" height="102" rx="16" stroke="url(#veil)" stroke-width="6"/>
+  <use href="#curtain" class="sway"/>
+  <g transform="rotate(180 50 50)"><use href="#curtain" class="sway late"/></g>
+  <g fill="#fafffe"><circle cx="8" cy="-12" r="1.5"/><circle cx="86" cy="-16" r="1"/><circle cx="54" cy="108" r="1.4"/><circle cx="111" cy="56" r="1.2"/><circle cx="-16" cy="66" r="1.4"/></g>
+</svg>

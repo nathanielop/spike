@@ -1,3 +1,4 @@
+import maxShareChange from '#src/constants/max-share-change.js';
 import createOptionPricer from '#src/functions/create-option-pricer.js';
 import optionPayoff from '#src/functions/option-payoff.js';
 
@@ -26,8 +27,8 @@ export default (sharePrice, changes) => {
     const option = { kind, strike, shortStrike };
     const fair = price(option, games);
     const maxPayout = Math.max(
-      optionPayoff(option, Math.max(1, sharePrice - games * 26)),
-      optionPayoff(option, sharePrice + games * 26)
+      optionPayoff(option, Math.max(1, sharePrice - games * maxShareChange)),
+      optionPayoff(option, sharePrice + games * maxShareChange)
     );
     const prices = {
       ...option,

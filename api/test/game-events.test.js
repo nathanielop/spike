@@ -5,7 +5,7 @@ import test from 'node:test';
 const { SPIKE_TEST_DATABASE_URL: url } = process.env;
 
 test(
-  'SSE delivers committed game changes and private bet refreshes',
+  'SSE delivers committed game changes, private refreshes and anonymous market updates',
   {
     skip: !url && 'Set SPIKE_TEST_DATABASE_URL to a local test database',
     timeout: 10000
@@ -62,10 +62,18 @@ test(
     await both;
     assert.equal(first.messages.length, 3);
     assert.deepEqual(second.messages, ['data: ready\n\n', 'data: games\n\n']);
+    const market = Promise.all([
+      once(first, 'message'),
+      once(second, 'message')
+    ]);
+    await db.raw("select pg_notify('jtspike_market', ?)", ['first']);
+    await market;
+    assert.equal(first.messages.at(-1), 'data: games\n\n');
+    assert.equal(second.messages.at(-1), 'data: market\n\n');
     second.end();
     const final = once(first, 'message');
     await notify(db);
     await final;
-    assert.equal(second.messages.length, 2);
+    assert.equal(second.messages.length, 3);
   }
 );

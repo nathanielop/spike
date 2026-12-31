@@ -5,11 +5,17 @@ export default (tx, interval) => {
       : tx.raw(`date_trunc(?, "createdAt" at time zone 'America/Chicago')`, [
           interval
         ]);
-  return tx('sharePrices')
+  const prices = tx('sharePrices');
+  if (interval === 'game') prices.whereNotNull('gameId');
+  return prices
     .select(
       tx.raw('min("createdAt") as "startedAt"'),
       tx.raw('min(id) as "firstId"'),
-      tx.raw('count(*)::int as games'),
+      tx.raw('count("gameId")::int as games'),
+      tx.raw('count("tradeId")::int as trades'),
+      tx.raw(
+        '(array_agg("tradeId" is not null order by id desc))[1] as "lastWasTrade"'
+      ),
       tx.raw('bool_or("isReconstructed") as "isReconstructed"'),
       tx.raw('(array_agg("previousPrice" order by id))[1] as open'),
       tx.raw('max(greatest("previousPrice", price)) as high'),

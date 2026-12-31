@@ -7,11 +7,19 @@ import UserAvatar from '#src/components/user-avatar.js';
 import formatNumber from '#src/functions/format-number.js';
 import useTrade from '#src/hooks/use-trade.js';
 
-export default ({ listing, credits, lastTradeId, onClose, onUpdate }) => {
+export default ({
+  listing,
+  credits,
+  demandLevels,
+  lastTradeId,
+  onClose,
+  onUpdate
+}) => {
   const dialog = useRef();
-  const { player, inPlay } = listing;
+  const { player, inPlay, isSelf } = listing;
   const [options, setOptions] = useState(false);
-  const [price, setPrice] = useState(player.sharePrice);
+  const quote = player.sharePrice + '/' + listing.outstanding;
+  const [reviewed, setReviewed] = useState(quote);
   const trade = useTrade(onUpdate, onClose);
   useEffect(() => {
     const element = dialog.current;
@@ -36,7 +44,9 @@ export default ({ listing, credits, lastTradeId, onClose, onUpdate }) => {
             {player.name}
           </h2>
           <p className='muted'>
-            {formatNumber(player.sharePrice)} cr per share
+            {options
+              ? `Game price · ${formatNumber(listing.gamePrice)} cr`
+              : `${formatNumber(player.sharePrice)} cr per share`}
           </p>
         </div>
         <button
@@ -48,40 +58,42 @@ export default ({ listing, credits, lastTradeId, onClose, onUpdate }) => {
           ×
         </button>
       </div>
-      <div className='trade-tabs' role='group' aria-label='Trade type'>
-        {['Shares', 'Options'].map((name, i) => (
-          <button
-            key={name}
-            disabled={trade.isLoading}
-            aria-pressed={String(options === !!i)}
-            onclick={() => setOptions(!!i)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      {!isSelf && (
+        <div className='trade-tabs' role='group' aria-label='Trade type'>
+          {['Shares', 'Options'].map((name, i) => (
+            <button
+              key={name}
+              disabled={trade.isLoading}
+              aria-pressed={String(options === !!i)}
+              onclick={() => setOptions(!!i)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {!options && <PriceHistory listing={listing} />}
       {trade.error && (
         <p role='alert' className='text-red-700 text-sm mb-3'>
           {trade.error.message}
         </p>
       )}
-      {inPlay ? (
+      {isSelf ? (
+        <p className='muted'>Your own listing is view only.</p>
+      ) : inPlay ? (
         <p role='status' className='font-bold'>
           Trading resumes when the match ends.
         </p>
-      ) : price !== player.sharePrice ? (
-        <button
-          className='secondary w-full'
-          onclick={() => setPrice(player.sharePrice)}
-        >
-          Price changed · Review at {formatNumber(player.sharePrice)} cr
+      ) : !options && reviewed !== quote ? (
+        <button className='secondary w-full' onclick={() => setReviewed(quote)}>
+          Quote updated · Review at {formatNumber(player.sharePrice)} cr
         </button>
       ) : options ? (
         <OptionOrder player={player} trade={trade} />
       ) : (
         <ShareOrder
           listing={listing}
+          demandLevels={demandLevels}
           credits={credits}
           lastTradeId={lastTradeId}
           trade={trade}

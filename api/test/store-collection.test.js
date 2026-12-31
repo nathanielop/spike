@@ -6,10 +6,45 @@ import { execute, validateQuery } from 'pave';
 
 import courts from '#src/constants/court-collection.js';
 import effects from '#src/constants/effect-collection.js';
+import expansion from '#src/constants/effect-expansion.js';
 import frames from '#src/constants/frame-collection.js';
 import gear from '#src/constants/gear-collection.js';
+import validateEffect from '#src/functions/validate-effect.js';
+import validateItemSupply from '#src/functions/validate-item-supply.js';
+import profileEffects from '../../www/src/constants/profile-effects.js';
 
 const collection = [...courts, ...frames, ...gear];
+
+test('all fourteen effects are supported by the editor and renderer across the five rarities', async () => {
+  const all = [...effects, ...expansion];
+  assert.equal(all.length, 14);
+  assert.equal(new Set(all.map(e => e.attributes.effect)).size, all.length);
+  assert.equal(Object.keys(profileEffects).length, all.length);
+  assert.throws(
+    () => validateEffect({ type: 'effect', attributes: { effect: 'invalid' } }),
+    /supported/
+  );
+  for (const item of all) {
+    validateEffect(item);
+    validateItemSupply(item);
+    const key = item.attributes.effect;
+    const style = profileEffects[key];
+    assert.equal(style.name, item.name);
+    assert.ok(item.price > 0 && item.description.trim());
+    if (!style.particles) {
+      const url = new globalThis.URL(
+        `../../www/src/public/effects/${key}.svg`,
+        import.meta.url
+      );
+      const svg = await readFile(url, 'utf8');
+      assert.match(svg, /prefers-reduced-motion/);
+      assert.doesNotMatch(svg, /<script\b|\bhref=["'](?!#)/i);
+    }
+  }
+  for (const rarity of ['common', 'uncommon', 'rare', 'epic', 'legendary']) {
+    assert.equal(expansion.filter(item => item.rarity === rarity).length, 2);
+  }
+});
 
 test('the 60 collectibles have distinct names, valid prices and local artwork', async () => {
   const names = new Set();
@@ -284,17 +319,21 @@ test(
         );
         await additions.up(tx);
         await additions.up(tx);
+        const { default: more } = await import(
+          '#src/migrations/2026-12-31-07.js'
+        );
+        await more.up(tx);
+        await more.up(tx);
         const store = await run({
           items: { id: {}, price: {}, type: {}, attributes: {} }
         });
         const available = store.items.filter(item => item.type === 'effect');
-        assert.equal(available.length, effects.length);
-        assert.deepEqual(available.map(item => item.attributes.effect).sort(), [
-          'fire',
-          'gravity',
-          'ripple',
-          'stardust'
-        ]);
+        const all = [...effects, ...expansion];
+        assert.equal(available.length, all.length);
+        assert.deepEqual(
+          available.map(item => item.attributes.effect).sort(),
+          all.map(item => item.attributes.effect).sort()
+        );
         const effectIds = available.map(item => item.id);
         await checkout(
           effectIds,

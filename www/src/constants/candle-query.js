@@ -1,6 +1,8 @@
 export default {
   startedAt: {},
   games: {},
+  trades: {},
+  lastWasTrade: {},
   isReconstructed: {},
   open: {},
   high: {},

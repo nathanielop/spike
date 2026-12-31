@@ -14,12 +14,14 @@ export default async ({ load, playerId, series, now }) => {
   ) {
     return 'Betting is closed for this series.';
   }
-  const existing = await load
-    .tx('bets')
-    .join('seriesTeams', 'seriesTeams.id', 'bets.seriesTeamId')
-    .where({ seriesId, playerId })
-    .first();
-  if (existing) return 'You already placed a bet on this series.';
+  if (playerId) {
+    const existing = await load
+      .tx('bets')
+      .join('seriesTeams', 'seriesTeams.id', 'bets.seriesTeamId')
+      .where({ seriesId, playerId })
+      .first();
+    if (existing) return 'You already placed a bet on this series.';
+  }
   const ids = await load
     .tx('seriesTeamMembers')
     .join('seriesTeams', 'seriesTeams.id', 'seriesTeamMembers.seriesTeamId')

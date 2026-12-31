@@ -1,9 +1,8 @@
-import config from '#src/config.js';
 import modifiers from '#src/constants/modifiers.js';
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
 import getCurrentSeason from '#src/functions/get-current-season.js';
-import getPlayerRank from '#src/functions/get-player-rank.js';
+import getSeriesBetLink from '#src/functions/get-series-bet-link.js';
 import getSeriesOdds from '#src/functions/get-series-odds.js';
 import groupBy from '#src/functions/group-by.js';
 import indexBy from '#src/functions/index-by.js';
@@ -12,9 +11,7 @@ import postToSlack from '#src/functions/post-to-slack.js';
 import titleize from '#src/functions/titleize.js';
 import unique from '#src/functions/unique.js';
 
-const { console, URLSearchParams } = globalThis;
-
-const { appUrl } = config.jtspike;
+const { console } = globalThis;
 
 export default {
   type: 'root',
@@ -86,14 +83,6 @@ export default {
       ...player,
       team: byId[player.id].team
     }));
-
-    const allPlayersRanked = (
-      await Promise.all(
-        players.map(
-          async ({ id }) => await getPlayerRank({ load, playerId: id })
-        )
-      )
-    ).every(rank => !!rank);
 
     if (players[0].team == null) {
       players.forEach((player, i) => (player.team = Math.floor(i / 2)));
@@ -173,11 +162,7 @@ export default {
               .join(' vs ') +
             ` [${modifier ? titleize(modifier) : 'Competitive'}]`,
           title: `*GAME STARTING*`,
-          linkText: 'Place your bets',
-          linkUrl:
-            modifier || !allPlayersRanked
-              ? undefined
-              : `${appUrl}/profile?${new URLSearchParams({ bet: true, seriesId })}`
+          ...(await getSeriesBetLink(load, await load('series', seriesId)))
         });
       } catch (er) {
         console.log('Error sending slack message', er);

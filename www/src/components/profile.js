@@ -23,6 +23,7 @@ import Input from '#src/components/input.js';
 import Inventory from '#src/components/inventory.js';
 import LoadingArea from '#src/components/loading-area.js';
 import Market from '#src/components/market/index.js';
+import NewYearReward from '#src/components/new-year-reward.js';
 import Notice from '#src/components/notice.js';
 import PasskeySettings from '#src/components/passkey-settings.js';
 import PlaceBetOverlay from '#src/components/place-bet-overlay.js';
@@ -399,6 +400,7 @@ export default ({ reload }) => {
     execute: reloadProfileData
   } = usePave({
     query: {
+      newYearReward: { amount: {}, expiresAt: {} },
       players: {
         $: { sortBy: { field: 'points' } },
         id: {},
@@ -481,6 +483,21 @@ export default ({ reload }) => {
     }
   });
 
+  const gift = profileData?.newYearReward;
+  const [giftIsOpen, openGift, closeGift] = useToggle(!!gift);
+  const expiresAt = gift?.expiresAt;
+  useEffect(() => {
+    if (!expiresAt) return;
+    const timeout = window.setTimeout(
+      reloadProfileData,
+      Math.max(1000, Date.parse(expiresAt) - Date.now() + 100)
+    );
+    window.addEventListener('focus', reloadProfileData);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('focus', reloadProfileData);
+    };
+  }, [expiresAt, reloadProfileData]);
   const [dailyRewardIsOpen, , closeDailyReward] = useToggle(
     profileData &&
       (!profileData.player.dailyRewardLastClaimedAt ||
@@ -583,6 +600,11 @@ export default ({ reload }) => {
             <>
               {tab === 'home' ? (
                 <div className='space-y-4'>
+                  {gift && !giftIsOpen && (
+                    <button className='primary w-full' onclick={openGift}>
+                      Happy New Year · Claim {formatNumber(gift.amount)} credits
+                    </button>
+                  )}
                   <PlayerSummary player={profileData.player} season={season} />
                   <ActiveGames />
                   <h2 className='text-xl font-bold pt-3'>Match history</h2>
@@ -844,7 +866,14 @@ export default ({ reload }) => {
           )}
         </div>
       </div>
-      {dailyRewardIsOpen && !bet && (
+      {gift && giftIsOpen && !bet && (
+        <NewYearReward
+          reward={gift}
+          onClose={closeGift}
+          refresh={reloadProfileData}
+        />
+      )}
+      {dailyRewardIsOpen && !bet && !(gift && giftIsOpen) && (
         <ClaimDailyRewardOverlay
           onClose={closeDailyReward}
           onClaimed={reloadProfileData}

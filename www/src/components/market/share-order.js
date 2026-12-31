@@ -2,16 +2,21 @@ import { useState } from 'endr';
 
 import OrderQuantity from '#src/components/market/order-quantity.js';
 import formatNumber from '#src/functions/format-number.js';
+import getShareQuote from '#src/functions/get-share-quote.js';
 
-export default ({ listing, credits, lastTradeId, trade }) => {
+export default ({ listing, credits, demandLevels, lastTradeId, trade }) => {
   const { player, shares } = listing;
   const [action, setAction] = useState(player.isActive ? 'buy' : 'sell');
   const [amount, setAmount] = useState('1');
   const buying = action === 'buy';
-  const maximum = buying ? Math.floor(credits / player.sharePrice) : shares;
   const quantity = /^\d+$/.test(amount) ? Number(amount) : 0;
-  const valid = quantity > 0 && quantity <= maximum;
-  const total = player.sharePrice * quantity;
+  const { maximum, valid, total, price } = getShareQuote({
+    listing,
+    credits,
+    demandLevels,
+    quantity,
+    buying
+  });
 
   const submit = event => {
     event.preventDefault();
@@ -24,6 +29,7 @@ export default ({ listing, credits, lastTradeId, trade }) => {
             quantity,
             action,
             expectedPrice: player.sharePrice,
+            expectedTotal: total,
             lastTradeId
           }
         }
@@ -66,6 +72,19 @@ export default ({ listing, credits, lastTradeId, trade }) => {
             onChange={setAmount}
             maximum={maximum}
           />
+          {valid && (
+            <div
+              className='flex justify-between text-xs text-slate-600 gap-2'
+              aria-live='polite'
+            >
+              <span>
+                Avg fill{' '}
+                {formatNumber(total / quantity, { maximumFractionDigits: 2 })}{' '}
+                cr
+              </span>
+              <span>After trade {formatNumber(price)} cr</span>
+            </div>
+          )}
           {!maximum && (
             <p role='alert' className='text-red-700 text-sm'>
               {buying

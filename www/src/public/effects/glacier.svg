@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 164 164">
+  <defs>
+    <linearGradient id="ice" x1=".25" x2=".8" y2="1">
+      <stop stop-color="#f6faff"/>
+      <stop offset=".37" stop-color="#7ceaff"/>
+      <stop offset="1" stop-color="#2150da"/>
+    </linearGradient>
+    <g id="crystal">
+      <path fill="url(#ice)" stroke="#c4faff" d="M-9 -18L0 -36 9 -18 6 0H-6Z"/>
+      <path fill="#47acee" d="M0 -36V0H6L9 -18Z"/>
+      <path fill="#e8fdff" d="M0 -36L3 -16 9 -18Z"/>
+      <path fill="#80f9ff" d="M3 -16L9 -18 6 0Z"/>
+      <path fill="#fff" d="M-9 -18L0 -36 -5 -17 -6 0Z"/>
+    </g>
+    <g id="cluster">
+      <use href="#crystal" transform="rotate(-55) scale(.72)"/>
+      <use href="#crystal" transform="rotate(14) scale(.68)"/>
+      <use href="#crystal" transform="rotate(-19) scale(.96)"/>
+    </g>
+    <path id="star" d="M0 -9L2 -2 8 0 2 2 0 9 -2 2 -8 0 -2 -2Z" fill="#fff"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .twinkle { animation: flash 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center }
+      .late { animation-delay: -1.3s }
+      @keyframes flash {
+        0%,100% { opacity:.45; transform: scale(.45) }
+        55% { opacity:1; transform: scale(1.12) rotate(30deg) }
+      }
+    }
+  </style>
+  <rect x="-4" y="-4" width="108" height="108" rx="16" fill="url(#ice)"/>
+  <use href="#cluster" transform="translate(10 8)"/>
+  <use href="#cluster" transform="translate(94 14) rotate(72) scale(.9)"/>
+  <use href="#cluster" transform="translate(86 94) rotate(163) scale(.93)"/>
+  <use href="#cluster" transform="translate(7 88) rotate(-97) scale(.86)"/>
+  <use href="#crystal" transform="translate(45 5) rotate(-7) scale(.7)"/>
+  <use href="#crystal" transform="translate(3 44) rotate(-75) scale(.53)"/>
+  <use href="#crystal" transform="translate(96 61) rotate(121) scale(.56)"/>
+  <use href="#crystal" transform="translate(32 99) rotate(195) scale(.46)"/>
+  <g transform="translate(-4 -13)"><use class="twinkle" href="#star"/></g>
+  <g transform="translate(103 106)"><use class="twinkle" href="#star"/></g>
+  <g transform="translate(98 -9)"><use class="twinkle late" href="#star"/></g>
+  <g transform="translate(-11 89)"><use class="twinkle late" href="#star"/></g>
+  <g fill="white"><circle cx="57" cy="-13" r="2"/><circle cx="-8" cy="26" r="2"/><circle cx="117" cy="51" r="2"/><circle cx="54" cy="112" r="2"/></g>
+</svg>

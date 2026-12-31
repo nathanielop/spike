@@ -2,6 +2,9 @@ import PublicError from '#src/constants/public-error.js';
 import loadOptionMarkets from '#src/functions/load-option-markets.js';
 
 export default async (tx, ownerId, playerId, priceId) => {
+  if (ownerId === playerId) {
+    throw new PublicError('You cannot trade options on yourself.');
+  }
   const accounts = await tx('players')
     .whereIn('id', [ownerId, playerId])
     .orderBy('id')

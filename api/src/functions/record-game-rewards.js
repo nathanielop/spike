@@ -38,7 +38,7 @@ export default async ({
     ])
     .orderBy('id')
     .forUpdate()
-    .select('id', 'elo', 'sharePrice');
+    .select('id', 'elo', 'sharePrice', 'sharesOutstanding');
   const ratings = getGameRatings({
     winners: accounts.filter(p => winningTeamIds.includes(p.id)),
     losers: accounts.filter(p => losingTeamIds.includes(p.id)),

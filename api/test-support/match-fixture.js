@@ -198,7 +198,16 @@ export default (name, verifyCases) =>
             });
           const balance = async index =>
             (await tx('players').where({ id: ids[index] }).first()).credits;
-          await verify({ tx, run, start, place, limits, settle, balance });
+          await verify({
+            tx,
+            run,
+            start,
+            place,
+            limits,
+            settle,
+            balance,
+            mock: subtest.mock
+          });
         });
 
       await verifyCases({

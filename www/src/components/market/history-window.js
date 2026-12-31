@@ -60,7 +60,11 @@ export default ({ playerId, interval, offset, setOffset }) => {
         <div className='text-center text-xs'>
           <b>{label(current)}</b>
           <div>
-            {current.games} {current.games === 1 ? 'game' : 'games'}
+            {current.games > 0 &&
+              `${current.games} ${current.games === 1 ? 'game' : 'games'}`}
+            {current.games > 0 && current.trades > 0 && ' · '}
+            {current.trades > 0 &&
+              `${current.trades} ${current.trades === 1 ? 'trade' : 'trades'}`}
             {current.isReconstructed && ' · Reconstructed'}
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
 import createLoad from '#src/functions/create-load.js';
@@ -21,7 +23,11 @@ const startGame = async (tx, lobbyId, playerIds) => {
       )
       .update({ team });
   }
-  return { status: 'started', seriesId: createdSeries.id };
+  return {
+    status: 'started',
+    seriesId: createdSeries.id,
+    startOdds: teams.map(team => team.odds)
+  };
 };
 
 export default async ({ tx, event, player }) => {
@@ -53,7 +59,7 @@ export default async ({ tx, event, player }) => {
   if (lobby && lobby.expiresAt <= now) {
     await tx('quickGameLobbies')
       .where({ id: lobby.id })
-      .update({ status: 'expired', dirty: true });
+      .update({ status: 'expired', dirty: true, announcementAt: null });
     lobby = null;
   }
   if (event.lobbyId != null && lobby?.id !== event.lobbyId) {
@@ -87,7 +93,10 @@ export default async ({ tx, event, player }) => {
       .where({ lobbyId, playerId, slackUserId: userId })
       .delete();
     if (!removed) throw new PublicError('You are not in this quick game.');
-    if (members.length === 1) changes.status = 'empty';
+    if (members.length === 1) {
+      changes.status = 'empty';
+      changes.announcementAt = null;
+    }
   } else {
     if (
       members.some(m => m.playerId === playerId || m.slackUserId === userId)
@@ -106,6 +115,12 @@ export default async ({ tx, event, player }) => {
         playerId
       ]);
     }
+    changes.announcementAt =
+      changes.status === 'started'
+        ? now
+        : new Date(createdAt.getTime() + 10 * 60 * 1000);
+    changes.announcementId = randomUUID();
+    changes.announcementAttempts = 0;
   }
   const [updated] = await tx('quickGameLobbies')
     .where({ id: lobbyId })

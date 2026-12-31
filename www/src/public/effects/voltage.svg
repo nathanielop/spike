@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 164 164" fill="none">
+  <defs>
+    <path id="arc" d="M8 12L-6 0 -17 7 -10 -13 19 -5 30 -15 48 -6 68 -16 81 -6 94 -9 110 6 104 24 117 20 105 43 114 61 100 73"/>
+    <path id="fork" d="M29 -14L25 -22 14 -21 19 -26M105 42L123 32 116 46 127 42M-11 -11L-22 -17 -16 -5 -27 -1"/>
+    <g id="bolt" stroke-linejoin="bevel">
+      <use href="#arc" stroke="#233cea" stroke-width="8" opacity=".6"/>
+      <use href="#arc" stroke="#13bfff" stroke-width="4.5"/>
+      <use href="#arc" stroke="#f6ffff" stroke-width="1.8"/>
+      <use href="#fork" stroke="#5afeff" stroke-width="2.8"/>
+      <use href="#fork" stroke="white"/>
+    </g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .branch { transform-origin: center; animation: arc 2.5s ease-in-out infinite }
+      .late { animation-delay: -1.3s }
+      @keyframes arc {
+        0%,100% { opacity: .55; transform: scale(.93) }
+        15%,55% { opacity: 1; transform: scale(1) }
+        30% { opacity: .78; transform: scale(.98, .91) }
+        85% { opacity: .55; transform: scale(.96, .98) }
+      }
+    }
+  </style>
+  <rect x="-4" y="-4" width="108" height="108" rx="17" stroke="#53f9ff" stroke-width="3"/>
+  <use href="#bolt" class="branch"/>
+  <g transform="rotate(180 50 50)"><use href="#bolt" class="branch late"/></g>
+</svg>

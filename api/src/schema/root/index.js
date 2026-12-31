@@ -6,6 +6,7 @@ import checkRoomQuery from '#src/functions/check-room-query.js';
 import activeGames from '#src/schema/root/active-games.js';
 import casino from '#src/schema/root/casino.js';
 import claimDailyReward from '#src/schema/root/claim-daily-reward.js';
+import claimNewYearReward from '#src/schema/root/claim-new-year-reward.js';
 import closeOption from '#src/schema/root/close-option.js';
 import completeGame from '#src/schema/root/complete-game.js';
 import createBet from '#src/schema/root/create-bet.js';
@@ -26,6 +27,7 @@ import itemRarities from '#src/schema/root/item-rarities.js';
 import items from '#src/schema/root/items.js';
 import lockMatchRoom from '#src/schema/root/lock-match-room.js';
 import market from '#src/schema/root/market.js';
+import newYearReward from '#src/schema/root/new-year-reward.js';
 import openOption from '#src/schema/root/open-option.js';
 import optionMarket from '#src/schema/root/option-market.js';
 import passkeyOptions from '#src/schema/root/passkey-options.js';
@@ -59,6 +61,7 @@ export default {
       passkeys,
       deletePasskey,
       claimDailyReward,
+      claimNewYearReward,
       closeOption,
       completeGame,
       createBet,
@@ -85,6 +88,7 @@ export default {
       items,
       lockMatchRoom,
       market,
+      newYearReward,
       openOption,
       optionMarket,
       purchaseCart,

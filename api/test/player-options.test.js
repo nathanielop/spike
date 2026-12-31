@@ -167,6 +167,19 @@ matchFixture('house options', async ({ check, ids }) => {
     run(owner, { closeOption: { $: { id, priceId, expectedBid: bid } } });
 
   await check(
+    'a player has no quotes for themselves and cannot use anyone else’s quote to trade their own options',
+    async ({ run, tx, balance }) => {
+      assert.deepEqual((await market(run, 0, 0)).quotes, []);
+      for (const kind of ['call', 'put', 'callSpread', 'putSpread']) {
+        const input = await order(run, 4, 0, kind);
+        await assert.rejects(buy(run, 0, input), /options on yourself/);
+      }
+      assert.deepEqual(await tx('optionPositions'), []);
+      assert.equal(await balance(0), 30000);
+    }
+  );
+
+  await check(
     'rejects unsupported strategies, stale and unaffordable orders without debiting credits',
     async ({ run, tx, balance }) => {
       const input = await order(run, 4, 0, 'callSpread');
@@ -272,7 +285,8 @@ matchFixture('house options', async ({ check, ids }) => {
       assert.notEqual(iv, before.entryIv);
       assert.ok(after.bid > before.bid);
       assert.ok(after.delta > before.delta);
-      const expected = getOptionModel(115, [15]).quote({ ...input, games: 4 });
+      assert.equal(after.sharePrice, 121);
+      const expected = getOptionModel(121, [21]).quote({ ...input, games: 4 });
       for (const name of ['delta', 'gamma', 'theta', 'vega']) {
         assert.equal(after[name], expected[name]);
       }
@@ -286,6 +300,37 @@ matchFixture('house options', async ({ check, ids }) => {
   );
 
   await check(
+    'demand cannot raise option bids, change volatility, consume a game or inflate settlement',
+    async ({ run, tx, start, settle, balance }) => {
+      const input = await order(run, 4, 0, 'call');
+      const { openOption } = await buy(run, 4, input);
+      const before = await market(run, 4, 0);
+      await run(5, {
+        tradeShares: {
+          $: {
+            playerId: ids[0],
+            action: 'buy',
+            quantity: 4,
+            expectedPrice: 100,
+            expectedTotal: 408,
+            lastTradeId: null
+          }
+        }
+      });
+      assert.deepEqual(await market(run, 4, 0), before);
+      for (let i = 0; i < 3; i++) await settle(await start(), 0);
+      const result = await market(run, 4, 0);
+      const { sharePrice } = await tx('players').where({ id: ids[0] }).first();
+      assert.equal(result.sharePrice, sharePrice - 3);
+      assert.equal(result.sampleSize, 3);
+      const payout = input.quantity * (result.sharePrice - input.strike);
+      assert.equal(result.history[0].payout, payout);
+      assert.equal(result.history[0].sharePrice, result.sharePrice);
+      assert.equal(await balance(4), openOption + payout);
+    }
+  );
+
+  await check(
     'expiry credits only the underlying games, combines payouts and settles every owner exactly once',
     async ({ run, tx, start, settle, balance, place }) => {
       for (const [owner, stock, kind] of [
@@ -295,7 +340,7 @@ matchFixture('house options', async ({ check, ids }) => {
         [4, 2, 'putSpread'],
         [4, 7, 'put'],
         [5, 2, 'put'],
-        [0, 0, 'call']
+        [0, 1, 'call']
       ]) {
         await buy(run, owner, await order(run, owner, stock, kind));
       }

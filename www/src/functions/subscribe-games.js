@@ -15,8 +15,8 @@ let retry;
 let ready = false;
 let failures = 0;
 
-const refresh = () => {
-  for (const listener of listeners) listener();
+const refresh = topic => {
+  for (const listener of listeners) listener(topic);
 };
 
 const disconnect = () => {
@@ -58,10 +58,13 @@ const connect = async () => {
       buffer += decoder.decode(value, { stream: true });
       const events = buffer.split('\n\n');
       buffer = events.pop();
-      if (events.some(event => event.startsWith('data: '))) {
+      const updates = events.filter(event => event.startsWith('data: '));
+      if (updates.length) {
         failures = 0;
         ready = true;
-        refresh();
+        refresh(
+          updates.every(event => event === 'data: market') ? 'market' : 'games'
+        );
       }
     }
   } catch {
