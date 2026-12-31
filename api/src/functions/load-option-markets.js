@@ -23,7 +23,7 @@ export default async (tx, ids, { includeHouse = true } = {}) => {
       'p.name',
       'p.sharePrice',
       'p.sharesOutstanding',
-      ...(includeHouse ? ['p.houseShares'] : []),
+      ...(includeHouse ? ['p.houseShares', 'p.housePremium'] : []),
       'p.isActive',
       tx.raw('p.id in (?) as "inPlay"', [playingPlayerIds(tx)]),
       tx.raw('(select json_agg(h order by h.id desc) from (?) h) as prices', [

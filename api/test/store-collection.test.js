@@ -120,7 +120,7 @@ test(
       await tx.rollback();
       await db.destroy();
     });
-    for (const table of ['players', 'items', 'itemPurchases']) {
+    for (const table of ['players', 'items', 'itemPurchases', 'creditFlows']) {
       await tx.raw(
         'create temporary table ?? (like public.?? including defaults including indexes) on commit drop',
         [table, table]
@@ -290,6 +290,9 @@ test(
         await assert.rejects(checkout(ids, total), /already own/);
         const purchased = await inventory();
         assert.equal(purchased.credits, total);
+        assert.deepEqual(await tx('creditFlows').select('source', 'amount'), [
+          { source: 'store', amount: -total }
+        ]);
         assert.equal(purchased.items.length, 61);
         assert.deepEqual(
           purchased.items.filter(i => i.isEquipped).map(i => i.item.id),

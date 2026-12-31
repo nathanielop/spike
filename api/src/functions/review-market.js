@@ -1,3 +1,4 @@
+import getCreditIndex from '#src/functions/get-credit-index.js';
 import getHouseOrder from '#src/functions/get-house-order.js';
 import lockFunds from '#src/functions/lock-funds.js';
 import nextMarketReview from '#src/functions/next-market-review.js';
@@ -11,6 +12,7 @@ export default async (tx, random = Math.random) => {
     .first('nextReviewAt', tx.raw('statement_timestamp() as now'));
   if (nextReviewAt > now) return nextReviewAt;
   await lockFunds(tx);
+  const creditIndex = await getCreditIndex(tx);
   const games = tx('sharePrices')
     .whereColumn('playerId', 'p.id')
     .whereNotNull('gameId')
@@ -37,20 +39,28 @@ export default async (tx, random = Math.random) => {
       'p.sharePrice',
       'p.sharesOutstanding',
       'p.houseShares',
+      'p.housePremium',
       tx.raw('(select json_agg(g) from (?) g) as games', [games])
     );
   let filled = false;
   for (const player of candidates) {
-    const shares = getHouseOrder(player, player.games ?? [], random());
-    if (!shares) continue;
+    const order = getHouseOrder(
+      player,
+      player.games ?? [],
+      random(),
+      creditIndex
+    );
+    if (!order) continue;
     const playerId = player.id;
-    const price = player.sharePrice + shares;
-    const total = Math.max(price, player.sharePrice);
+    const { shares, move } = order;
+    const price = player.sharePrice + move;
+    const total = Math.abs(shares) * Math.max(price, player.sharePrice);
     await tx('players')
       .where({ id: playerId })
       .update({
         sharesOutstanding: Number(player.sharesOutstanding) + shares,
         houseShares: player.houseShares + shares,
+        housePremium: player.housePremium + move,
         sharePrice: price,
         lastHouseTrade: now
       });

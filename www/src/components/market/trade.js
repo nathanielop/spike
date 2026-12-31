@@ -24,7 +24,7 @@ export default ({
     ? [
         listing.priceId,
         ...listing.members.map(row =>
-          [row.pooledMicros, row.outstanding, row.houseShares].join('/')
+          [row.pooledMicros, row.outstanding, row.housePremium].join('/')
         )
       ].join(':')
     : asset.sharePrice + '/' + listing.outstanding;

@@ -47,6 +47,9 @@ test(
       table.integer('credits').notNullable();
     });
     await migration.up(tx);
+    await tx.raw(
+      'create table "creditFlows" (like public."creditFlows" including defaults including indexes)'
+    );
     const player = { id: 'casinoTester', credits: 10000 };
     await tx('players').insert(player);
     const play = async (input, who = player) => {
@@ -91,6 +94,16 @@ test(
     }
     assert.equal(state.credits, balance);
     assert.equal(state.rounds[0].dealer.length, 1);
+    const net = async () =>
+      Number(
+        (
+          await tx('creditFlows')
+            .where({ source: 'casino' })
+            .sum('amount as amount')
+            .first()
+        ).amount
+      );
+    assert.equal(await net(), balance + 50 - player.credits);
     assert.deepEqual(await play(), state);
     await assert.rejects(act('plinko', 10), /Finish/);
     const stale = state.rounds[0].version;
@@ -99,6 +112,7 @@ test(
     assert.equal(state.credits, balance + state.rounds[0].payout);
     await assert.rejects(play({ action: 'stand', version: stale }), /changed/);
     assert.deepEqual(await play(), state);
+    assert.equal(await net(), state.credits - player.credits);
     await migration.down(tx);
   }
 );

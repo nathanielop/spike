@@ -148,6 +148,111 @@
   height: min(32dvh, 210px);
   margin: 0;
 }
+.credit-supply {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.credit-supply summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 16px;
+  min-height: 46px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.credit-supply summary::-webkit-details-marker {
+  display: none;
+}
+.credit-supply summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  margin: -3px 2px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.credit-supply[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+.credit-supply summary b {
+  flex: 1;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.credit-supply .index-chart {
+  margin: 0;
+  height: 26px;
+  width: min(22vw, 150px);
+}
+.credit-supply summary strong {
+  font-size: 16px;
+}
+.credit-supply summary span {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 13px;
+}
+.credit-supply small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.supply-detail {
+  padding: 12px 16px;
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.supply-detail dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.supply-detail dd {
+  font-size: 16px;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .credit-supply .index-chart {
+    display: none;
+  }
+  .credit-supply summary {
+    gap: 9px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  .credit-supply summary strong {
+    font-size: 14px;
+  }
+  .credit-supply summary span {
+    font-size: 12px;
+  }
+  .supply-detail {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .supply-detail dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .supply-detail dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .supply-detail dd {
+    font-size: 14px;
+  }
+}
 .portfolio-performance {
   grid-template-columns: minmax(124px, .95fr) repeat(3, minmax(0, 1fr));
   align-items: center;
@@ -182,7 +287,7 @@
 .portfolio-performance div strong {
   font-size: 13px;
 }
-.house-tag, .fund-icon {
+.reserve-tag, .fund-icon {
   display: inline-grid;
   place-items: center;
   font-size: 11px;
@@ -190,7 +295,7 @@
   color: #2649a4;
   background: #e5ecff;
 }
-.house-tag {
+.reserve-tag {
   margin-right: 6px;
   padding-inline: 5px;
   border-radius: 5px;

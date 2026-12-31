@@ -15,7 +15,13 @@ export default async (tx, orders, tradeId = null) => {
     .whereIn('id', [...ordersByPlayer.keys()])
     .orderBy('id')
     .forUpdate()
-    .select('id', 'sharesOutstanding', 'sharePrice', 'houseShares');
+    .select(
+      'id',
+      'sharesOutstanding',
+      'sharePrice',
+      'houseShares',
+      'housePremium'
+    );
   const fills = [];
   const prices = [];
   for (const player of players) {
@@ -27,14 +33,14 @@ export default async (tx, orders, tradeId = null) => {
     const gamePrice = getGamePrice(player);
     for (const { symbol, micros } of group) {
       const demand = getFundDemand(pooled, micros);
-      const premium = getShareTotal(player.houseShares, outstanding, demand);
+      const premium = getShareTotal(player.housePremium, outstanding, demand);
       pooled += micros;
       outstanding += demand;
       if (!Number.isSafeInteger(pooled) || pooled < 0) {
         throw new Error('Invalid pooled fund position.');
       }
       const previousPrice = price;
-      price = gamePrice + player.houseShares + getSharePremium(outstanding);
+      price = gamePrice + player.housePremium + getSharePremium(outstanding);
       fills.push({
         symbol,
         playerId,

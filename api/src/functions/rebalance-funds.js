@@ -11,6 +11,10 @@ export default async (tx, symbols = Object.keys(funds)) => {
   if (!symbols.length) return;
   await lockFunds(tx);
   const portfolios = await tx('fundPortfolios').whereIn('symbol', symbols);
+  const includeHousePremium = await tx.schema.hasColumn(
+    'players',
+    'housePremium'
+  );
   const roster = await tx('players')
     .select(
       'id',
@@ -18,7 +22,8 @@ export default async (tx, symbols = Object.keys(funds)) => {
       'isActive',
       'sharePrice',
       'sharesOutstanding',
-      'houseShares'
+      'houseShares',
+      ...(includeHousePremium ? ['housePremium'] : [])
     )
     .orderBy('id');
   const prices = new Map(roster.map(p => [p.id, getGamePrice(p)]));
@@ -36,7 +41,7 @@ export default async (tx, symbols = Object.keys(funds)) => {
     .select('symbol', 'level');
   const levels = new Map(latest.map(row => [row.symbol, Number(row.level)]));
   const allocations = getFundAllocations(baskets, levels, prices);
-  const holdings = await loadFundHoldings(tx);
+  const holdings = await loadFundHoldings(tx, includeHousePremium);
   const pooled = new Map(holdings.map(row => [row.playerId, row.pooledMicros]));
   const positions = [];
   const orders = [];

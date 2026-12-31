@@ -1,5 +1,6 @@
 import createId from '#src/functions/create-id.js';
 import createSeasonItems from '#src/functions/create-season-items.js';
+import recordCreditFlow from '#src/functions/record-credit-flow.js';
 
 const seasonLength = 1000 * 60 * 60 * 24 * 30 * 3;
 
@@ -25,8 +26,10 @@ const fn = async ({ load }) => {
       .orderBy('points', 'desc')
       .forUpdate();
 
+    let issued = 0;
     for (const [i, winner] of winners.entries()) {
       const { badge, name, prize } = places[i];
+      issued += prize;
       const itemId = createId();
       await tx('items').insert({
         id: itemId,
@@ -47,6 +50,7 @@ const fn = async ({ load }) => {
       await tx('players').where({ id: winner.id }).increment('credits', prize);
     }
 
+    await recordCreditFlow(tx, 'season', issued);
     await tx('players').update({ points: 0 });
     await tx('seasons')
       .where({ id: currentSeason.id })

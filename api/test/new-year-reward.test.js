@@ -91,6 +91,7 @@ matchFixture('one-time New Year reward', async ({ check, ids, createId }) => {
       await run(0, bonus);
       await run(0, claim);
       assert.equal(await balance(0), 140000);
+      assert.deepEqual(await tx('creditFlows'), []);
       await tx('newYearRewards')
         .where({ drop: 'market', playerId: ids[2] })
         .update({ expiresAt: tx.fn.now() });

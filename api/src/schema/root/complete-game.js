@@ -7,6 +7,7 @@ import getBetPayout from '#src/functions/get-bet-payout.js';
 import groupBy from '#src/functions/group-by.js';
 import notifyGameChange from '#src/functions/notify-game-change.js';
 import postToSlack from '#src/functions/post-to-slack.js';
+import recordCreditFlow from '#src/functions/record-credit-flow.js';
 import recordGameRewards from '#src/functions/record-game-rewards.js';
 
 const { Intl, console } = globalThis;
@@ -176,6 +177,11 @@ export default {
             betValues.push([bet.id, null, false]);
           }
 
+          await recordCreditFlow(
+            tx,
+            'bets',
+            totalPaidOut - bets.reduce((sum, bet) => sum + bet.amount, 0)
+          );
           await tx.raw(
             `
             update bets

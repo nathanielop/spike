@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import dailyRewardRanges from '#src/constants/daily-reward-ranges.js';
 import PublicError from '#src/constants/public-error.js';
+import recordCreditFlow from '#src/functions/record-credit-flow.js';
 
 export default {
   type: 'integer',
@@ -26,22 +27,25 @@ export default {
       )
     );
 
-    const updated = await load.tx
-      .table('players')
-      .update({
-        credits: load.tx.raw('credits + ?', [reward]),
-        dailyRewardLastClaimedAt: today
-      })
-      .where({ id: player.id })
-      .where(q =>
-        q
-          .whereNull('dailyRewardLastClaimedAt')
-          .orWhere('dailyRewardLastClaimedAt', '<', today)
-      );
-    if (!updated) {
-      throw new PublicError('You have already claimed your daily reward');
-    }
+    return load.tx.transaction(async tx => {
+      const updated = await tx
+        .table('players')
+        .update({
+          credits: tx.raw('credits + ?', [reward]),
+          dailyRewardLastClaimedAt: today
+        })
+        .where({ id: player.id })
+        .where(q =>
+          q
+            .whereNull('dailyRewardLastClaimedAt')
+            .orWhere('dailyRewardLastClaimedAt', '<', today)
+        );
+      if (!updated) {
+        throw new PublicError('You have already claimed your daily reward');
+      }
 
-    return reward;
+      await recordCreditFlow(tx, 'daily', reward);
+      return reward;
+    });
   }
 };

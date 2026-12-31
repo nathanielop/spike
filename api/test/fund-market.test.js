@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 import rebalanceFunds from '#src/functions/rebalance-funds.js';
 import replayFundPrices from '#src/functions/replay-fund-prices.js';
+import reviewMarket from '#src/functions/review-market.js';
 import daily from '#src/work-types/rebalance-funds.js';
 import matchFixture from '#test-support/match-fixture.js';
 import getShareQuote from '../../www/src/functions/get-share-quote.js';
@@ -18,7 +19,8 @@ const marketQuery = {
     outstanding: {},
     shares: {},
     holdingValue: {},
-    houseShares: {}
+    houseShares: {},
+    housePremium: {}
   },
   funds: {
     name: {},
@@ -42,7 +44,8 @@ const marketQuery = {
       microsPerShare: {},
       pooledMicros: {},
       outstanding: {},
-      houseShares: {}
+      houseShares: {},
+      housePremium: {}
     }
   }
 };
@@ -141,6 +144,42 @@ matchFixture('fund market', async ({ check, ids, createLoad, createId }) => {
         /Not enough shares/
       );
       assert.equal((await tx('fundOrders')).length, 16);
+    }
+  );
+  await check(
+    'ETF quotes and rolling portfolio returns use the actual house price move across a rebalance',
+    async ({ tx, run, balance }) => {
+      await rebalanceFunds(tx);
+      await run(4, order(await market(run), 'TOTAL', 1));
+      const old = new Date(Date.now() - 2 * 86400000);
+      for (const table of ['shareTrades', 'fundOrders', 'sharePrices']) {
+        await tx(table).update({ createdAt: old });
+      }
+      const stale = order(await market(run), 'TOTAL', 1, false);
+      await tx('players')
+        .whereNot({ id: ids[0] })
+        .update({ lastHouseTrade: new Date() });
+      await reviewMarket(tx, () => 1);
+      await assert.rejects(run(4, stale), /Demand changed/);
+      await rebalanceFunds(tx);
+      const after = await market(run);
+      const total = fund(after, 'TOTAL');
+      const member = total.members.find(row => row.playerId === ids[0]);
+      assert.equal(member.houseShares, 100);
+      assert.equal(member.housePremium, 10);
+      assert.equal(member.currentWeight, 0.125);
+      assert.equal(total.holdingValue, 118);
+      assert.ok(
+        after.performance.every(p => p.change === 10 && p.rate === 10 / 108)
+      );
+      const sell = order(after, 'TOTAL', 1, false);
+      assert.equal(sell.tradeShares.$.expectedTotal, 118);
+      await run(4, sell);
+      assert.equal(await balance(4), 30010);
+      const player = await tx('players').where({ id: ids[0] }).first();
+      assert.equal(player.sharePrice, 110);
+      assert.equal(player.sharesOutstanding, 100);
+      assert.equal(player.houseShares, 100);
     }
   );
   await check(

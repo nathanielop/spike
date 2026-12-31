@@ -5,6 +5,7 @@ import dice from '#src/functions/casino/dice.js';
 import handTotal from '#src/functions/casino/hand-total.js';
 import plinko from '#src/functions/casino/plinko.js';
 import createId from '#src/functions/create-id.js';
+import recordCreditFlow from '#src/functions/record-credit-flow.js';
 
 const publicRound = ({ version, game, amount, payout, details }) => {
   const round = { version, game, amount, payout, ...details };
@@ -85,6 +86,9 @@ export default {
       }
       const balance = credits - (playing ? 0 : amount) + (result.payout ?? 0);
       if (balance !== credits) await account.update({ credits: balance });
+      if (result.payout != null) {
+        await recordCreditFlow(tx, 'casino', result.payout - rounds[0].amount);
+      }
       return {
         credits: balance,
         rules,

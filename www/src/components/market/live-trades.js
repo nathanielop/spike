@@ -62,7 +62,9 @@ export default ({ activity, day }) => {
                 </b>
                 <span className='feed-asset' title={trade.name}>
                   <span className='block truncate'>
-                    {trade.isHouse && <b className='house-tag'>House</b>}
+                    {trade.isHouse && trade.ticker === 'TOTAL' && (
+                      <b className='reserve-tag'>Reserve</b>
+                    )}
                     {formatNumber(quantity)} × {label}
                   </span>
                   {trade.kind && (

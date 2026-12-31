@@ -162,4 +162,79 @@ matchFixture('market upgrade', async ({ check, ids, createId }) => {
       );
     }
   );
+  await check(
+    'the house upgrade preserves earlier prices and holdings and enforces the new limits',
+    async ({ tx, run }) => {
+      const { default: upgrade } = await import(
+        '#src/migrations/2026-12-31-16.js'
+      );
+      await tx.raw(`
+        set local search_path to pg_temp, public;
+        alter table pg_temp.players drop column "housePremium",
+          add constraint bounded_house_shares check ("houseShares" between 0 and 10);
+        alter table pg_temp."shareTrades" add constraint valid_house_trade
+          check (not "isHouse" or abs(shares)=1)
+      `);
+      const playerId = ids[0];
+      await tx('players')
+        .where({ id: playerId })
+        .update({ sharePrice: 103, houseShares: 2, sharesOutstanding: 3 });
+      const trade = {
+        playerId,
+        isHouse: true,
+        shares: 1,
+        price: 103,
+        total: 103
+      };
+      await tx('shareTrades').insert([
+        { playerId, ownerId: ids[4], shares: 1, price: 101, total: 101 },
+        { ...trade, price: 102, total: 102 },
+        trade
+      ]);
+      const trades = await tx('shareTrades').orderBy('id');
+      await upgrade.up(tx);
+      assert.deepEqual(await tx('shareTrades').orderBy('id'), trades);
+      const { market } = await run(4, {
+        market: {
+          listings: {
+            player: { id: {}, sharePrice: {} },
+            gamePrice: {},
+            houseShares: {},
+            housePremium: {},
+            outstanding: {},
+            holdingValue: {}
+          }
+        }
+      });
+      const listing = market.listings.find(row => row.player.id === playerId);
+      assert.deepEqual(listing, {
+        player: { id: playerId, sharePrice: 103 },
+        gamePrice: 100,
+        houseShares: 2,
+        housePremium: 2,
+        outstanding: 1,
+        holdingValue: 103
+      });
+      await assert.rejects(
+        tx.transaction(trx =>
+          trx('players')
+            .where({ id: playerId })
+            .update({ houseShares: 101, sharesOutstanding: 102 })
+        ),
+        /bounded_house_shares/
+      );
+      for (const shares of [-101, 101]) {
+        await assert.rejects(
+          tx.transaction(trx =>
+            trx('shareTrades').insert({
+              ...trade,
+              shares,
+              total: Math.abs(shares) * (shares > 0 ? 103 : 104)
+            })
+          ),
+          /valid_house_trade/
+        );
+      }
+    }
+  );
 });

@@ -61,6 +61,8 @@ export default (name, verifyCases) =>
         'fundOrders',
         'shareTrades',
         'marketTrader',
+        'creditFlows',
+        'creditSupply',
         'optionPositions',
         'grants',
         'bounties'
@@ -78,6 +80,14 @@ export default (name, verifyCases) =>
       await fixture('marketTrader').insert({
         id: 1,
         nextReviewAt: new Date(0)
+      });
+      const { default: getMarketCutoff } = await import(
+        '#src/functions/get-market-cutoff.js'
+      );
+      await fixture('creditSupply').insert({
+        asOf: getMarketCutoff().toJSDate(),
+        activePlayers: 8,
+        perPlayer: 30000
       });
       const seasonId = createId();
       const createdAt = new Date();

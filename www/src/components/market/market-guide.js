@@ -5,14 +5,15 @@ export default () => (
       <b>Shares.</b> Each player starts at 100 cr. Wins raise the price and
       losses lower it. Beating the margin predicted by Elo earns a bigger gain.
       An upset by 11 points moves the price more than a routine win by two.
-      Prices track player ratings over time, move up to 26 cr per game and have
-      a 1 cr floor.
+      Prices track player ratings and the credit supply index, move up to 26 cr
+      per game and have a 1 cr floor.
     </p>
     <p>
       <b>Demand.</b> The first share held by players or funds adds 1 cr. Each
       doubling adds another 1 cr, up to 12 cr. The automated house trader buys
-      and sells one share at a time, adding 1 cr per share it holds, up to 10
-      cr. Selling reverses these steps. Options use game prices alone.
+      more when it sees a larger discount. Its orders typically move the price
+      by 1 cr per 10 shares, with up to 10 cr of total price impact per player.
+      Selling reverses that impact. Options use game prices alone.
     </p>
     <p>
       <b>ETFs.</b> Buying or selling ETF shares trades the underlying players.

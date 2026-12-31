@@ -16,6 +16,10 @@ The December 31 migrations add per-session tablet locking (`-00`), point picks (
 
 The ETF release adds fund history and departments (`-09`), a second claimable New Year reward (`-10`), house trading (`-11`), fund holdings and the daily rebalance job (`-12`), permanent player tickers (`-13`) and four-leg options (`-14`). These six migrations preserve player prices, balances, shares and open contracts. Before running the migration command above, check that the earlier repricing has already run with `select name from knex_migrations where name = '2026-12-31-06.js'`.
 
+Migration `2026-12-31-15.js` starts the credit supply index at 100 and the TOTAL reserve at zero. It preserves existing prices, holdings, reward amounts and balances. Only rewards earned after this migration can fund reserve purchases. The existing daily fund worker handles both updates.
+
+Migration `2026-12-31-16.js` separates the house share count from its contribution to the quote. It carries forward the original 1 cr premium for each existing house share, preserving all prices, positions and balances.
+
 **The market upgrade is irreversible.** Migration `2026-12-31-06.js` sells existing holdings at the last pre-upgrade share price and closes open options and spreads at their pre-upgrade house bid, including zero bids. It credits the proceeds once, marks the sales in each owner's history, then rebuilds prices from the stored game margins and expectations in the same transaction. Existing closed positions, points, Elo, bets and gear are preserved. The upgrade records replaced prices in `sharePrices.priceBeforeRepricing`.
 
 ## Shared tablet
@@ -34,11 +38,11 @@ Lines use up to 50 recent competitive games. The first sample with five results 
 
 ## Player market
 
-**Profile → Market** trades in club credits. Each stock starts at 100 cr. The game price tracks a player's rating. Each game contributes one sixth of the signed Elo change, which accounts for the result and margin relative to pregame expectations. The price also moves 10% of the distance toward `100 + (pregame Elo − 250) / 6`, with this correction capped at ±4 cr. The combined move rounds to a whole credit and stays between 1 and 26 cr in the direction of the result, subject to a 1 cr floor.
+**Profile → Market** trades in club credits. Each stock starts at 100 cr. The game price tracks a player's rating. Each game contributes one sixth of the signed Elo change, which accounts for the result and margin relative to pregame expectations. The price also moves 10% of the distance toward `(100 + (pregame Elo − 250) / 6) × credit supply index / 100`, with this correction capped at ±4 cr. The combined move rounds to a whole credit and stays between 1 and 26 cr in the direction of the result, subject to a 1 cr floor.
 
 The quoted share price includes a demand premium. The first share held by a player or fund adds 1 cr, then every doubling adds another credit up to 12 cr at 2,048 shares. Buyers pay each successive price and sellers receive the same prices in reverse. Holdings show the proceeds of selling the full position now. Trading pauses for players in an active series. The server checks the quote, order total, balance and ownership before a trade commits.
 
-The API's **House** trader targets a trade every couple of minutes across the entire market. It favors players it hasn't traded recently and skips live or inactive players. It uses Elo, recent margins against expectations, demand and a variable outlook. Each fill adds or removes one share and moves the quote by 1 cr. The house holds at most ten shares per player, with a lower limit for stocks below 91 cr. It has no credit account. The database records inventory and the next randomized review time so restarts and extra API instances share one schedule.
+The API's **House** trader targets a trade every couple of minutes across the entire market. It favors players it hasn't traded recently and skips live or inactive players. It estimates value using Elo, the credit supply index, recent margins against expectations, demand and a variable outlook. The wider the discount to that estimate, the more it buys. Purchases average about 10 shares and both orders and inventory are capped at 100 shares per player. A buy moves the quote by roughly 1 cr per 10 shares, rounded to the nearest credit with a minimum of 1 cr. The total house premium is capped at 10 cr or one tenth of the game price rounded up, whichever is lower. Sales unwind inventory in proportion to the premium they remove. It has no credit account. The database records inventory and the next randomized review time so restarts and extra API instances share one schedule.
 
 Search by player, ETF, issuer or ticker. A `$` prefix narrows matches to tickers. Tap **Player**, **Price**, **Week %** or **Holding** to sort and tap again to reverse. Week % measures the change since Monday at midnight in Chicago, including games and trades. **Show inactive** reveals inactive listings. Existing positions remain accessible for closing. You can buy and sell your own shares. Direct options and spreads on yourself are blocked. You can trade a diversified fund that includes you.
 
@@ -46,9 +50,23 @@ The **Club**, **Leaders** and **Chasers** indices track average closing prices o
 
 **This Week's Top Movers** shows the five largest percentage changes in either direction since Monday in Chicago. The ticker stays hidden until a game has been scored this week and at least one visible price has moved. It scrolls automatically when the quotes don't all fit, unless reduced motion is enabled. Pause to browse or select any quote to open its chart.
 
-**Live trades** combines the ten most recent player and ETF share trades, option openings and early closes. Trades show the actual fill price and quantity. A short option opens as a sale and closes as a purchase. The feed shows the execution premium per contract. The feed labels house activity, keeps account names private and excludes automatic expirations and repricing sales.
+**Live trades** combines the ten most recent player and ETF share trades, option openings and early closes. Trades show the actual fill price and quantity. A short option opens as a sale and closes as a purchase. The feed shows the execution premium per contract. Automated player trades appear in the same format as other trades. The feed identifies TOTAL reserve purchases, keeps account names private and excludes automatic expirations and repricing sales.
 
 The history migration replays eligible game scores chronologically from the club cutoff with simulated starting Elo of 250. Reconstructed candles are estimates because exact historic pregame ratings and past decay events were not stored. New games use live pregame ratings. Game candles show the quoted price immediately before and after each scored game. Day, week and month candles include both games and trades, grouped in America/Chicago time. Empty periods are omitted.
+
+### Credit supply and TOTAL reserve
+
+Select **Credit supply index** beneath the three market charts to see the 30-day change, growth in credits per active player, TOTAL shares held by the reserve and remaining cash. The index adjusts the Elo target used by game scoring and the automated trader. Existing prices, historical candles and option strikes stay in place. ETFs and indices pick up subsequent changes through their underlying players.
+
+The opening balance per active player includes outstanding stakes and bounty deposits. It reverses share and option cash flows and subtracts both New Year promotions. The calculation uses a minimum base of 1,000 cr per player. From then on, each reward, purchase or settlement records its credit change in the same transaction as the balance update.
+
+- Match participation, winner bonuses, daily rewards and season prizes increase supply. Store purchases decrease it. Settled casino rounds and match bets contribute only payouts less stakes.
+- Promotional grants, trading activity, new account balances, bounty transfers, canceled bets and returned stakes do not generate supply. Changes in roster size alone do not increase the index.
+- At 4 am Chicago time, the worker divides each day's net flow by the active player count. It divides the sum of those daily amounts over the last 30 days by the opening balance per player. The index takes 10% of positive growth, capped at 1% per 30 days, and compounds one thirtieth of that rate each day. An 8% growth reading maintained for 30 days moves the index from 100 to 100.8. Flat or negative growth holds the index steady.
+
+The house separately matches 2% of match rewards, daily rewards and season prizes for the TOTAL reserve. Players receive their full payouts. After the daily rebalance, the reserve buys as many whole TOTAL shares as it can afford, including basket demand costs. The remainder carries forward in hundredths of a credit. Purchases appear as **Reserve** in Live trades, create fractional player holdings and participate in future rebalances. The reserve waits when TOTAL has fewer than two eligible members. Live matches defer the daily job in five-minute increments. Missed days settle chronologically with a single purchase at the current quote.
+
+The policy settings live in `api/src/constants/credit-supply.js`. The database records signed flows in `creditFlows` and daily snapshots in `creditSupply`. Each snapshot links to its reserve trade when a purchase occurred.
 
 ### Funds
 

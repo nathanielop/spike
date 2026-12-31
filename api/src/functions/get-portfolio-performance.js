@@ -7,12 +7,12 @@ import getShareTotal from '#src/functions/get-share-total.js';
 const day = 86400000;
 
 const valuation = (asset, since, opening) => {
-  let { price, shares, outstanding, houseShares } = asset;
+  let { price, shares, outstanding, housePremium } = asset;
   let purchases = 0;
   let proceeds = 0;
   for (const trade of asset.trades) {
     if (trade.createdAt < since) continue;
-    if (trade.isHouse) houseShares -= trade.shares;
+    if (trade.isHouse) housePremium -= trade.move;
     else outstanding -= trade.shares;
     if (!trade.owned) continue;
     shares -= trade.shares;
@@ -29,7 +29,7 @@ const valuation = (asset, since, opening) => {
         { sharePrice: price, members: opening?.get(asset.id) ?? asset.members },
         -shares
       )
-    : getShareTotal(price + houseShares, outstanding, -shares);
+    : getShareTotal(price + housePremium, outstanding, -shares);
   let model;
   for (const position of asset.options) {
     if (position.closedAt && position.closedAt < since) continue;
@@ -90,29 +90,31 @@ export default async (tx, ownerId, listings, funds) => {
     return [];
   }
   const period = tx.raw(
-    'case when "createdAt" >= ? then 1 when "createdAt" >= ? then 7 else 30 end',
+    'case when t."createdAt" >= ? then 1 when t."createdAt" >= ? then 7 else 30 end',
     [new Date(now - day), new Date(now - 7 * day)]
   );
-  const trades = await tx('shareTrades')
+  const trades = await tx('shareTrades as t')
+    .leftJoin('sharePrices as p', 'p.tradeId', 't.id')
     .select(
-      'playerId',
+      't.playerId',
       'fundSymbol',
       tx.raw('sum(shares)::bigint as shares, sum(total)::bigint as total'),
-      tx.raw('max("createdAt") as "createdAt"'),
+      tx.raw('sum(p.price - p."previousPrice")::bigint as move'),
+      tx.raw('max(t."createdAt") as "createdAt"'),
       'isHouse',
       tx.raw('"ownerId" = ? as owned', [ownerId])
     )
     .whereNotNull('total')
-    .where('createdAt', '>=', start)
+    .where('t.createdAt', '>=', start)
     .groupBy(
-      'playerId',
+      't.playerId',
       'fundSymbol',
       'isHouse',
       'owned',
       tx.raw('sign(shares)'),
       period
     );
-  const fills = await tx('fundOrders')
+  const fills = await tx('fundOrders as t')
     .select(
       'playerId',
       'symbol',
@@ -142,7 +144,7 @@ export default async (tx, ownerId, listings, funds) => {
       price: getGamePrice(row),
       shares,
       outstanding,
-      houseShares,
+      housePremium: row.housePremium ?? 0,
       options: [],
       games: [],
       trades: []

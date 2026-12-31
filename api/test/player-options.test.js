@@ -4,6 +4,7 @@ import test from 'node:test';
 import getOptionChain from '#src/functions/get-option-chain.js';
 import getOptionModel from '#src/functions/get-option-model.js';
 import optionPayoff from '#src/functions/option-payoff.js';
+import reviewMarket from '#src/functions/review-market.js';
 import matchFixture from '#test-support/match-fixture.js';
 
 test('house bids and asks bracket the modeled payout with a volatility-dependent edge', () => {
@@ -330,10 +331,19 @@ matchFixture('house options', async ({ check, ids }) => {
         }
       });
       assert.deepEqual(await market(run, 4, 0), before);
+      await tx('players')
+        .whereNot({ id: ids[0] })
+        .update({ lastHouseTrade: new Date() });
+      await reviewMarket(tx, () => 1);
+      assert.deepEqual(await market(run, 4, 0), before);
       for (let i = 0; i < 3; i++) await settle(await start(), 0);
       const result = await market(run, 4, 0);
-      const { sharePrice } = await tx('players').where({ id: ids[0] }).first();
-      assert.equal(result.sharePrice, sharePrice - 3);
+      const { sharePrice, houseShares, housePremium } = await tx('players')
+        .where({ id: ids[0] })
+        .first();
+      assert.equal(houseShares, 100);
+      assert.equal(housePremium, 10);
+      assert.equal(result.sharePrice, sharePrice - 3 - housePremium);
       assert.equal(result.sampleSize, 3);
       const payout = input.quantity * (result.sharePrice - input.strike);
       assert.equal(result.history[0].payout, payout);

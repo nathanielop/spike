@@ -87,6 +87,9 @@ test(
       searchPath: [name]
     });
     await tx.schema.createSchema(name);
+    await tx.raw(
+      'create table "creditFlows" (like public."creditFlows" including defaults including indexes)'
+    );
     t.after(async () => {
       await tx.schema.dropSchema(name, true);
       await tx.destroy();
@@ -230,6 +233,12 @@ test(
     );
     assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
     assert.equal((await tx('itemPurchases').where({ itemId: id })).length, 1);
+    assert.deepEqual(
+      (await tx('creditFlows').where({ source: 'store' }).pluck('amount')).map(
+        Number
+      ),
+      [-800]
+    );
     assert.equal((await tx('items').where({ id }).first()).isForSale, false);
     assert.equal(
       (await tx('players').pluck('credits')).reduce((a, b) => a + b),

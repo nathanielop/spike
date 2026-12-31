@@ -2,11 +2,11 @@ export default ({ listing, demandLevels, credits, quantity, buying }) => {
   const {
     gamePrice = listing.sharePrice,
     outstanding = 0,
-    houseShares = 0,
+    housePremium = 0,
     shares,
     symbol
   } = listing;
-  const base = gamePrice + houseShares;
+  const base = gamePrice + housePremium;
   const size = Math.min(
     2147483647,
     buying ? Math.floor(credits / base) : shares
@@ -29,7 +29,7 @@ export default ({ listing, demandLevels, credits, quantity, buying }) => {
         Math.ceil(pooledMicros / 1e6);
       return (
         sum +
-        Math.abs(demand) * member.houseShares +
+        Math.abs(demand) * member.housePremium +
         premium(member.outstanding, demand)
       );
     }, count * base);

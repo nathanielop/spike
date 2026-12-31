@@ -3,10 +3,10 @@ import getShareTotal from '#src/functions/get-share-total.js';
 
 export default ({ sharePrice, members }, shares) =>
   members.reduce(
-    (sum, { microsPerShare, pooledMicros, outstanding, houseShares }) =>
+    (sum, { microsPerShare, pooledMicros, outstanding, housePremium }) =>
       sum +
       getShareTotal(
-        houseShares,
+        housePremium,
         outstanding,
         getFundDemand(pooledMicros, shares * microsPerShare)
       ),

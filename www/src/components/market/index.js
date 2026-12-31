@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'endr';
 
 import LoadingArea from '#src/components/loading-area.js';
+import CreditSupply from '#src/components/market/credit-supply.js';
 import IndexDetail from '#src/components/market/index-detail.js';
 import Indices from '#src/components/market/indices.js';
 import Listings from '#src/components/market/listings.js';
@@ -30,6 +31,18 @@ export default ({ refresh, profileCredits }) => {
       market: {
         credits: {},
         demandLevels: {},
+        creditSupply: {
+          level: {},
+          growth: {},
+          change: {},
+          asOf: {},
+          reserveCredits: {},
+          reserveShares: {},
+          reservePercent: {},
+          passThrough: {},
+          monthlyCap: {},
+          history: { open: {}, close: {} }
+        },
         indices: {
           name: {},
           symbol: {},
@@ -62,7 +75,7 @@ export default ({ refresh, profileCredits }) => {
             heldMicros: {},
             pooledMicros: {},
             outstanding: {},
-            houseShares: {}
+            housePremium: {}
           },
           history: candleQuery
         },
@@ -79,6 +92,7 @@ export default ({ refresh, profileCredits }) => {
           shares: {},
           outstanding: {},
           houseShares: {},
+          housePremium: {},
           gamePrice: {},
           holdingValue: {},
           inPlay: {},
@@ -139,6 +153,7 @@ export default ({ refresh, profileCredits }) => {
         </div>
       </div>
       <Indices indices={indices} onSelect={select} />
+      <CreditSupply supply={market.creditSupply} />
       <Performance performance={performance} />
       <WeeklyMovers
         day={day}

@@ -1,6 +1,6 @@
 import getGamePrice from '#src/functions/get-game-price.js';
 
-export default async tx => {
+export default async (tx, includeHousePremium = true) => {
   const positions = await tx('fundHoldings as h')
     .join('fundPortfolios as f', 'f.symbol', 'h.symbol')
     .join('players as p', 'p.id', 'h.playerId')
@@ -10,7 +10,8 @@ export default async tx => {
       'p.name',
       'p.sharePrice',
       'p.sharesOutstanding',
-      'p.houseShares'
+      'p.houseShares',
+      ...(includeHousePremium ? ['p.housePremium'] : [])
     )
     .orderBy('h.weight', 'desc')
     .orderBy('p.name')
@@ -30,7 +31,8 @@ export default async tx => {
       gamePrice: getGamePrice({
         sharePrice,
         sharesOutstanding,
-        houseShares: member.houseShares
+        houseShares: member.houseShares,
+        housePremium: member.housePremium
       }),
       pooledMicros: pooled.get(member.playerId)
     })

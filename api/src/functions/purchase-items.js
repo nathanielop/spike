@@ -1,6 +1,7 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
 import itemPrice from '#src/functions/item-price.js';
+import recordCreditFlow from '#src/functions/record-credit-flow.js';
 
 export default async ({ load, player }, itemIds, expectedTotal) => {
   if (!player) throw new PublicError('Sign in to buy items.');
@@ -65,5 +66,6 @@ export default async ({ load, player }, itemIds, expectedTotal) => {
       }))
     );
     await tx('players').where({ id: playerId }).decrement('credits', total);
+    await recordCreditFlow(tx, 'store', -total);
   });
 };

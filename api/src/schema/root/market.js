@@ -1,12 +1,13 @@
 import PublicError from '#src/constants/public-error.js';
 import shareCandle from '#src/constants/share-candle.js';
 import shareDemandLevels from '#src/constants/share-demand-levels.js';
+import getCreditSupply from '#src/functions/get-credit-supply.js';
 import getFundListings from '#src/functions/get-fund-listings.js';
+import getGamePrice from '#src/functions/get-game-price.js';
 import getLiveTrades from '#src/functions/get-live-trades.js';
 import getMarketIndices from '#src/functions/get-market-indices.js';
 import getPortfolioPerformance from '#src/functions/get-portfolio-performance.js';
 import getShareCandles from '#src/functions/get-share-candles.js';
-import getSharePremium from '#src/functions/get-share-premium.js';
 import getShareTotal from '#src/functions/get-share-total.js';
 import playingPlayerIds from '#src/functions/playing-player-ids.js';
 
@@ -28,6 +29,20 @@ export default {
     object: {
       credits: 'integer',
       demandLevels: { arrayOf: 'integer' },
+      creditSupply: {
+        object: {
+          level: 'number',
+          asOf: 'datetime',
+          growth: 'number',
+          change: 'number',
+          reserveCredits: 'number',
+          reserveShares: 'integer',
+          reservePercent: 'integer',
+          passThrough: 'number',
+          monthlyCap: 'number',
+          history: { arrayOf: { object: { open: 'number', close: 'number' } } }
+        }
+      },
       performance: {
         arrayOf: {
           object: {
@@ -87,7 +102,8 @@ export default {
                   heldMicros: 'integer',
                   pooledMicros: 'integer',
                   outstanding: 'integer',
-                  houseShares: 'integer'
+                  houseShares: 'integer',
+                  housePremium: 'integer'
                 }
               }
             }
@@ -103,6 +119,7 @@ export default {
             shares: 'integer',
             outstanding: 'integer',
             houseShares: 'integer',
+            housePremium: 'integer',
             gamePrice: 'integer',
             holdingValue: 'integer',
             inPlay: 'boolean',
@@ -149,6 +166,7 @@ export default {
             'p.sharePrice',
             'p.sharesOutstanding',
             'p.houseShares',
+            'p.housePremium',
             'positions.shares',
             tx.raw('p.id in (?) as "inPlay"', [playingPlayerIds(tx)]),
             tx.raw(
@@ -186,6 +204,7 @@ export default {
           trades,
           activity,
           indices: getMarketIndices(listings),
+          creditSupply: await getCreditSupply(tx),
           funds,
           performance: await getPortfolioPerformance(
             tx,
@@ -199,13 +218,18 @@ export default {
               shares,
               sharesOutstanding,
               houseShares,
+              housePremium,
               inPlay,
               history,
               ...player
             }) => {
               const outstanding = Number(sharesOutstanding) - houseShares;
-              const gamePrice =
-                player.sharePrice - houseShares - getSharePremium(outstanding);
+              const gamePrice = getGamePrice({
+                sharePrice: player.sharePrice,
+                sharesOutstanding,
+                houseShares,
+                housePremium
+              });
               const held = Number(shares ?? 0);
               return {
                 player,
@@ -214,9 +238,10 @@ export default {
                 shares: held,
                 outstanding,
                 houseShares,
+                housePremium,
                 gamePrice,
                 holdingValue: getShareTotal(
-                  gamePrice + houseShares,
+                  gamePrice + housePremium,
                   outstanding,
                   -held
                 ),

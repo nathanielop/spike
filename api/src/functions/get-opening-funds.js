@@ -2,7 +2,7 @@ export default (listings, funds, trades, fills, since) => {
   const demand = new Map(
     listings.map(p => [p.id, Number(p.sharesOutstanding) - p.houseShares])
   );
-  const house = new Map(listings.map(p => [p.id, p.houseShares]));
+  const house = new Map(listings.map(p => [p.id, p.housePremium]));
   const portfolios = new Map(
     funds.map(({ symbol, supply, members }) => [
       symbol,
@@ -12,10 +12,17 @@ export default (listings, funds, trades, fills, since) => {
       }
     ])
   );
-  for (const { fundSymbol, playerId, shares, createdAt, isHouse } of trades) {
+  for (const {
+    fundSymbol,
+    playerId,
+    shares,
+    move,
+    createdAt,
+    isHouse
+  } of trades) {
     if (createdAt < since) continue;
     if (fundSymbol) portfolios.get(fundSymbol).supply -= shares;
-    else if (isHouse) house.set(playerId, house.get(playerId) - shares);
+    else if (isHouse) house.set(playerId, house.get(playerId) - move);
     else demand.set(playerId, demand.get(playerId) - shares);
   }
   for (const fill of fills) {
@@ -39,7 +46,7 @@ export default (listings, funds, trades, fills, since) => {
         if (position) {
           members.push({
             outstanding: demand.get(playerId),
-            houseShares: house.get(playerId),
+            housePremium: house.get(playerId),
             pooledMicros: pooled.get(playerId),
             microsPerShare: position / supply
           });

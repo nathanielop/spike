@@ -8,34 +8,65 @@ import nextMarketReview from '#src/functions/next-market-review.js';
 import reviewMarket from '#src/functions/review-market.js';
 import matchFixture from '#test-support/match-fixture.js';
 
-test('the trader prefers undervalued stocks, can wait, and never shorts or exceeds ten shares', () => {
+test('confidence increases order size and price impact up to 100 shares and 10 credits', () => {
   const normal = {
     elo: 250,
     sharePrice: 105,
-    sharesOutstanding: 5,
-    houseShares: 5
+    sharesOutstanding: 50,
+    houseShares: 50,
+    housePremium: 5
   };
-  assert.equal(getHouseOrder(normal, [], 0.5), 0);
-  assert.equal(getHouseOrder({ ...normal, sharePrice: 80 }, [], 0.5), 1);
-  assert.equal(getHouseOrder({ ...normal, sharePrice: 130 }, [], 0.5), -1);
+  assert.equal(getHouseOrder(normal, [], 0.5), null);
+  const small = getHouseOrder({ ...normal, sharePrice: 100 }, [], 0.5);
+  const large = getHouseOrder({ ...normal, elo: 600 }, [], 0.5);
+  assert.ok(small.shares > 1 && small.shares < large.shares);
+  assert.ok(large.move > small.move);
+  assert.ok(getHouseOrder({ ...normal, sharePrice: 130 }, [], 0.5).shares < 0);
   const strong = Array(6).fill({ margin: 9, expectedMargin: -2 });
-  assert.equal(getHouseOrder(normal, strong, 0.5), 1);
+  assert.ok(getHouseOrder(normal, strong, 0.5).shares > small.shares);
+  assert.deepEqual(
+    getHouseOrder(
+      { elo: 1000, sharePrice: 100, houseShares: 0, housePremium: 0 },
+      [],
+      1
+    ),
+    { shares: 100, move: 10 }
+  );
+});
+
+test('orders respect remaining inventory, price limits and legacy one-share positions', () => {
   for (const base of [1, 10, 26, 55, 100, 500]) {
-    for (let held = 0; held <= 10; held++) {
-      for (const outlook of [0, 0.5, 1]) {
-        const shares = getHouseOrder(
-          {
-            ...normal,
+    const limit = Math.min(10, Math.ceil(base / 10));
+    for (let held = 0; held <= 100; held++) {
+      for (
+        let premium = Math.min(1, held);
+        premium <= Math.min(held, 10);
+        premium++
+      ) {
+        for (const outlook of [0, 0.5, 1]) {
+          const player = {
+            elo: 250,
             houseShares: held,
+            housePremium: premium,
             sharesOutstanding: held,
-            sharePrice: base + held
-          },
-          [],
-          outlook
-        );
-        assert.ok(
-          Math.abs(shares) <= 1 && held + shares >= 0 && held + shares <= 10
-        );
+            sharePrice: base + premium
+          };
+          const order = getHouseOrder(player, [], outlook);
+          if (!order) {
+            assert.ok(premium <= limit);
+            continue;
+          }
+          const { shares, move } = order;
+          assert.ok(
+            Number.isInteger(shares) &&
+              Number.isInteger(move) &&
+              shares * move > 0
+          );
+          assert.ok(held + shares >= 0 && held + shares <= 100);
+          assert.ok(premium + move >= 0 && premium + move <= limit);
+          assert.ok(premium + move <= held + shares);
+          assert.equal(held + shares === 0, premium + move === 0);
+        }
       }
     }
   }
@@ -52,12 +83,14 @@ test('one randomized market clock trades across the roster at about one fill eve
       elo: 250 + Math.floor(random() * 600),
       sharePrice: base + getSharePremium(demand),
       houseShares: 0,
+      housePremium: 0,
       sharesOutstanding: demand,
       last: -86400000,
       days: new Set()
     };
   });
   const intervals = new Set();
+  const buys = [];
   let count = 0;
   for (let t = 0; t < 86400000 * 14; ) {
     const candidates = roster
@@ -67,15 +100,19 @@ test('one randomized market clock trades across the roster at about one fill eve
       .slice(0, 12);
     let filled = false;
     for (const { player } of candidates) {
-      const shares = getHouseOrder(player, [], random());
-      if (!shares) continue;
+      const order = getHouseOrder(player, [], random());
+      if (!order) continue;
+      const { shares, move } = order;
+      if (shares > 0) buys.push(shares);
+      player.housePremium += move;
       player.houseShares += shares;
       player.sharesOutstanding += shares;
-      player.sharePrice += shares;
+      player.sharePrice += move;
       player.last = t;
       player.days.add(Math.floor(t / 86400000));
       assert.equal(getGamePrice(player), player.base);
-      assert.ok(player.houseShares >= 0 && player.houseShares <= 10);
+      assert.ok(player.houseShares >= 0 && player.houseShares <= 100);
+      assert.ok(player.housePremium >= 0 && player.housePremium <= 10);
       count++;
       filled = true;
       break;
@@ -84,6 +121,10 @@ test('one randomized market clock trades across the roster at about one fill eve
     if (filled) intervals.add(next - t);
     t = next.getTime();
   }
+  const average = buys.reduce((sum, n) => sum + n, 0) / buys.length;
+  assert.ok(average > 9 && average < 11);
+  assert.ok(Math.max(...buys) > 50);
+  assert.ok(buys.filter(n => n === 1).length < buys.length * 0.01);
   assert.ok(intervals.size > 1000);
   assert.ok(count > 14 * 480 && count < 14 * 720);
   assert.ok(roster.every(p => p.days.size === 14));
@@ -109,6 +150,7 @@ matchFixture('house market trader', async ({ check, ids }) => {
             listings: {
               player: { id: {}, sharePrice: {} },
               houseShares: {},
+              housePremium: {},
               outstanding: {},
               gamePrice: {},
               holdingValue: {},
@@ -130,25 +172,32 @@ matchFixture('house market trader', async ({ check, ids }) => {
           }
         }
       });
+      await tx('shareTrades').update({
+        createdAt: new Date(Date.now() - 8 * 86400000)
+      });
       const before = await get();
       await force(tx, 0);
-      const next = await reviewMarket(tx, () => 0.5);
-      assert.ok(next - Date.now() > 130000 && next - Date.now() <= 136000);
+      const next = await reviewMarket(tx, () => 1);
+      assert.ok(next - Date.now() > 190000 && next - Date.now() <= 196000);
       const { market, optionMarket } = await get();
       const listing = market.listings.find(row => row.player.id === playerId);
       assert.deepEqual(optionMarket, before.optionMarket);
-      assert.equal(listing.player.sharePrice, 102);
+      assert.equal(listing.player.sharePrice, 111);
       assert.equal(listing.gamePrice, 100);
-      assert.equal(listing.holdingValue, 102);
-      assert.equal(listing.houseShares, 1);
+      assert.equal(listing.holdingValue, 111);
+      assert.equal(listing.houseShares, 100);
+      assert.equal(listing.housePremium, 10);
+      const player = await tx('players').where({ id: playerId }).first();
+      assert.equal(player.sharesOutstanding, 101);
       assert.equal(listing.outstanding, 1);
       assert.equal(listing.history[0].trades, 2);
       assert.equal(listing.history[0].lastWasTrade, true);
       assert.equal(market.trades.length, 1);
       assert.equal(market.activity[0].isHouse, true);
-      assert.equal(market.activity[0].shares, 1);
+      assert.equal(market.activity[0].shares, 100);
+      assert.equal(market.activity[0].total, 11100);
       assert.ok(
-        market.performance.every(p => p.change === 1 && p.rate === 1 / 101)
+        market.performance.every(p => p.change === 10 && p.rate === 10 / 101)
       );
       assert.equal(await balance(0), 30000);
       assert.equal(await balance(4), 29899);
@@ -162,8 +211,8 @@ matchFixture('house market trader', async ({ check, ids }) => {
       await reviewMarket(tx, () => 0);
       const after = await get();
       assert.deepEqual(after.optionMarket, optionMarket);
-      assert.equal(after.market.activity[0].shares, -1);
-      assert.equal(after.market.activity[0].total, 102);
+      assert.equal(after.market.activity[0].shares, -100);
+      assert.equal(after.market.activity[0].total, 11100);
       assert.deepEqual(
         after.market.listings,
         before.market.listings.map(row =>
