@@ -7,9 +7,19 @@ export default {
       .select(
         'bets.*',
         load.tx.raw(`(
-        select string_agg(p.name, ' & ' order by p.name)
-        from "seriesTeamMembers" m join players p on p.id = m."playerId"
-        where m."seriesTeamId" = bets."seriesTeamId"
+        select string_agg(team.name, ' vs ' order by team.id)
+        from (
+          select t.id, string_agg(p.name, ' & ' order by p.name) as name
+          from "seriesTeams" t
+          join "seriesTeamMembers" m on m."seriesTeamId" = t.id
+          join players p on p.id = m."playerId"
+          where t.id = bets."seriesTeamId" or (
+            not bets."picksWinner" and t."seriesId" = (
+              select "seriesId" from "seriesTeams" where id = bets."seriesTeamId"
+            )
+          )
+          group by t.id
+        ) team
       ) as "teamName"`)
       )
       .from('bets')

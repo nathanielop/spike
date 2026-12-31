@@ -7,20 +7,7 @@ import formatNumberWithUnit from '#src/functions/format-number-with-unit.js';
 import useAsync from '#src/hooks/use-async.js';
 import useNotification from '#src/hooks/use-notification.js';
 
-const { setTimeout } = globalThis;
-
-const duration = 3200;
-
-const slices = [25, 50, 75, 100, 250, 500, 1_000, 2_500];
-
-const shuffle = arr => {
-  const array = arr.slice();
-  for (let i = array.length - 1; i >= 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-};
+const slices = [35, 65, 90, 125, 250, 500, 1_000, 2_500];
 
 export default ({ onClose, onClaimed }) => {
   const wheelRef = useRef();
@@ -41,15 +28,13 @@ export default ({ onClose, onClaimed }) => {
   useEffect(() => {
     if (!result) return;
 
-    const [index] = shuffle(Object.entries(slices)).find(
-      ([, credits]) => credits === result
-    );
-
+    const index = slices.indexOf(result);
+    const duration = globalThis.matchMedia('(prefers-reduced-motion: reduce)')
+      .matches
+      ? 0
+      : 3200;
     const degrees =
-      90 - // Offset
-      index * (360 / slices.length) + /// Result
-      360 * 10 + // Additional rotations
-      0.9 * (-1 + Math.random() * 2) * (360 / slices.length / 2); // Random offset
+      3690 - ((index + (Math.random() - 0.5) * 0.9) * 360) / slices.length;
 
     wheelRef.current.animate([{ transform: `rotate(${degrees}deg)` }], {
       duration,
@@ -59,7 +44,7 @@ export default ({ onClose, onClaimed }) => {
       iterations: 1
     });
 
-    setTimeout(() => {
+    const timer = globalThis.setTimeout(() => {
       onClaimed();
       onClose();
       notificationsApi.add({
@@ -67,6 +52,7 @@ export default ({ onClose, onClaimed }) => {
         children: `You have won ${formatNumberWithUnit(result)} credits from your daily reward.`
       });
     }, duration + 1000);
+    return () => globalThis.clearTimeout(timer);
   }, [result, onClose, onClaimed]);
 
   return (
@@ -74,6 +60,8 @@ export default ({ onClose, onClaimed }) => {
       <div className='relative panel p-5 max-w-full flex flex-col gap-5'>
         <button
           onclick={onClose}
+          aria-label='Close daily reward'
+          disabled={claimIsLoading || !!result}
           className='absolute leading-none top-2 right-2 text-3xl'
         >
           &times;
@@ -90,13 +78,6 @@ export default ({ onClose, onClaimed }) => {
               placeContent: 'center start',
               containerType: 'inline-size'
             }}
-            ontransitionend={() =>
-              result &&
-              setTimeout(() => {
-                onClaimed();
-                onClose();
-              }, 1000)
-            }
           >
             {slices.map((reward, i) => (
               <div
@@ -121,9 +102,10 @@ export default ({ onClose, onClaimed }) => {
               </div>
             ))}
           </div>
-          <div
+          <button
             className='absolute w-16 cursor-pointer flex items-center justify-center font-bold h-16 rounded-full bg-white border-4 border-gray-50'
-            onclick={claimIsLoading || result ? undefined : claim}
+            disabled={claimIsLoading || !!result}
+            onclick={claim}
             style={{
               top: '50%',
               left: '50%',
@@ -131,7 +113,7 @@ export default ({ onClose, onClaimed }) => {
             }}
           >
             Spin
-          </div>
+          </button>
           <div
             className='w-4 h-4 absolute -top-1 bg-[#101a30]'
             style={{

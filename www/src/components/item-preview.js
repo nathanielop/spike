@@ -1,5 +1,6 @@
 import AvatarFrame from '#src/components/avatar-frame.js';
 import UserIcon from '#src/components/icons/user.js';
+import ProfileEffect from '#src/components/profile-effect.js';
 
 export default ({ item }) => (
   <div
@@ -8,10 +9,14 @@ export default ({ item }) => (
     data-court={item.type === 'theme' ? item.attributes.court : undefined}
     data-kind={item.type}
   >
-    {item.type === 'avatarEffect' ? (
+    {item.type === 'avatarEffect' || item.type === 'effect' ? (
       <div className='frame'>
         <UserIcon className='w-1/2 h-1/2' />
-        <AvatarFrame item={item} />
+        {item.type === 'effect' ? (
+          <ProfileEffect item={item} />
+        ) : (
+          <AvatarFrame item={item} />
+        )}
       </div>
     ) : item.type === 'theme' && item.attributes.court ? (
       <div className='court-scene' />

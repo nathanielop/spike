@@ -4,7 +4,9 @@ const targets = [localStorage, sessionStorage];
 
 export default {
   set: (key, value) => {
-    if (typeof value === 'object') value = JSON.stringify(value);
+    if (value != null && typeof value === 'object') {
+      value = JSON.stringify(value);
+    }
     targets.forEach(target =>
       value == null ? target.removeItem(key) : target.setItem(key, value)
     );

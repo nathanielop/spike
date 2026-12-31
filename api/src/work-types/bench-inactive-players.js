@@ -2,7 +2,7 @@ import config from '#src/config.js';
 
 const { version } = config;
 
-const inactivePeriod = 1000 * 60 * 60 * 24 * 30;
+const inactivePeriod = 1000 * 60 * 60 * 24 * 60;
 
 const decayRate = 1000 * 60 * 60 * 24 * 7;
 

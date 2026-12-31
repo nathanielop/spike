@@ -12,6 +12,42 @@ cd dev && bin/up
 
 The first five December 22 migrations add passkeys and challenges (`-00`), nine store items (`-01`), fixed odds and weekly boosts (`-02`), the quick game queue, lobbies and membership (`-03`), and 60 collectibles (`-04`). The collection includes 24 animated frames, 12 hats, 16 badges and eight courts. Migration `2026-12-22-05.js` updates the descriptions for Match Day and Round Trip. Existing items and purchases stay in place. The API's existing season worker adds a badge and two frames on each rollover. No separate cron service is required.
 
+The five December 31 migrations add per-session tablet locking (`-00`), point picks (`-01`), share trading and reconstructed prices (`-02`), four profile effects (`-03`), and option positions (`-04`). Run the migration step above before deploying the updated API. Pause scoring while the price replay and API switch are in progress so every new score is priced by the new code. The replay updates share prices only. Existing credits, Elo, points, gear and bets are preserved.
+
+## Shared tablet
+
+Sign in with the tablet’s match-admin account. In **Match room**, select **Lock tablet** and enter the same six-digit passcode twice. The room keeps the roster, lineup controls, live updates, score entry and match cancellation. The account header disappears. The API limits the locked session to match operations, including after a refresh, a direct profile link or navigation in another tab using that session.
+
+From the scoreboard, go back to **Match room** and select **Unlock**. Five incorrect attempts trigger a one-minute wait. A successful unlock replaces the session key and opens the profile. Returning to the room locks it again unless you clear **Lock again when I return to the match room** during unlock. Other sign-ins remain independent. The lock covers this browser session. Device access and saved sign-in credentials are managed separately.
+
+Each side of the scoreboard counts all completed series played together by that exact pair, across seasons. The middle shows Team 1 wins against Team 2 followed by Team 2 wins against Team 1. The club’s existing history cutoff of October 18, 2024 applies. Canceled and unfinished series do not count.
+
+## Betting
+
+The default slip covers the series winner. **Advanced** lets spectators choose combined scores over or under the line in any guaranteed game. A best-of-five offers games 1 through 3. One or more totals can stand alone or combine with a winner. **Simple** clears the totals. Participants can only back their own team to win.
+
+Lines use up to 50 recent competitive games. The first sample with five results wins, in order of previous meetings, games with either pair, then club games. The opening line is 17.5 with even odds. Otherwise the line is the average rounded down plus 0.5 and the probability estimate adds two observations on each side. Parlay odds multiply the leg probabilities. The server checks the line and payout, applies the existing stake and profit limits and settles the locked quote at series end. Every leg must win. Canceling the match refunds the stake.
+
+## Player market
+
+**Profile → Market** trades in club credits. Each stock starts at 100 cr. For every scored game, the movement in credits is `max(1, round(4 + winning margin − expected winner margin))`. The expected margin is 11 times the difference between the winner’s and loser’s pregame Elo win probabilities. Winners gain the movement and losers lose it, with a 1 cr price floor. Trading pauses for the players in an active series. Attempts to reuse a stale quote or sell more shares than owned are rejected.
+
+The history migration replays eligible game scores chronologically from the club cutoff with simulated starting Elo of 250. Reconstructed candles are estimates because exact historic pregame ratings and past decay events were not stored. New games use live pregame ratings. The chart groups played games by game, day, week or month in America/Chicago time. Each candle opens at the price before the first game and closes after the last. Empty periods are omitted.
+
+### Options
+
+The house quotes long calls, long puts, and debit call and put verticals. Each contract covers one share. The full debit is the maximum loss and is deducted at entry. A spread’s legs stay together. A holder may sell the entire position at the current bid between matches. Otherwise it cash-settles after the underlying player’s next 3, 5 or 10 completed games. A call pays the positive difference between spot and strike. A put pays the reverse. A vertical caps that payout at the strike width. The final score, stock prices, expiries, betting payouts and player rewards commit together.
+
+The house models per-game IV from the root mean square of the last 30 price moves blended with eight starting moves, divided by spot. It prices the payoff across a symmetric distribution of those moves with the 1 cr floor. The house marks up its ask and discounts its bid by `min(5%, 1.5% + 0.12 × IV)` using IV as a fraction. Asks round up and bids round down. This favors the house relative to model value and does not guarantee a profit on actual games.
+
+The chain shows per-contract Greeks on model value. Delta and gamma use a one-credit change in spot, theta advances one game and vega increases per-game IV by one percentage point. The order and portfolio show net exposure across both legs and the selected quantity. Credits carry no interest rate in this model.
+
+## Club rewards
+
+Daily spins reset at Chicago midnight. The four common awards are 35, 65, 90 and 125 credits. Larger awards and probabilities are unchanged. The weekly activity check benches players after 60 days without a match. Weekly Elo decay keeps its existing schedule.
+
+Fire, Gravity Warp, Ripple and Stardust occupy the **Effects** slot. Equip one alongside a frame in **Inventory**. The effect sits behind the portrait and frame.
+
 ## Gear rarity
 
 Migration `2026-12-22-08.js` assigns existing gear a permanent random tier. Higher base prices favor higher tiers. From the paid items on sale, the migration picks one Legendary per 50 items, rounding up, weighted by base price. It skips gear that cannot accommodate another owner within the three-copy cap. All existing purchases, equipment and base prices are preserved.

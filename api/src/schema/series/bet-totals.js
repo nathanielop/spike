@@ -11,7 +11,7 @@ export default {
       )
       .from('bets')
       .join('seriesTeams', 'seriesTeams.id', 'bets.seriesTeamId')
-      .where({ seriesId: id })
+      .where({ seriesId: id, picksWinner: true })
       .groupBy('bets.seriesTeamId');
 
     return rows.map(({ seriesTeamId, total }) => ({

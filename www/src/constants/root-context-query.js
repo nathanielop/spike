@@ -1,6 +1,8 @@
 export default {
   currentGrant: {
     id: {},
+    isRoomLocked: {},
+    hasRoomPasscode: {},
     player: {
       id: {},
       name: {},

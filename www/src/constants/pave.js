@@ -4,6 +4,8 @@ import disk from '#src/constants/disk.js';
 
 const { fetch, window } = globalThis;
 
+disk.set('paveCache', null);
+
 const request = async ({ query }) => {
   let res;
   try {
@@ -18,7 +20,10 @@ const request = async ({ query }) => {
   if (res.ok) return res.json();
 
   const text = await res.text();
-  if (text.startsWith('Invalid grant key')) {
+  if (
+    text.startsWith('Invalid grant key') &&
+    query.$?.grantKey === disk.get('grantKey')
+  ) {
     disk.set('grantKey', null);
     disk.set('paveCache', null);
     client.cache = {};
@@ -34,7 +39,6 @@ const transformQuery = ({ key, query }) => {
 };
 
 const client = createClient({
-  cache: disk.get('paveCache'),
   execute: request,
   getKey: ({ _type, id }) => {
     if (!_type) return null;
@@ -54,7 +58,5 @@ const client = createClient({
 
 client.executeUncached = ({ query }) =>
   request({ query: transformQuery({ query }) });
-
-client.watch({ onChange: () => disk.set('paveCache', client.cache) });
 
 export default client;

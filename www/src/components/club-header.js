@@ -1,6 +1,7 @@
 import Brand from '#src/components/brand.js';
 import DiceIcon from '#src/components/icons/dice.js';
 import StoreIcon from '#src/components/icons/store.js';
+import RoomLock from '#src/components/room-lock.js';
 import UserAvatar from '#src/components/user-avatar.js';
 import formatNumber from '#src/functions/format-number.js';
 import useRootContext from '#src/hooks/use-root-context.js';
@@ -19,6 +20,7 @@ export default ({ credits }) => {
           </a>
         )}
         <div className='grow' />
+        {canManageMatches && location.pathname === '/' && <RoomLock />}
         <a
           className='casino-link'
           href='/casino'

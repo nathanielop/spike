@@ -10,7 +10,11 @@ export default {
       throw new PublicError('You must be logged in to claim your daily reward');
     }
 
-    if (player.dailyRewardLastClaimedAt > Date.now() - 1000 * 60 * 60 * 24) {
+    const today = DateTime.now()
+      .setZone('America/Chicago')
+      .startOf('day')
+      .toJSDate();
+    if (player.dailyRewardLastClaimedAt >= today) {
       throw new PublicError('You have already claimed your daily reward');
     }
 
@@ -26,20 +30,13 @@ export default {
       .table('players')
       .update({
         credits: load.tx.raw('credits + ?', [reward]),
-        dailyRewardLastClaimedAt: DateTime.now()
-          .setZone('America/Chicago')
-          .startOf('day')
-          .toISO()
+        dailyRewardLastClaimedAt: today
       })
       .where({ id: player.id })
       .where(q =>
         q
           .whereNull('dailyRewardLastClaimedAt')
-          .orWhere(
-            'dailyRewardLastClaimedAt',
-            '<=',
-            new Date(Date.now() - 86400000)
-          )
+          .orWhere('dailyRewardLastClaimedAt', '<', today)
       );
     if (!updated) {
       throw new PublicError('You have already claimed your daily reward');

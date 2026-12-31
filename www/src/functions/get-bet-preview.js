@@ -40,7 +40,7 @@ export default ({ amount, odds, credits, limits, isBoosted }) => {
   } else if (isBoosted && !maxStake) {
     reason = 'No boosted stake fits your limits. Try turning off the boost.';
   } else if (!maxStake) {
-    reason = 'No stake fits your balance and profit limits for this team.';
+    reason = 'No stake fits your balance and profit limits for this bet.';
   } else if (!Number.isSafeInteger(amount) || amount < 0) {
     reason = 'Enter a whole number of credits.';
   } else if (amount > maxStake) {

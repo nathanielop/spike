@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'endr';
 import Input from '#src/components/input.js';
 import FeaturedSet from '#src/components/store/featured-set.js';
 import ItemCard from '#src/components/store/item-card.js';
+import categories from '#src/constants/gear-categories.js';
 import titleize from '#src/functions/titleize.js';
 
 export default ({
@@ -36,12 +37,6 @@ export default ({
     sort
   } = filters;
   const cost = item => item.discountedPrice ?? item.price;
-  const categories = {
-    avatarEffect: 'Frames',
-    hat: 'Hats',
-    badge: 'Badges',
-    theme: 'Courts'
-  };
   const ranks = rarities.map(tier => tier.name);
   const results = items
     .filter(

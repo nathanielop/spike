@@ -1,17 +1,15 @@
 import { execute } from 'pave';
 
-import playingPayout from '#src/constants/playing-payout.js';
 import PublicError from '#src/constants/public-error.js';
 import createLoad from '#src/functions/create-load.js';
+import didBetWin from '#src/functions/did-bet-win.js';
 import getBetPayout from '#src/functions/get-bet-payout.js';
-import getGameOdds from '#src/functions/get-game-odds.js';
 import groupBy from '#src/functions/group-by.js';
 import notifyGameChange from '#src/functions/notify-game-change.js';
 import postToSlack from '#src/functions/post-to-slack.js';
+import recordGameRewards from '#src/functions/record-game-rewards.js';
 
 const { Intl, console } = globalThis;
-
-const kFactor = 48;
 
 const formatter = Intl.NumberFormat('en-US');
 
@@ -66,12 +64,7 @@ export default {
     }
 
     const players = await load.tx
-      .select(
-        'players.id',
-        'players.name',
-        'players.elo',
-        'seriesTeamMembers.seriesTeamId'
-      )
+      .select('players.id', 'players.name', 'seriesTeamMembers.seriesTeamId')
       .from('players')
       .join('seriesTeamMembers', 'seriesTeamMembers.playerId', 'players.id')
       .join('seriesTeams', 'seriesTeams.id', 'seriesTeamMembers.seriesTeamId')
@@ -86,27 +79,8 @@ export default {
       throw new PublicError('Select the two teams playing this game.');
     }
 
-    const playersToElo = {};
-    const winningTeam = players.filter(
-      player => player.seriesTeamId === winningTeamId
-    );
-    const winningTeamIds = winningTeam.map(({ id }) => id);
-    const losingTeam = players.filter(
-      player => player.seriesTeamId === losingTeamId
-    );
-
-    const odds = getGameOdds(winningTeam, losingTeam);
-
-    const expectedDifference = (odds[0] - odds[1]) * 11;
-    const actualDifference = winningTeamScore - losingTeamScore;
-    const amplifier = 1 + (actualDifference - expectedDifference) / 10;
-    for (const player of winningTeam) {
-      playersToElo[player.id] = player.elo + kFactor * amplifier;
-    }
-
-    for (const player of losingTeam) {
-      playersToElo[player.id] = Math.max(player.elo - kFactor * amplifier, 0);
-    }
+    const winningTeamIds = teams[winningTeamId].map(({ id }) => id);
+    const losingTeamIds = teams[losingTeamId].map(({ id }) => id);
 
     let totalPaidOut = 0;
     let totalPlayersPaid = 0;
@@ -147,7 +121,8 @@ export default {
       const games = await tx
         .select()
         .from('games')
-        .where({ seriesId: game.seriesId });
+        .where({ seriesId: game.seriesId })
+        .orderBy(['createdAt', 'completedAt', 'id']);
 
       const byWinningTeamId = groupBy(games, 'winningTeamId');
       const seriesWinner = Object.entries(byWinningTeamId).find(
@@ -172,11 +147,9 @@ export default {
           .where({ seriesId: game.seriesId, isActive: true });
 
         if (bets.length) {
-          const winningBets = bets.filter(
-            bet => bet.seriesTeamId === seriesWinnerTeamId
-          );
-          const losingBets = bets.filter(
-            bet => bet.seriesTeamId !== seriesWinnerTeamId
+          const { won: winningBets = [], lost: losingBets = [] } = groupBy(
+            bets,
+            bet => (didBetWin(bet, seriesWinnerTeamId, games) ? 'won' : 'lost')
           );
 
           const legacyTotal = bets =>
@@ -304,35 +277,15 @@ export default {
         createdGameId = createdGame.id;
       }
 
-      const recipients = Object.keys({
-        ...playersToElo,
-        ...paidPlayerAmounts
-      }).sort();
-      for (const id of recipients) {
-        const credits = paidPlayerAmounts[id] ?? 0;
-        if (!(id in playersToElo)) {
-          await tx('players').where({ id }).increment('credits', credits);
-          continue;
-        }
-        const won = winningTeamIds.includes(id);
-        const points = won
-          ? Math.round(
-              5 * (1 + Math.max(actualDifference - expectedDifference, 0))
-            )
-          : 0;
-        const reward =
-          playingPayout +
-          (won
-            ? 10 + Math.floor(totalBountiesPaid / winningTeamIds.length)
-            : 0);
-        await tx('players')
-          .where({ id })
-          .update({
-            elo: Math.round(playersToElo[id]),
-            points: tx.raw('points + ?', [points]),
-            credits: tx.raw('credits + ?', [credits + reward])
-          });
-      }
+      await recordGameRewards({
+        tx,
+        gameId: id,
+        winningTeamIds,
+        losingTeamIds,
+        margin: winningTeamScore - losingTeamScore,
+        paidPlayerAmounts,
+        totalBountiesPaid
+      });
       await notifyGameChange(tx);
     });
 

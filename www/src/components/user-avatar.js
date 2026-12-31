@@ -2,6 +2,7 @@ import clsx from 'clsx';
 
 import AvatarFrame from '#src/components/avatar-frame.js';
 import CrosshairIcon from '#src/components/icons/crosshair.js';
+import ProfileEffect from '#src/components/profile-effect.js';
 
 export default ({
   player,
@@ -13,6 +14,9 @@ export default ({
   textClassName = 'text-xs',
   ...props
 }) => {
+  const effect = player.items?.find(
+    ({ item, isEquipped }) => isEquipped && item.type === 'effect'
+  )?.item;
   const borderItem = player.items?.find(
     ({ item, isEquipped }) => isEquipped && item.type === 'avatarEffect'
   )?.item;
@@ -25,6 +29,11 @@ export default ({
   const hasBounty = player.activeBounties?.length > 0;
   return (
     <div
+      key={
+        showItems
+          ? [effect?.id, borderItem?.id, badgeItem?.id, hatItem?.id].join(':')
+          : undefined
+      }
       className={clsx(
         'aspect-square',
         !resetDisplay && 'relative',
@@ -34,6 +43,9 @@ export default ({
       )}
       {...props}
     >
+      {showItems && effect && (
+        <ProfileEffect item={effect} framed={!!borderItem} />
+      )}
       <div className='avatar-initials absolute inset-0 flex items-center justify-center'>
         <div className={clsx('max-w-full truncate', textClassName)}>
           {player.name
@@ -58,7 +70,9 @@ export default ({
         <div className='avatar-badge'>
           {badgeItem.attributes.src ? (
             <img alt='' src={`/store/${badgeItem.attributes.src}`} />
-          ) : badgeItem.attributes.children}
+          ) : (
+            badgeItem.attributes.children
+          )}
         </div>
       )}
       {showItems && hatItem && (

@@ -1,8 +1,10 @@
 import loadMatch from '#src/functions/load-match.js';
 import useAsync from '#src/hooks/use-async.js';
 import useNotification from '#src/hooks/use-notification.js';
+import useRootContext from '#src/hooks/use-root-context.js';
 
 export default ({ series, onResume, refresh }) => {
+  const { isRoomLocked } = useRootContext();
   const { execute, error, isLoading } = useAsync(async () => {
     const match = await loadMatch(series.id);
     if (!match) {
@@ -41,7 +43,7 @@ export default ({ series, onResume, refresh }) => {
           ))}
         </div>
       </div>
-      {series.bettingStatus === 'open' && (
+      {!isRoomLocked && series.bettingStatus === 'open' && (
         <a
           className='primary text-sm'
           href={`/profile?bet=true&seriesId=${series.id}`}

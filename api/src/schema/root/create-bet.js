@@ -1,3 +1,4 @@
+import pointProps from '#src/constants/point-props.js';
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
 import createLoad from '#src/functions/create-load.js';
@@ -5,6 +6,7 @@ import getBettingLimits from '#src/functions/get-betting-limits.js';
 import getBettingStatus from '#src/functions/get-betting-status.js';
 import getQuotedProfit from '#src/functions/get-quoted-profit.js';
 import getSeriesTeams from '#src/functions/get-series-teams.js';
+import getTicketOdds from '#src/functions/get-ticket-odds.js';
 import notifyGameChange from '#src/functions/notify-game-change.js';
 
 export default {
@@ -13,13 +15,22 @@ export default {
     object: {
       amount: { type: 'integer', typeInput: { min: 1 } },
       teamId: 'id',
+      picksWinner: { type: 'boolean', defaultValue: true },
+      pointProps: { ...pointProps, defaultValue: [] },
       isBoosted: { type: 'boolean', defaultValue: false },
       expectedProfit: { type: 'integer', typeInput: { min: 1 } }
     }
   },
   resolve: async ({
     context: { load, player },
-    input: { amount, teamId, isBoosted, expectedProfit }
+    input: {
+      amount,
+      teamId,
+      picksWinner,
+      pointProps,
+      isBoosted,
+      expectedProfit
+    }
   }) => {
     if (!player) throw new PublicError('Sign in to place a bet.');
     const playerId = player.id;
@@ -50,15 +61,25 @@ export default {
       });
       if (status !== 'open') throw new PublicError(status);
       const teams = await getSeriesTeams(currentLoad, series);
-      if (
-        teams.some(
-          t => t.id !== teamId && t.players.some(p => p.id === playerId)
-        )
-      ) {
+      const participant = teams.find(t =>
+        t.players.some(p => p.id === playerId)
+      );
+      if (participant && pointProps.length) {
+        throw new PublicError('Only spectators can bet on points.');
+      }
+      if (participant && participant.id !== teamId) {
         throw new PublicError('You cannot bet against yourself.');
       }
 
-      const { odds } = teams.find(t => t.id === teamId);
+      const team = teams.find(t => t.id === teamId);
+      if (!team) throw new PublicError('This team is unavailable.');
+      const odds = await getTicketOdds({
+        tx,
+        series,
+        team,
+        picksWinner,
+        pointProps
+      });
       const limits = await getBettingLimits({
         tx,
         playerId,
@@ -77,7 +98,9 @@ export default {
         id,
         isActive: true,
         playerId,
-        seriesTeamId: teamId,
+        seriesTeamId: picksWinner ? teamId : teams[0].id,
+        picksWinner,
+        pointProps: JSON.stringify(pointProps),
         amount,
         payRate: 1 / odds,
         quotedProfit,

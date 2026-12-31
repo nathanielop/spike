@@ -1,4 +1,5 @@
 import ActiveGames from '#src/components/active-games.js';
+import TicketPicks from '#src/components/ticket-picks.js';
 import formatNumber from '#src/functions/format-number.js';
 import useGameUpdates from '#src/hooks/use-game-updates.js';
 
@@ -27,9 +28,7 @@ export default ({ bets, refresh }) => {
               className='flex items-center justify-between gap-4 px-4 py-4 text-sm'
             >
               <div className='min-w-0'>
-                <strong className='block truncate'>
-                  {bet.teamName ?? 'Team'}
-                </strong>
+                <TicketPicks ticket={bet} teamName={bet.teamName} />
                 <div className='muted'>
                   {new Date(bet.createdAt).toLocaleDateString()} ·{' '}
                   {formatNumber(bet.amount)} staked

@@ -1,0 +1,406 @@
+.market-overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 24px;
+  gap: 20px 32px;
+  color: white;
+  background: linear-gradient(108deg, #101a30 18%, #193772);
+  border-radius: 16px;
+}
+.market-overview h1 {
+  flex: 1;
+  white-space: nowrap;
+}
+.market-overview span {
+  color: #d8e4ff;
+  font-size: 14px;
+}
+.market-overview b {
+  display: block;
+  font-size: 24px;
+  color: var(--lime);
+}
+.market-tools {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.market-tools input {
+  flex: 1;
+}
+.market-guide p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.market .segments button, .trade-slip .segments button {
+  min-height: 44px;
+}
+.market-list {
+  overflow: hidden;
+}
+.market-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(65px, .8fr) repeat(2, minmax(90px, .8fr)) 76px;
+  width: 100%;
+  padding: 14px 18px;
+  gap: 16px;
+  align-items: center;
+  font-size: 15px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.market-row:first-child {
+  font-weight: 700;
+  color: #4a586f;
+  font-size: 13px;
+  background: #ebeff6;
+}
+.market-row + .market-row {
+  border-top: 1px solid var(--line);
+}
+.market-row > :first-child {
+  text-align: left;
+}
+.market-row > :nth-child(2) {
+  justify-self: center;
+}
+.market-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.market-action {
+  text-align: center;
+  border-radius: 9px;
+  padding: 10px 0;
+  background: #edf2fb;
+  font-weight: 700;
+}
+.market-row:hover, .market-row:focus-visible {
+  background: #f6f9ff;
+  outline-offset: -3px;
+}
+.market-row:hover .market-action {
+  background: var(--lime);
+}
+.price-chart {
+  color: #9aa9c3;
+  width: min(100%, 120px);
+}
+.market [data-trend='1'] {
+  color: #087249;
+}
+.market [data-trend='-1'] {
+  color: #b23630;
+}
+.trade-slip {
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.trade-slip fieldset, .option-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.trade-slip[data-options='true'] {
+  width: min(94vw, 42rem);
+  font-variant-numeric: tabular-nums;
+}
+.trade-slip .price-chart {
+  margin: 10px auto;
+  width: 100%;
+}
+@media (max-width: 1100px) {
+  .market-overview h1 {
+    flex-basis: 100%;
+  }
+  .market-row {
+    grid-template-columns: minmax(0, 1.6fr) minmax(60px, .8fr) repeat(2, minmax(80px, .8fr));
+    padding: 12px;
+    gap: 8px;
+  }
+  .market-row > :last-child {
+    display: none;
+  }
+}
+@media (max-width: 555px) {
+  .market-overview {
+    padding: 18px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .market-overview b {
+    font-size: clamp(16px, 4.8vw, 20px);
+  }
+  .market-row {
+    grid-template-columns: minmax(0, 1fr) clamp(52px, 17vw, 86px) auto auto;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .market-row > :nth-child(4) {
+    min-width: 50px;
+  }
+  .market-row > :first-child {
+    gap: 7px;
+  }
+  .market-row .aspect-square {
+    width: 30px;
+  }
+  .market-row small {
+    font-size: 12px;
+  }
+  .market .market-tabs button {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 419px) {
+  .market-row .aspect-square {
+    display: none;
+  }
+  .market-row {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .market .market-overview {
+    padding: 14px;
+    gap: 10px;
+  }
+  .market .market-overview h1 {
+    font-size: clamp(32px, 10vw, 40px);
+  }
+  .market-overview span {
+    font-size: 13px;
+  }
+  .trade-slip {
+    padding: 14px;
+  }
+  .trade-slip .segments button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+}
+.no-prices {
+  color: #9baac1;
+}
+.market-history {
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: #f6f8fc;
+}
+.market-history .segments button {
+  padding-inline: 3px;
+  font-size: 13px;
+}
+.history-page {
+  width: 44px;
+  height: 44px;
+  color: var(--blue);
+  font-size: 20px;
+}
+.history-page:disabled {
+  color: #c0cadc;
+}
+.market-history .price-chart {
+  cursor: crosshair;
+  margin-block: 4px;
+  touch-action: pan-y;
+}
+.trade-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.trade-tabs button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 750;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.trade-tabs [aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--navy);
+}
+.option-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.option-fields label {
+  flex: 1;
+  min-width: 102px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.option-fields label:first-child {
+  flex-grow: 1.25;
+  min-width: 125px;
+}
+.option-fields label:nth-child(3) {
+  min-width: 62px;
+  flex-grow: .65;
+}
+.option-fields .field {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  padding: 0 21px 0 8px;
+  background: white url("data:image/svg+xml,%3Csvg width='12' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2352617c' stroke-width='1.7'/%3E%3C/svg%3E") right 8px center no-repeat;
+}
+.option-prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 12px;
+  background: #edf2fb;
+  color: var(--muted);
+  padding: 10px 0;
+  font-size: 12px;
+  text-align: center;
+}
+.option-prices b {
+  display: block;
+  color: var(--navy);
+  font-size: 16px;
+  margin-top: 2px;
+}
+.strike-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.strike-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.65fr .65fr .65fr repeat(4, 1fr);
+  padding-inline: 12px;
+  column-gap: 8px;
+  align-items: center;
+  text-align: right;
+  font-size: 14px;
+  min-height: 44px;
+}
+.strike-row > :first-child {
+  text-align: left;
+}
+.strike-row:first-child {
+  min-height: 32px;
+  background: #edf2fb;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+button.strike-row {
+  border-top: 1px solid var(--line);
+  outline-offset: -3px;
+}
+.strike-row[data-atm='true'] b::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 0 2px 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+button.strike-row:hover {
+  background: #f4f6fa;
+}
+.strike-row[aria-pressed='true'],
+.strike-row[aria-pressed='true']:hover {
+  color: white;
+  background: var(--navy);
+}
+.strike-row[aria-pressed='true'] strong,
+.strike-row[aria-pressed='true'] b {
+  color: var(--lime);
+}
+.option-greeks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  border-block: 1px solid var(--line);
+  padding-block: 9px;
+}
+.option-position .option-greeks {
+  margin-top: 12px;
+}
+.option-greeks dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.option-greeks dd {
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 665px) {
+  .option-ticket {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 12px 16px;
+    align-items: center;
+  }
+  .option-ticket > button, .selected-greeks {
+    grid-column: 1 / -1;
+  }
+  .selected-greeks[data-multiple='false'] {
+    display: none;
+  }
+}
+@media (max-width: 664px) {
+  .strike-row {
+    grid-template-columns: 1.5fr .7fr .7fr 1fr;
+  }
+  .strike-row > :nth-child(n+5) {
+    display: none;
+  }
+  .selected-greeks .option-greeks {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+.option-position {
+  padding: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.option-position b, .option-prices b {
+  overflow-wrap: anywhere;
+}
+.option-position .secondary {
+  padding-inline: 12px;
+}
+@media (max-width: 440px) {
+  .option-position {
+    padding: 12px;
+  }
+  .option-fields {
+    gap: 6px;
+  }
+  .option-fields .field {
+    background-position: right 5px center;
+    padding-inline: 6px 18px;
+  }
+  .strike-row {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .option-fields:has(label:nth-child(3)) label:first-child {
+    flex-basis: 100%;
+  }
+  .option-greeks dt {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,90 @@
+import { useState } from 'endr';
+
+import OrderQuantity from '#src/components/market/order-quantity.js';
+import formatNumber from '#src/functions/format-number.js';
+
+export default ({ listing, credits, lastTradeId, trade }) => {
+  const { player, shares } = listing;
+  const [action, setAction] = useState(player.isActive ? 'buy' : 'sell');
+  const [amount, setAmount] = useState('1');
+  const buying = action === 'buy';
+  const maximum = buying ? Math.floor(credits / player.sharePrice) : shares;
+  const quantity = /^\d+$/.test(amount) ? Number(amount) : 0;
+  const valid = quantity > 0 && quantity <= maximum;
+  const total = player.sharePrice * quantity;
+
+  const submit = event => {
+    event.preventDefault();
+    if (!valid || trade.isLoading) return;
+    trade.execute({
+      query: {
+        tradeShares: {
+          $: {
+            playerId: player.id,
+            quantity,
+            action,
+            expectedPrice: player.sharePrice,
+            lastTradeId
+          }
+        }
+      },
+      message: `${buying ? 'Bought' : 'Sold'} ${formatNumber(quantity)} ${quantity === 1 ? 'share' : 'shares'} of ${player.name} for ${formatNumber(total)} cr.`
+    });
+  };
+  return (
+    <form onsubmit={submit}>
+      <p className='text-sm flex justify-between gap-2 mb-3'>
+        <span>{formatNumber(credits)} cr available</span>
+        <span>{formatNumber(shares)} owned</span>
+      </p>
+      {!player.isActive && !shares ? (
+        <p className='muted'>
+          Trading is unavailable while this player is inactive.
+        </p>
+      ) : (
+        <fieldset disabled={trade.isLoading}>
+          <div className='segments'>
+            {['buy', 'sell'].map(side => (
+              <button
+                key={side}
+                type='button'
+                disabled={side === 'buy' ? !player.isActive : !shares}
+                className='capitalize disabled:opacity-40'
+                aria-pressed={String(side === action)}
+                onclick={() => {
+                  setAmount('1');
+                  setAction(side);
+                }}
+              >
+                {side}
+              </button>
+            ))}
+          </div>
+          <OrderQuantity
+            label='Shares'
+            amount={amount}
+            onChange={setAmount}
+            maximum={maximum}
+          />
+          {!maximum && (
+            <p role='alert' className='text-red-700 text-sm'>
+              {buying
+                ? 'Not enough credits to buy a share.'
+                : 'No shares available.'}
+            </p>
+          )}
+          <button
+            type='submit'
+            className='primary w-full'
+            disabled={!valid || trade.isLoading}
+          >
+            {trade.isLoading
+              ? 'Trading…'
+              : (buying ? 'Buy' : 'Sell') +
+                (valid ? ` for ${formatNumber(total)} cr` : '')}
+          </button>
+        </fieldset>
+      )}
+    </form>
+  );
+};

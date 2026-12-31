@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import createId from '#src/functions/create-id.js';
+import validateEffect from '#src/functions/validate-effect.js';
 import validateItemSupply from '#src/functions/validate-item-supply.js';
 
 export default {
@@ -37,6 +38,7 @@ export default {
       );
     }
 
+    validateEffect({ type, attributes });
     validateItemSupply({ rarity, limitedTo });
     const id = createId();
     await load.tx

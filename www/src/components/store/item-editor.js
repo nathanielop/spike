@@ -5,6 +5,7 @@ import ItemPreview from '#src/components/item-preview.js';
 import ItemRarity from '#src/components/item-rarity.js';
 import Notice from '#src/components/notice.js';
 import Price from '#src/components/store/price.js';
+import categories from '#src/constants/gear-categories.js';
 import pave from '#src/constants/pave.js';
 import titleize from '#src/functions/titleize.js';
 import useAsync from '#src/hooks/use-async.js';
@@ -88,9 +89,14 @@ export default ({ initial, rarities, onSave }) => {
             Type
             <select
               className='field'
-              onchange={e => update({ type: e.target.value })}
+              onchange={e => {
+                const type = e.target.value;
+                if (type === 'effect') setEntries([['effect', 'fire']]);
+                else if (item.type === 'effect') setEntries([]);
+                update({ type });
+              }}
             >
-              {['hat', 'badge', 'avatarEffect', 'theme'].map(type => (
+              {Object.keys(categories).map(type => (
                 <option key={type} value={type} selected={type === item.type}>
                   {titleize(type)}
                 </option>
@@ -155,42 +161,69 @@ export default ({ initial, rarities, onSave }) => {
           />
           For sale
         </label>
-        <div className='flex items-center justify-between'>
-          <strong>Attributes</strong>
-          <button
-            type='button'
-            onclick={() => setEntries([...entries, ['', '']])}
-          >
-            + Add attribute
-          </button>
-        </div>
-        {entries.map((pair, i) => (
-          <div className='flex gap-2' key={i}>
-            {pair.map((value, j) => (
-              <Input
-                key={j}
-                placeholder={j ? 'Value' : 'Key'}
-                aria-label={j ? 'Value' : 'Key'}
-                value={value}
-                required={!j}
-                oninput={e => {
-                  const next = [...entries];
-                  next[i] = [...pair];
-                  next[i][j] = e.target.value;
-                  setEntries(next);
-                }}
-              />
-            ))}
-            <button
-              type='button'
-              onclick={() =>
-                setEntries(entries.filter((_, index) => index !== i))
-              }
+        {item.type === 'effect' ? (
+          <label>
+            Effect
+            <select
+              className='field'
+              onchange={e => setEntries([['effect', e.target.value]])}
             >
-              Remove
-            </button>
-          </div>
-        ))}
+              {Object.entries({
+                fire: 'Fire',
+                gravity: 'Gravity Warp',
+                stardust: 'Stardust',
+                ripple: 'Ripple'
+              }).map(([value, label]) => (
+                <option
+                  key={value}
+                  value={value}
+                  selected={attributes.effect === value}
+                >
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <>
+            <div className='flex items-center justify-between'>
+              <strong>Attributes</strong>
+              <button
+                type='button'
+                onclick={() => setEntries([...entries, ['', '']])}
+              >
+                + Add attribute
+              </button>
+            </div>
+            {entries.map((pair, i) => (
+              <div className='flex gap-2' key={i}>
+                {pair.map((value, j) => (
+                  <Input
+                    key={j}
+                    placeholder={j ? 'Value' : 'Key'}
+                    aria-label={j ? 'Value' : 'Key'}
+                    value={value}
+                    required={!j}
+                    oninput={e => {
+                      const next = [...entries];
+                      next[i] = [...pair];
+                      next[i][j] = e.target.value;
+                      setEntries(next);
+                    }}
+                  />
+                ))}
+                <button
+                  type='button'
+                  onclick={() =>
+                    setEntries(entries.filter((_, index) => index !== i))
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </>
+        )}
         {error && <Notice>{error}</Notice>}
         <button className='primary' type='submit'>
           {isLoading ? 'Saving…' : item.id ? 'Save changes' : 'Create item'}

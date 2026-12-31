@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'endr';
 
 import MatchBackdrop from '#src/components/match-backdrop.js';
+import MatchRecords from '#src/components/match-records.js';
 import Keypad from '#src/components/thunder-dome/keypad.js';
 import Warrior from '#src/components/thunder-dome/warrior.js';
 import pave from '#src/constants/pave.js';
@@ -141,6 +142,7 @@ export default ({ matchDetails, onFinish, onExit }) => {
           Cancel match
         </button>
       </div>
+      <MatchRecords series={series} />
       <div className='score-teams'>
         <MatchBackdrop
           scene='score'

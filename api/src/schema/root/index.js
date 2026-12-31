@@ -2,9 +2,11 @@ import jwt from 'jsonwebtoken';
 
 import config from '#src/config.js';
 import PublicError from '#src/constants/public-error.js';
+import checkRoomQuery from '#src/functions/check-room-query.js';
 import activeGames from '#src/schema/root/active-games.js';
 import casino from '#src/schema/root/casino.js';
 import claimDailyReward from '#src/schema/root/claim-daily-reward.js';
+import closeOption from '#src/schema/root/close-option.js';
 import completeGame from '#src/schema/root/complete-game.js';
 import createBet from '#src/schema/root/create-bet.js';
 import createBounty from '#src/schema/root/create-bounty.js';
@@ -22,6 +24,10 @@ import deleteGrant from '#src/schema/root/delete-grant.js';
 import deletePasskey from '#src/schema/root/delete-passkey.js';
 import itemRarities from '#src/schema/root/item-rarities.js';
 import items from '#src/schema/root/items.js';
+import lockMatchRoom from '#src/schema/root/lock-match-room.js';
+import market from '#src/schema/root/market.js';
+import openOption from '#src/schema/root/open-option.js';
+import optionMarket from '#src/schema/root/option-market.js';
 import passkeyOptions from '#src/schema/root/passkey-options.js';
 import passkeys from '#src/schema/root/passkeys.js';
 import player from '#src/schema/root/player.js';
@@ -33,6 +39,8 @@ import series from '#src/schema/root/series.js';
 import signInWithPasskey from '#src/schema/root/sign-in-with-passkey.js';
 import slackAccount from '#src/schema/root/slack-account.js';
 import stats from '#src/schema/root/stats.js';
+import tradeShares from '#src/schema/root/trade-shares.js';
+import unlockMatchRoom from '#src/schema/root/unlock-match-room.js';
 import updateItem from '#src/schema/root/update-item.js';
 import updatePlayer from '#src/schema/root/update-player.js';
 import updateSlackEmail from '#src/schema/root/update-slack-email.js';
@@ -51,6 +59,7 @@ export default {
       passkeys,
       deletePasskey,
       claimDailyReward,
+      closeOption,
       completeGame,
       createBet,
       createdBet: { nullable: 'bet' },
@@ -74,6 +83,10 @@ export default {
       deleteGrant,
       itemRarities,
       items,
+      lockMatchRoom,
+      market,
+      openOption,
+      optionMarket,
       purchaseCart,
       quickGame,
       players,
@@ -81,6 +94,8 @@ export default {
       series,
       slackAccount,
       stats,
+      tradeShares,
+      unlockMatchRoom,
       updateItem,
       updatePlayer,
       updateSlackEmail
@@ -92,7 +107,7 @@ export default {
     },
     defaultValue: {}
   },
-  resolve: async ({ input: { grantKey }, path, value, context }) => {
+  resolve: async ({ input: { grantKey }, path, value, context, query }) => {
     // Clear load cache for nested queries
     // (necessary for processing updates & requerying loaded information)
     if (path.length > 0) context.load.clear();
@@ -116,6 +131,7 @@ export default {
       }
     }
 
+    if (context.grant?.isRoomLocked) checkRoomQuery(query);
     return value;
   }
 };

@@ -1,3 +1,4 @@
+import matchQuery from '#src/constants/match-query.js';
 import pave from '#src/constants/pave.js';
 
 export default async seriesId => {
@@ -5,23 +6,7 @@ export default async seriesId => {
     query: {
       series: {
         $: { id: seriesId },
-        id: {},
-        completedAt: {},
-        bestOf: {},
-        games: { id: {}, completedAt: {}, winningTeamId: {} },
-        teams: {
-          id: {},
-          players: {
-            id: {},
-            name: {},
-            avatarUrl: { $: { size: 200 } },
-            activeBounties: { id: {} },
-            items: {
-              item: { id: {}, type: {}, attributes: {} },
-              isEquipped: {}
-            }
-          }
-        }
+        ...matchQuery
       }
     }
   });

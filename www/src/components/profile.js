@@ -13,6 +13,7 @@ import CrosshairIcon from '#src/components/icons/crosshair.js';
 import DiceIcon from '#src/components/icons/dice.js';
 import EllipsisIcon from '#src/components/icons/ellipsis.js';
 import LogOutIcon from '#src/components/icons/log-out.js';
+import MarketIcon from '#src/components/icons/market.js';
 import ReceiptIcon from '#src/components/icons/receipt.js';
 import SettingsIcon from '#src/components/icons/settings.js';
 import SquareCheckIcon from '#src/components/icons/square-check.js';
@@ -21,6 +22,7 @@ import SwordsIcon from '#src/components/icons/swords.js';
 import Input from '#src/components/input.js';
 import Inventory from '#src/components/inventory.js';
 import LoadingArea from '#src/components/loading-area.js';
+import Market from '#src/components/market/index.js';
 import Notice from '#src/components/notice.js';
 import PasskeySettings from '#src/components/passkey-settings.js';
 import PlaceBetOverlay from '#src/components/place-bet-overlay.js';
@@ -49,6 +51,7 @@ const { window, Set } = globalThis;
 const tabs = [
   { name: 'home', Icon: SwordsIcon },
   { name: 'bets', Icon: ReceiptIcon },
+  { name: 'market', Icon: MarketIcon },
   { name: 'casino', Icon: DiceIcon },
   { name: 'inventory', Icon: BackpackIcon },
   { name: 'leaderboard', Icon: CrosshairIcon },
@@ -457,6 +460,8 @@ export default ({ reload }) => {
           paidOutAmount: {},
           quotedProfit: {},
           teamName: {},
+          picksWinner: {},
+          pointProps: { game: {}, line: {}, side: {} },
           isBoosted: {},
           createdAt: {}
         },
@@ -480,7 +485,7 @@ export default ({ reload }) => {
     profileData &&
       (!profileData.player.dailyRewardLastClaimedAt ||
         new Date(profileData.player.dailyRewardLastClaimedAt) <
-          new Date() - 60 * 60 * 24 * 1000)
+          DateTime.now().setZone('America/Chicago').startOf('day').toJSDate())
   );
 
   const { execute, error } = useAsync(async () => {
@@ -600,6 +605,12 @@ export default ({ reload }) => {
                 <BetHistory
                   bets={profileData.player.bets}
                   refresh={reloadProfileData}
+                />
+              ) : tab === 'market' ? (
+                <Market
+                  key={profileData.player.dailyRewardLastClaimedAt}
+                  refresh={reloadProfileData}
+                  profileCredits={profileData.player.credits}
                 />
               ) : tab === 'inventory' ? (
                 <Inventory

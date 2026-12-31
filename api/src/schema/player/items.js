@@ -7,13 +7,15 @@ export default {
       }
     }
   },
-  resolve: async ({ context: { load, player }, object: { id } }) => {
+  resolve: async ({ context: { load, player, grant }, object: { id } }) => {
     const query = load.tx
       .select('itemPurchases.itemId', 'itemPurchases.isEquipped')
       .from('itemPurchases')
       .where({ playerId: id });
 
-    if (player?.id !== id) query.where({ isEquipped: true });
+    if (player?.id !== id || grant?.isRoomLocked) {
+      query.where({ isEquipped: true });
+    }
 
     const purchasedItems = await query;
 

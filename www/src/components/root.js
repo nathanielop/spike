@@ -7,6 +7,7 @@ import LoginOrSignup from '#src/components/login.js';
 import Notice from '#src/components/notice.js';
 import Notifications from '#src/components/notifications.js';
 import Profile from '#src/components/profile.js';
+import RelockRoom from '#src/components/relock-room.js';
 import Store from '#src/components/store/index.js';
 import disk from '#src/constants/disk.js';
 import history from '#src/constants/history.js';
@@ -23,13 +24,14 @@ export default () => {
   const urlLocation = useLocation();
   const grantKey = disk.get('grantKey');
 
-  const { data, error, isLoading, execute } = usePave({
+  const { data, error, execute } = usePave({
     query: rootContextQuery,
     skip: !grantKey
   });
 
   const unauthenticated = !grantKey || !data?.currentGrant;
 
+  const isRoomLocked = data?.currentGrant?.isRoomLocked === true;
   const canManageMatches = data?.currentGrant?.player?.isAdmin === true;
   const isProfilePath =
     urlLocation.pathname === '/profile' ||
@@ -43,7 +45,15 @@ export default () => {
     urlLocation.pathname === '/store/';
 
   useEffect(() => {
-    if (unauthenticatedPaths.has(urlLocation.pathname)) {
+    if (isRoomLocked) {
+      if (
+        urlLocation.pathname !== '/' ||
+        urlLocation.search ||
+        urlLocation.hash
+      ) {
+        history.replace('/');
+      }
+    } else if (unauthenticatedPaths.has(urlLocation.pathname)) {
       if (data?.currentGrant) history.replace('/');
       else return;
     } else if (!grantKey && !unauthenticatedPaths.has(urlLocation.pathname)) {
@@ -53,7 +63,41 @@ export default () => {
     } else if (redirectToStore) {
       history.replace('/store');
     }
-  }, [urlLocation.pathname, data, grantKey, redirectToStore, redirectToCasino]);
+  }, [
+    urlLocation.pathname,
+    urlLocation.search,
+    urlLocation.hash,
+    data,
+    grantKey,
+    redirectToStore,
+    redirectToCasino,
+    isRoomLocked
+  ]);
+
+  useEffect(() => {
+    const reset = () => globalThis.location.reload();
+    const checkTab = event => {
+      if (event.key === 'roomLockChanged') {
+        globalThis.document.body.hidden = true;
+        const target = disk.get('roomLockChanged')?.target;
+        globalThis.location.replace(target === '/profile' ? '/profile' : '/');
+      }
+    };
+    const hide = event => {
+      if (event.persisted) globalThis.document.body.hidden = true;
+    };
+    const restore = event => {
+      if (event.persisted) reset();
+    };
+    globalThis.addEventListener('storage', checkTab);
+    globalThis.addEventListener('pagehide', hide);
+    globalThis.addEventListener('pageshow', restore);
+    return () => {
+      globalThis.removeEventListener('storage', checkTab);
+      globalThis.removeEventListener('pagehide', hide);
+      globalThis.removeEventListener('pageshow', restore);
+    };
+  }, []);
 
   if (grantKey && error) {
     return (
@@ -76,7 +120,7 @@ export default () => {
     );
   }
 
-  if (grantKey && !data && isLoading) {
+  if (grantKey && !data) {
     return <LoadingArea className='w-full h-full' />;
   }
 
@@ -87,6 +131,7 @@ export default () => {
         season: data?.currentSeason,
         player: data?.currentGrant?.player,
         canManageMatches,
+        isRoomLocked,
         grant: data?.currentGrant
       }}
     >
@@ -94,12 +139,16 @@ export default () => {
         <Notifications />
         {unauthenticated ? (
           <LoginOrSignup onLogin={execute} />
+        ) : isRoomLocked ? (
+          <App />
         ) : urlLocation.pathname === '/casino' || redirectToCasino ? (
           <Casino />
         ) : urlLocation.pathname === '/store' || redirectToStore ? (
           <Store />
         ) : !canManageMatches || isProfilePath ? (
           <Profile reload={execute} />
+        ) : data.currentGrant.hasRoomPasscode ? (
+          <RelockRoom />
         ) : (
           <App />
         )}

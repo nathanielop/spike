@@ -7,16 +7,11 @@ import Input from '#src/components/input.js';
 import ItemPreview from '#src/components/item-preview.js';
 import ItemRarity from '#src/components/item-rarity.js';
 import UserAvatar from '#src/components/user-avatar.js';
+import categories from '#src/constants/gear-categories.js';
 
 export default ({ player, onEquip, busy }) => {
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
-  const categories = {
-    hat: 'Hats',
-    avatarEffect: 'Frames',
-    badge: 'Badges',
-    theme: 'Courts'
-  };
   const items = player.items;
   const equipped = items.filter(entry => entry.isEquipped);
   const term = search.trim().toLowerCase();
@@ -149,7 +144,7 @@ export default ({ player, onEquip, busy }) => {
         <div className='locker-empty panel'>
           <h3>Your locker is empty</h3>
           <p className='muted'>
-            Pick up a hat, frame, badge, or court in the store.
+            Pick up a hat, frame, effect, badge, or court in the store.
           </p>
           <a className='secondary' href='/store'>
             Browse gear →

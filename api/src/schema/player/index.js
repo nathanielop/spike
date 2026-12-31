@@ -7,6 +7,7 @@ import placedBounties from '#src/schema/player/placed-bounties.js';
 import rank from '#src/schema/player/rank.js';
 import rosterRecord from '#src/schema/player/roster-record.js';
 import series from '#src/schema/player/series.js';
+import shareHistory from '#src/schema/player/share-history.js';
 import stats from '#src/schema/player/stats.js';
 import streaks from '#src/schema/player/streaks.js';
 import totalBounties from '#src/schema/player/total-bounties.js';
@@ -23,7 +24,8 @@ export default createDbType({
     isSuperAdmin: 'boolean',
     name: 'string',
     nickname: { nullable: 'string' },
-    points: 'integer'
+    points: 'integer',
+    sharePrice: 'integer'
   },
   fields: {
     activeBounties,
@@ -34,6 +36,7 @@ export default createDbType({
     rank,
     rosterRecord,
     series,
+    shareHistory,
     stats,
     streaks,
     totalBounties

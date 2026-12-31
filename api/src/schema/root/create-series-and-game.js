@@ -61,7 +61,7 @@ export default {
     }
   },
   resolve: async ({
-    context: { load, player, shouldNotify },
+    context: { load, player, grant, shouldNotify },
     input: { bestOf, modifier, players: _players }
   }) => {
     if (!player?.isAdmin) {
@@ -82,7 +82,6 @@ export default {
     if (players.length !== _players.length) {
       throw new PublicError('Players do not exist');
     }
-
     players = players.map(player => ({
       ...player,
       team: byId[player.id].team
@@ -109,6 +108,17 @@ export default {
         : modifier
       : null;
     await load.tx.transaction(async tx => {
+      const roster = await tx('players')
+        .whereIn(
+          'id',
+          players.map(p => p.id)
+        )
+        .orderBy('id')
+        .forUpdate()
+        .select('id', 'isActive');
+      if (grant?.isRoomLocked && roster.some(p => !p.isActive)) {
+        throw new PublicError('Select four active players.');
+      }
       await tx
         .insert({
           bestOf,

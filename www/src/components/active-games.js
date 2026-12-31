@@ -3,7 +3,7 @@ import useActiveGames from '#src/hooks/use-active-games.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
 export default ({ feed, onResume }) => {
-  const { canManageMatches } = useRootContext();
+  const { canManageMatches, isRoomLocked } = useRootContext();
   const localFeed = useActiveGames(!feed);
   const { games, error, execute } = feed ?? localFeed;
   if (onResume && !games?.length && !error) return null;
@@ -28,7 +28,7 @@ export default ({ feed, onResume }) => {
         <ActiveMatch
           key={game.id}
           series={game.series}
-          onResume={canManageMatches ? onResume : undefined}
+          onResume={canManageMatches || isRoomLocked ? onResume : undefined}
           refresh={execute}
         />
       ))}

@@ -4,9 +4,11 @@ import ActiveGames from '#src/components/active-games.js';
 import ClubHeader from '#src/components/club-header.js';
 import Lineup from '#src/components/lineup.js';
 import MatchBackdrop from '#src/components/match-backdrop.js';
+import RoomLock from '#src/components/room-lock.js';
 import Roster from '#src/components/roster.js';
 import ThunderDome from '#src/components/thunder-dome/index.js';
 import MatchResult from '#src/components/thunder-dome/match-result.js';
+import matchQuery from '#src/constants/match-query.js';
 import pave from '#src/constants/pave.js';
 import shuffleLineup from '#src/functions/shuffle-lineup.js';
 import useActiveGames from '#src/hooks/use-active-games.js';
@@ -15,7 +17,7 @@ import useAsync from '#src/hooks/use-async.js';
 import useRootContext from '#src/hooks/use-root-context.js';
 
 export default ({ players, reload }) => {
-  const { season } = useRootContext();
+  const { season, isRoomLocked } = useRootContext();
   const [matchDetails, setMatchDetails] = useState();
   const [selected, setSelected] = useState([]);
   const [lineup, setLineup] = useState([]);
@@ -64,23 +66,7 @@ export default ({ players, reload }) => {
             }))
           },
           createdGame: { id: {} },
-          createdSeries: {
-            id: {},
-            bestOf: {},
-            teams: {
-              id: {},
-              players: {
-                id: {},
-                name: {},
-                avatarUrl: { $: { size: 200 } },
-                activeBounties: { id: {} },
-                items: {
-                  item: { id: {}, type: {}, attributes: {} },
-                  isEquipped: {}
-                }
-              }
-            }
-          }
+          createdSeries: matchQuery
         }
       }
     });
@@ -112,12 +98,17 @@ export default ({ players, reload }) => {
 
   return (
     <>
-      <ClubHeader />
+      {!isRoomLocked && <ClubHeader />}
       <main className='wrap room'>
         <div className='banner'>
           <MatchBackdrop scene='banner' />
           <div className='eyebrow'>Season {season?.season} · 2v2</div>
           <h1 className='display'>Match room</h1>
+          {isRoomLocked && (
+            <div className='room-unlock'>
+              <RoomLock />
+            </div>
+          )}
         </div>
         <ActiveGames feed={feed} onResume={openMatch} />
         <div className='room-grid'>

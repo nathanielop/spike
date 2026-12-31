@@ -1,5 +1,6 @@
 import PublicError from '#src/constants/public-error.js';
 import maybeUpdate from '#src/functions/maybe-update.js';
+import validateEffect from '#src/functions/validate-effect.js';
 import validateItemSupply from '#src/functions/validate-item-supply.js';
 
 export default {
@@ -33,6 +34,7 @@ export default {
       maybeUpdate(update, item, changes);
       if (!Object.keys(update).length) return;
       const next = { ...item, ...update };
+      validateEffect(next);
       validateItemSupply(next);
       if (next.limitedTo != null) {
         const { count } = await tx('itemPurchases')

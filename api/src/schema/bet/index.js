@@ -1,3 +1,4 @@
+import pointProps from '#src/constants/point-props.js';
 import createDbType from '#src/functions/create-db-type.js';
 
 export default createDbType({
@@ -6,6 +7,8 @@ export default createDbType({
     amount: 'integer',
     isActive: 'boolean',
     isBoosted: 'boolean',
+    picksWinner: 'boolean',
+    pointProps,
     quotedProfit: { nullable: 'integer' },
     paidOutAmount: { nullable: 'integer' },
     payRate: 'number'

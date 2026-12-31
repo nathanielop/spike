@@ -19,10 +19,15 @@ const refresh = () => {
   for (const listener of listeners) listener();
 };
 
-const connect = async () => {
+const disconnect = () => {
   clearTimeout(retry);
   connection?.abort();
+  connection = null;
   ready = false;
+};
+
+const connect = async () => {
+  disconnect();
   if (document.hidden || !listeners.size) return;
 
   const controller = new AbortController();
@@ -47,7 +52,7 @@ const connect = async () => {
     let buffer = '';
     while (!signal.aborted) {
       const { value, done } = await reader.read();
-      if (done) break;
+      if (done) throw new Error('Game stream closed');
       clearTimeout(timeout);
       timeout = setTimeout(() => controller.abort(), 50000);
       buffer += decoder.decode(value, { stream: true });
@@ -60,8 +65,10 @@ const connect = async () => {
       }
     }
   } catch {
-    if (!failures && !ready && controller === connection && !document.hidden) {
-      refresh();
+    if (!ready && controller === connection) {
+      setTimeout(() => {
+        if (controller === connection && !document.hidden) refresh();
+      }, 0);
     }
   } finally {
     clearTimeout(timeout);
@@ -77,17 +84,16 @@ export default listener => {
   listeners.add(listener);
   if (listeners.size === 1) {
     document.addEventListener('visibilitychange', connect);
+    globalThis.addEventListener('pagehide', disconnect);
     connect();
-  } else if (ready) listener();
+  } else if (ready || failures) listener();
   return () => {
     listeners.delete(listener);
     if (!listeners.size) {
       document.removeEventListener('visibilitychange', connect);
-      clearTimeout(retry);
-      connection?.abort();
-      connection = null;
+      globalThis.removeEventListener('pagehide', disconnect);
+      disconnect();
       failures = 0;
-      ready = false;
     }
   };
 };

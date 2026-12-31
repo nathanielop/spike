@@ -5,6 +5,7 @@ import test from 'node:test';
 import { execute, validateQuery } from 'pave';
 
 import courts from '#src/constants/court-collection.js';
+import effects from '#src/constants/effect-collection.js';
 import frames from '#src/constants/frame-collection.js';
 import gear from '#src/constants/gear-collection.js';
 
@@ -273,6 +274,41 @@ test(
           restored.map(i => i.item.id),
           [legacyId]
         );
+      }
+    );
+    await t.test(
+      'effects can be layered with a frame but another effect needs its own slot',
+      async () => {
+        const { default: additions } = await import(
+          '#src/migrations/2026-12-31-03.js'
+        );
+        await additions.up(tx);
+        await additions.up(tx);
+        const store = await run({
+          items: { id: {}, price: {}, type: {}, attributes: {} }
+        });
+        const available = store.items.filter(item => item.type === 'effect');
+        assert.equal(available.length, effects.length);
+        assert.deepEqual(available.map(item => item.attributes.effect).sort(), [
+          'fire',
+          'gravity',
+          'ripple',
+          'stardust'
+        ]);
+        const effectIds = available.map(item => item.id);
+        await checkout(
+          effectIds,
+          available.reduce((sum, item) => sum + item.price, 0)
+        );
+        const frame = items.find(item => item.type === 'avatarEffect').id;
+        const selected = [frame, effectIds[0]];
+        await equip(selected);
+        await assert.rejects(
+          equip([...selected, effectIds[1]]),
+          /unique per type/
+        );
+        const equipped = (await inventory()).items.filter(i => i.isEquipped);
+        assert.deepEqual(equipped.map(i => i.item.id).sort(), selected.sort());
       }
     );
   }
