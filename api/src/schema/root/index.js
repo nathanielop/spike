@@ -23,6 +23,8 @@ import deleteBet from '#src/schema/root/delete-bet.js';
 import deleteGame from '#src/schema/root/delete-game.js';
 import deleteGrant from '#src/schema/root/delete-grant.js';
 import deletePasskey from '#src/schema/root/delete-passkey.js';
+import departmentRoster from '#src/schema/root/department-roster.js';
+import fundHistory from '#src/schema/root/fund-history.js';
 import itemRarities from '#src/schema/root/item-rarities.js';
 import items from '#src/schema/root/items.js';
 import lockMatchRoom from '#src/schema/root/lock-match-room.js';
@@ -38,6 +40,7 @@ import purchaseCart from '#src/schema/root/purchase-cart.js';
 import quickGame from '#src/schema/root/quick-game.js';
 import registerPasskey from '#src/schema/root/register-passkey.js';
 import series from '#src/schema/root/series.js';
+import setDepartment from '#src/schema/root/set-department.js';
 import signInWithPasskey from '#src/schema/root/sign-in-with-passkey.js';
 import slackAccount from '#src/schema/root/slack-account.js';
 import stats from '#src/schema/root/stats.js';
@@ -60,6 +63,8 @@ export default {
       signInWithPasskey,
       passkeys,
       deletePasskey,
+      departmentRoster,
+      fundHistory,
       claimDailyReward,
       claimNewYearReward,
       closeOption,
@@ -96,6 +101,7 @@ export default {
       players,
       player,
       series,
+      setDepartment,
       slackAccount,
       stats,
       tradeShares,

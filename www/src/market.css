@@ -1,3 +1,389 @@
+.fund-filter, .market-results {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fund-filter {
+  flex-wrap: wrap;
+}
+.fund-filter button {
+  background: #e7ecf4;
+  padding: 7px 14px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+.fund-filter [aria-pressed='true'] {
+  color: #fff;
+  background: var(--blue);
+}
+.market-results {
+  justify-content: space-between;
+}
+.market-results button, .asset-ticker {
+  font-weight: 700;
+  color: var(--blue);
+}
+.asset-ticker {
+  letter-spacing: .03em;
+}
+.issuer-name {
+  white-space: nowrap;
+}
+.issuer-name::before {
+  content: ' · ';
+}
+.index-name small {
+  color: var(--muted);
+  margin-right: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+@media (max-width: 690px) {
+  .index-name small {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .issuer-name {
+    display: block;
+  }
+  .issuer-name::before {
+    content: none;
+  }
+  .market .fund-provider {
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .market .index-card .index-chart {
+    height: 32px;
+  }
+  .market .portfolio-performance {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .market .portfolio-performance div {
+    line-height: 1.3;
+  }
+}
+.fund-icon[data-leveraged='true'] {
+  background: linear-gradient(140deg, #37156c, #7541cc);
+  font-size: 15px;
+  color: #fff;
+}
+.market .market-row[data-fund='true'] b.truncate {
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .fund-filter {
+    gap: 4px;
+  }
+  .fund-filter button {
+    padding: 8px 7px;
+    font-size: 12px;
+    flex: auto;
+  }
+}
+.market-indices, .portfolio-performance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.index-card {
+  text-align: left;
+  padding: 12px 16px 0;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.index-card:hover, .index-card:focus-visible {
+  border-color: var(--blue);
+}
+.index-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #47597a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.index-name span {
+  color: var(--blue);
+  font-size: 15px;
+}
+.index-card > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-block: 2px;
+}
+.index-card b {
+  color: var(--navy);
+  font-size: 21px;
+  font-weight: 800;
+}
+.index-card strong {
+  font-size: 13px;
+}
+.index-chart, .index-empty {
+  display: block;
+  color: var(--blue);
+  height: clamp(42px, 5vw, 66px);
+  margin: 2px -16px 0;
+  width: calc(100% + 32px);
+}
+.index-empty {
+  font-size: 12px;
+  padding-inline: 16px;
+  color: var(--muted);
+}
+.index-detail .index-chart {
+  width: 100%;
+  height: min(32dvh, 210px);
+  margin: 0;
+}
+.portfolio-performance {
+  grid-template-columns: minmax(124px, .95fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 14px 18px;
+  gap: 8px;
+}
+.portfolio-performance h2 {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.22;
+}
+.portfolio-performance div {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.portfolio-performance div span {
+  flex: 0 0 100%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.portfolio-performance div b {
+  font-size: 17px;
+  font-weight: 800;
+}
+.portfolio-performance div strong {
+  font-size: 13px;
+}
+.house-tag, .fund-icon {
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #2649a4;
+  background: #e5ecff;
+}
+.house-tag {
+  margin-right: 6px;
+  padding-inline: 5px;
+  border-radius: 5px;
+}
+.fund-icon {
+  width: 40px;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #15254a, #2955bb);
+  color: #dbff77;
+}
+.fund-info {
+  font-size: 13px;
+  margin-bottom: 14px;
+  color: #47597a;
+}
+.fund-info p b, .fund-info summary {
+  color: var(--navy);
+  font-weight: 800;
+}
+.fund-info details {
+  margin-top: 8px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: #f3f6fb;
+}
+.fund-info details[open] {
+  padding-bottom: 10px;
+}
+.fund-info summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+.fund-weights {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  background: #d8dfef;
+}
+.fund-weights span {
+  flex: none;
+  border-right: 1px solid #fff;
+  background: #315ed7;
+}
+.fund-weights span:nth-child(4n+2) { background: #10907e; }
+.fund-weights span:nth-child(4n+3) { background: #8460d2; }
+.fund-weights span:nth-child(4n+4) { background: #e99a33; }
+.fund-table {
+  max-height: min(190px, 25dvh);
+  overflow-y: auto;
+}
+.fund-table table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.fund-table thead {
+  position: sticky;
+  top: 0;
+  background: #f3f6fb;
+}
+.fund-table :is(td,th) {
+  font-weight: 500;
+  text-align: right;
+  padding: 4px 0 4px 6px;
+}
+.fund-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.fund-table tbody :is(th,td:last-child) {
+  color: var(--navy);
+  font-weight: 700;
+}
+.fund-table td:last-child {
+  width: 17%;
+}
+.fund-table tbody th::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: #315ed7;
+}
+.fund-table tr:nth-child(4n+2) th::before { background: #10907e; }
+.fund-table tr:nth-child(4n+3) th::before { background: #8460d2; }
+.fund-table tr:nth-child(4n+4) th::before { background: #e99a33; }
+.fund-table tr.cash-row th::before { background: #c7d0e6; }
+.fund-caption {
+  font-size: 11px;
+  margin-top: 5px;
+}
+.department-roster {
+  max-height: min(480px, 55dvh);
+  overflow-y: auto;
+}
+.department-roster label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 45%);
+  gap: 10px;
+  padding-block: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.department-roster label > span {
+  overflow-wrap: anywhere;
+}
+.department-roster select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .market-indices {
+    gap: 7px;
+  }
+  .index-card {
+    padding: 8px 10px 0;
+  }
+  .index-card .index-chart {
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+  }
+  .portfolio-performance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 14px;
+  }
+  .portfolio-performance h2 {
+    grid-column: 1 / -1;
+  }
+  .portfolio-performance div {
+    padding-left: 10px;
+    display: grid;
+  }
+  .portfolio-performance div:first-of-type {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+@media (max-width: 580px) {
+  .index-card b {
+    font-size: clamp(15px, 4.5vw, 19px);
+  }
+  .index-card > div {
+    display: grid;
+  }
+  .index-name, .index-card strong, .portfolio-performance div strong {
+    font-size: 12px;
+  }
+  .index-name span {
+    font-size: 12px;
+  }
+  .portfolio-performance div b {
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+  .market-row .fund-icon {
+    display: none;
+  }
+  .market .market-tabs {
+    display: grid;
+    grid-template-columns: .9fr .68fr 1.16fr 1.26fr;
+    gap: 2px;
+  }
+}
+@media (max-width: 380px) {
+  .market-indices {
+    gap: 5px;
+  }
+  .index-card {
+    padding-inline: 7px;
+  }
+  .market .market-tabs button {
+    font-size: 12px;
+    padding-inline: 0;
+  }
+  .fund-info details {
+    padding-inline: 8px;
+  }
+  .fund-table table {
+    font-size: 11px;
+  }
+  .fund-table tbody th::before {
+    display: none;
+  }
+}
 .market-overview {
   display: flex;
   align-items: center;
@@ -249,6 +635,37 @@
   text-align: right;
   font-size: 12px;
   color: var(--muted);
+}
+.feed-asset {
+  min-width: 0;
+  display: flex;
+  gap: 2px 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.feed-asset small {
+  color: #47597a;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .feed-asset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 369px) {
+  .market .fund-filter {
+    gap: 3px;
+  }
+  .market .fund-filter button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .market .market-head {
+    font-size: 11px;
+  }
 }
 .market-side {
   font-size: 11px;
@@ -562,6 +979,87 @@ button.market-row:hover, button.market-row:focus-visible {
   border-color: var(--blue);
   color: var(--navy);
 }
+.option-workspace, .option-strikes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+.option-workspace {
+  align-items: start;
+  gap: 16px;
+}
+.iron-legs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 13px;
+}
+.iron-legs li {
+  border-radius: 8px;
+  background: #f1f5fb;
+  padding: 7px 2px;
+  overflow-wrap: anywhere;
+}
+.iron-legs span {
+  font-weight: 700;
+}
+.option-payoff {
+  grid-column: 1 / -1;
+  padding: 10px 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcff;
+  color: var(--muted);
+}
+.payoff-head, .payoff-axis {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.payoff-head {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.payoff-head b {
+  color: var(--navy);
+}
+.payoff-head span b {
+  margin-left: 5px;
+}
+.payoff-body {
+  display: grid;
+  grid-template-columns: 3.1em minmax(0, 1fr);
+  column-gap: 8px;
+  font-size: 12px;
+}
+.payoff-scale {
+  position: relative;
+  text-align: right;
+}
+.payoff-scale span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+.payoff-axis {
+  grid-column: 2;
+  margin-top: 3px;
+}
+.payoff-body svg {
+  width: 100%;
+  height: 128px;
+  cursor: crosshair;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.payoff-body svg:focus-visible {
+  outline: 2px solid #496ffa;
+  outline-offset: 3px;
+}
 .option-fields {
   display: flex;
   flex-wrap: wrap;
@@ -577,9 +1075,9 @@ button.market-row:hover, button.market-row:focus-visible {
   flex-grow: 1.25;
   min-width: 125px;
 }
-.option-fields label:nth-child(3) {
-  min-width: 62px;
-  flex-grow: .65;
+.option-fields label:nth-child(n+3) {
+  min-width: 86px;
+  flex-grow: .75;
 }
 .option-fields .field {
   appearance: none;
@@ -677,7 +1175,23 @@ button.strike-row:hover {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-@media (min-width: 665px) {
+@media (min-width: 990px) {
+  .trade-slip[data-options='true'] {
+    width: min(94vw, 68rem);
+  }
+  .option-workspace {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .option-workspace .strike-row {
+    column-gap: 6px;
+    font-size: 13px;
+  }
+  .option-workspace .strike-row:first-child {
+    font-size: 12px;
+  }
+}
+@media (min-width: 665px) and (max-width: 989px) {
   .option-ticket {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     gap: 12px 16px;
@@ -686,6 +1200,8 @@ button.strike-row:hover {
   .option-ticket > button, .selected-greeks {
     grid-column: 1 / -1;
   }
+}
+@media (min-width: 665px) {
   .selected-greeks[data-multiple='false'] {
     display: none;
   }
@@ -729,8 +1245,18 @@ button.strike-row:hover {
   }
 }
 @media (max-width: 370px) {
-  .option-fields:has(label:nth-child(3)) label:first-child {
-    flex-basis: 100%;
+  .option-fields label:nth-child(n+3) {
+    min-width: 74px;
+    font-size: 12px;
+  }
+  .option-prices b, .payoff-head {
+    font-size: 13px;
+  }
+  .option-payoff {
+    padding: 8px;
+  }
+  .payoff-body {
+    font-size: 11px;
   }
   .option-greeks dt {
     font-size: 11px;

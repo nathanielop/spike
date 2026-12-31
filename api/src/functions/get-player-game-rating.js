@@ -1,16 +1,17 @@
-import getSharePremium from '#src/functions/get-share-premium.js';
+import getGamePrice from '#src/functions/get-game-price.js';
 import getSharePrice from '#src/functions/get-share-price.js';
 
 export default (
-  { id, elo, sharePrice, sharesOutstanding = 0 },
+  { id, elo, sharePrice, sharesOutstanding = 0, houseShares = 0 },
   margin,
   expectedMargin
 ) => {
   const won = margin > 0;
   const eloChange = 48 * ((won ? 1 : -1) + (margin - expectedMargin) / 10);
-  const premium = getSharePremium(sharesOutstanding);
+  const previous = getGamePrice({ sharePrice, sharesOutstanding, houseShares });
+  const premium = sharePrice - previous;
   const gamePrice = getSharePrice({
-    price: sharePrice - premium,
+    price: previous,
     elo,
     eloChange,
     won

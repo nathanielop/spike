@@ -14,6 +14,8 @@ The first five December 22 migrations add passkeys and challenges (`-00`), nine 
 
 The December 31 migrations add per-session tablet locking (`-00`), point picks (`-01`), share trading and reconstructed prices (`-02`), four profile effects (`-03`), option positions (`-04`), quick game announcements (`-05`), market repricing and demand (`-06`), ten more effects (`-07`) and New Year reward eligibility (`-08`).
 
+The ETF release adds fund history and departments (`-09`), a second claimable New Year reward (`-10`), house trading (`-11`), fund holdings and the daily rebalance job (`-12`), permanent player tickers (`-13`) and four-leg options (`-14`). These six migrations preserve player prices, balances, shares and open contracts. Before running the migration command above, check that the earlier repricing has already run with `select name from knex_migrations where name = '2026-12-31-06.js'`.
+
 **The market upgrade is irreversible.** Migration `2026-12-31-06.js` sells existing holdings at the last pre-upgrade share price and closes open options and spreads at their pre-upgrade house bid, including zero bids. It credits the proceeds once, marks the sales in each owner's history, then rebuilds prices from the stored game margins and expectations in the same transaction. Existing closed positions, points, Elo, bets and gear are preserved. The upgrade records replaced prices in `sharePrices.priceBeforeRepricing`.
 
 ## Shared tablet
@@ -34,29 +36,57 @@ Lines use up to 50 recent competitive games. The first sample with five results 
 
 **Profile → Market** trades in club credits. Each stock starts at 100 cr. The game price tracks a player's rating. Each game contributes one sixth of the signed Elo change, which accounts for the result and margin relative to pregame expectations. The price also moves 10% of the distance toward `100 + (pregame Elo − 250) / 6`, with this correction capped at ±4 cr. The combined move rounds to a whole credit and stays between 1 and 26 cr in the direction of the result, subject to a 1 cr floor.
 
-The quoted share price includes a demand premium. The first share outstanding adds 1 cr, then every doubling adds another credit up to 12 cr at 2,048 shares. Buyers pay each successive price and sellers receive the same prices in reverse. Holdings are valued at the proceeds of selling the full position now. Trading pauses for the players in an active series. The server checks the quote, order total, balance and ownership before a trade commits.
+The quoted share price includes a demand premium. The first share held by a player or fund adds 1 cr, then every doubling adds another credit up to 12 cr at 2,048 shares. Buyers pay each successive price and sellers receive the same prices in reverse. Holdings show the proceeds of selling the full position now. Trading pauses for players in an active series. The server checks the quote, order total, balance and ownership before a trade commits.
 
-Tap **Player**, **Price**, **Day %** or **Holding** to sort the market. Tap again to reverse the order. Day % measures the change from the opening quote at midnight in Chicago, including games and trades.
+The API's **House** trader targets a trade every couple of minutes across the entire market. It favors players it hasn't traded recently and skips live or inactive players. It uses Elo, recent margins against expectations, demand and a variable outlook. Each fill adds or removes one share and moves the quote by 1 cr. The house holds at most ten shares per player, with a lower limit for stocks below 91 cr. It has no credit account. The database records inventory and the next randomized review time so restarts and extra API instances share one schedule.
+
+Search by player, ETF, issuer or ticker. A `$` prefix narrows matches to tickers. Tap **Player**, **Price**, **Week %** or **Holding** to sort and tap again to reverse. Week % measures the change since Monday at midnight in Chicago, including games and trades. **Show inactive** reveals inactive listings. Existing positions remain accessible for closing. You can buy and sell your own shares. Direct options and spreads on yourself are blocked. You can trade a diversified fund that includes you.
+
+The **Club**, **Leaders** and **Chasers** indices track average closing prices of active players with market history, the highest-priced quarter and the lowest-priced quarter. Select an index to inspect 5, 15 or 30 trading sessions. **Portfolio performance** appears with any open position. Net change equals current liquidation value plus sales and payouts minus opening liquidation value and purchases. Returns divide the change by opening value plus purchases over rolling 24-hour, 7-day and 30-day windows. Wallet rewards and deposits are excluded.
 
 **This Week's Top Movers** shows the five largest percentage changes in either direction since Monday in Chicago. The ticker stays hidden until a game has been scored this week and at least one visible price has moved. It scrolls automatically when the quotes don't all fit, unless reduced motion is enabled. Pause to browse or select any quote to open its chart.
 
-**Live trades** lists the last 10 completed share purchases and sales, newest first. Each row shows the player stock, share count, average execution price and time. Automatic sales during repricing are excluded. The trader's identity stays private. **Show inactive** reveals inactive listings. Existing holdings and options remain accessible for closing even when inactive players are hidden. Your own listing is view-only. You can inspect your chart, but you cannot trade shares, options or spreads on yourself.
+**Live trades** combines the ten most recent player and ETF share trades, option openings and early closes. Trades show the actual fill price and quantity. A short option opens as a sale and closes as a purchase. The feed shows the execution premium per contract. The feed labels house activity, keeps account names private and excludes automatic expirations and repricing sales.
 
 The history migration replays eligible game scores chronologically from the club cutoff with simulated starting Elo of 250. Reconstructed candles are estimates because exact historic pregame ratings and past decay events were not stored. New games use live pregame ratings. Game candles show the quoted price immediately before and after each scored game. Day, week and month candles include both games and trades, grouped in America/Chicago time. Empty periods are omitted.
 
+### Funds
+
+| Issuer | Tickers | Basket |
+| --- | --- | --- |
+| Vonguard | TOTAL, TOTX | Total Market holds active players at equal target weights. TOTX targets twice its daily return. |
+| Vonguard | EDGE | Overachievers ranks average margin above expectation. |
+| uShares | FORM, FRMX | Hot Hand ranks win rate. FRMX targets twice its daily return. |
+| uShares | CLUTCH | Closers ranks wins by two or three points. |
+| Spike Street | SALES, SUPPORT, SUCCESS, ENG | Equal weights within Sales, Customer Support, Customer Success and Engineering. |
+
+Super admins assign `players.department` under **Settings → Player departments**. The allowed names live in `api/src/constants/departments.js`. New accounts are unassigned. A department needs two members to open trades. If membership falls below two, the next rebalance moves the fund into cash and holders can still sell.
+
+Statistical funds rank the last ten results per player within the latest 100 club games. The top four receive 40%, 30%, 20% and 10%, splitting tied ranks equally. Historical baskets use results available before each session. Reconstruction creates chart data only. Real purchases issue fund shares and buy fractional player shares. Redemptions sell the corresponding fractions. Pooled fractions count toward demand rounded up to the next whole share per player. ETF fill totals include the cost or proceeds of crossing those demand steps.
+
+The API registers `rebalanceFunds` in the existing work queue. It resets target weights at 4 am Chicago time, retrying in five minutes during a match. It only trades the difference between actual and target positions. Unissued funds have model allocations and no player orders. Standard funds target 100% exposure and 2× funds target 200% with daily financing. Fund prices track the underlying game moves, with a 1 cr floor and per-game limits of 26 cr and 52 cr respectively. Daily compounding and these limits can make leveraged returns differ from twice the longer-term benchmark return.
+
 ### Options
 
-Options use the game price for spot, volatility and settlement. Share orders cannot influence payouts. The house quotes long calls, long puts, and debit call and put verticals. Each contract covers one share. The full debit is the maximum loss and is deducted at entry. A spread’s legs stay together. A holder may sell the entire position at the current bid between matches. Otherwise it cash-settles after the underlying player’s next 3, 5 or 10 completed games. A call pays the positive difference between spot and strike. A put pays the reverse. A vertical caps that payout at the strike width. The final score, stock prices, expiries, betting payouts and player rewards commit together.
+ETF options follow the same rules as player contracts. Each completed club game advances the ETF contract by one game. ETF trading pauses while any series is live.
+
+Options use the game price for spot, volatility and settlement. Share orders cannot influence payouts. The house quotes long calls, long puts, debit call and put verticals, and both sides of iron condors and iron butterflies. Each contract covers one share. All legs open, close and settle together. The maximum loss is deducted from available credits at entry. A holder may close the position between matches. Otherwise it cash-settles after the underlying player’s next 3, 5 or 10 completed games. A call pays the positive difference between spot and strike. A put pays the reverse. A vertical caps that payout at the strike width. The final score, stock prices, expiries, betting payouts and player rewards commit together.
+
+Iron condors have two inner strikes equally spaced around the selected center. An iron butterfly uses the same center strike for both inner legs. Both structures have equal wing widths. Buying pays the ask to buy the inner put and call and sell the outer wings. Selling reverses the legs and reserves the wing width less the bid received. A short position can be bought back at the house ask using the reserved collateral. Its closing proceeds equal the width less the buyback cost, floored at zero. Naked sales are disabled.
+
+The order ticket plots net P&L at expiry for the selected quantity, including the entry premium. The dashed line marks the current game price and the hollow dots mark break-even prices. Drag, tap or use the arrow keys to inspect a price.
 
 The house models per-game IV from the root mean square of the last 30 price moves blended with eight starting moves, divided by spot. It prices the payoff across a symmetric distribution of those moves with the 1 cr floor. The house marks up its ask and discounts its bid by `min(5%, 1.5% + 0.12 × IV)` using IV as a fraction. Asks round up and bids round down. This favors the house relative to model value and does not guarantee a profit on actual games.
 
-The chain shows per-contract Greeks on model value. Delta and gamma use a one-credit change in spot, theta advances one game and vega increases per-game IV by one percentage point. The order and portfolio show net exposure across both legs and the selected quantity. Credits carry no interest rate in this model.
+The chain shows per-contract Greeks on model value. Delta and gamma use a one-credit change in spot, theta advances one game and vega increases per-game IV by one percentage point. The order and portfolio show net exposure across all legs and the selected quantity. Credits carry no interest rate in this model.
 
 ## Club rewards
 
 Daily spins reset at Chicago midnight. The four common awards are 35, 65, 90 and 125 credits. Larger awards and probabilities are unchanged. The weekly activity check benches players after 60 days without a match. Weekly Elo decay keeps its existing schedule.
 
 **Happy New Year** offers 10,000 credits once to each player account present when migration `2026-12-31-08.js` runs, including inactive accounts. The migration creates eligibility records with a shared seven-day deadline. Credits are added only when the player selects **Claim**. Dismissed rewards can be reopened on the profile home page through that deadline. The API enforces expiry and records each successful claim in `newYearRewards.claimedAt`.
+
+The 100,000-credit **Market bonus** has a separate claim and seven-day window beginning when `2026-12-31-10.js` runs. The original receipt is preserved. Each eligible player can claim both rewards once.
 
 The **Effects** slot includes Fire, Gravity Warp, Ripple and Stardust plus two new styles per rarity. Mint Fizz and Slipstream are common, Petal Dance and Pixel Pop are uncommon, Thunderclap and Ice Garden are rare, Northern Lights and Meteor Shower are epic, and Sunburst and Midnight Bloom are legendary. The two legendary effects have three copies each. Equip one effect alongside a frame in **Inventory**. Effects sit behind the portrait and frame.
 

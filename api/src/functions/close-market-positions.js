@@ -2,9 +2,11 @@ import loadOptionMarkets from '#src/functions/load-option-markets.js';
 
 export default async tx => {
   const positions = await tx('optionPositions').where({ status: 'open' });
-  const markets = await loadOptionMarkets(tx, [
-    ...new Set(positions.map(p => p.playerId))
-  ]);
+  const markets = await loadOptionMarkets(
+    tx,
+    [...new Set(positions.map(p => p.playerId))],
+    { includeHouse: false }
+  );
   const sales = positions.map(position => {
     const { sharePrice, model } = markets.get(position.playerId);
     const { bid } = model.quote(

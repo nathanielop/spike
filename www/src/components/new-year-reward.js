@@ -22,15 +22,14 @@ export default ({ reward, onClose, refresh }) => {
   const { execute, error, isLoading } = useAsync(async () => {
     try {
       const { claimNewYearReward: amount } = await pave.execute({
-        query: { claimNewYearReward: {} }
+        query: { claimNewYearReward: { $: { drop: reward.drop } } }
       });
-      onClose();
       notifications.add({
         type: 'success',
         children: `${formatNumber(amount)} New Year credits added to your balance.`
       });
     } finally {
-      refresh();
+      await refresh();
     }
   });
   useEffect(() => {
@@ -73,6 +72,11 @@ export default ({ reward, onClose, refresh }) => {
       <h2 id='new-year-title' className='display'>
         Happy New Year
       </h2>
+      {reward.drop === 'market' && (
+        <div className='mt-2 font-bold uppercase tracking-widest text-sm'>
+          Market bonus
+        </div>
+      )}
       <p id='new-year-value'>
         <b>{formatNumber(reward.amount)}</b> credits
       </p>

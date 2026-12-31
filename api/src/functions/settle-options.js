@@ -1,6 +1,6 @@
 import optionPayoff from '#src/functions/option-payoff.js';
 
-export default async (tx, positions, ratings) => {
+export default async (tx, positions, ratings, fundPrices) => {
   const totals = new Map();
   if (!positions.length) return totals;
   const prices = new Map(
@@ -13,7 +13,10 @@ export default async (tx, positions, ratings) => {
       continuing.push(position.id);
       continue;
     }
-    const price = prices.get(position.playerId);
+    const price = position.fundSymbol
+      ? fundPrices.get(position.fundSymbol)
+      : prices.get(position.playerId);
+    if (!price) throw new Error('Missing settlement price.');
     const payout = optionPayoff(position, price) * position.quantity;
     expirations.push({ id: position.id, price, payout });
     totals.set(position.ownerId, (totals.get(position.ownerId) ?? 0) + payout);

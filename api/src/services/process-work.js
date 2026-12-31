@@ -18,11 +18,13 @@ const processWork = async () => {
       const load = createLoad();
       await load.tx.transaction(async tx => {
         const workType = workTypes[type];
-        await workType({ data, load: createLoad({ tx }) });
+        const nextRunAt = await workType({ data, load: createLoad({ tx }) });
         if (workType.runEvery) {
           await tx
             .table('work')
-            .update({ runAt: new Date(Date.now() + workType.runEvery) })
+            .update({
+              runAt: nextRunAt ?? new Date(Date.now() + workType.runEvery)
+            })
             .where({ id });
         } else await tx.delete().from('work').where({ id });
       });

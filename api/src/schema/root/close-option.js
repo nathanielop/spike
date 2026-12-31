@@ -1,6 +1,7 @@
 import PublicError from '#src/constants/public-error.js';
+import lockFunds from '#src/functions/lock-funds.js';
 import lockOptionTrade from '#src/functions/lock-option-trade.js';
-import notifyGameChange from '#src/functions/notify-game-change.js';
+import notifyMarketChange from '#src/functions/notify-market-change.js';
 
 export default {
   type: 'integer',
@@ -15,9 +16,10 @@ export default {
     context: { load, player },
     input: { id, expectedBid, priceId }
   }) => {
-    if (!player) throw new PublicError('Sign in to sell options.');
+    if (!player) throw new PublicError('Sign in to close options.');
     const ownerId = player.id;
     return load.tx.transaction(async tx => {
+      await lockFunds(tx);
       const position = await tx('optionPositions')
         .where({ id, ownerId, status: 'open' })
         .forUpdate()
@@ -26,14 +28,14 @@ export default {
       const { owner, market } = await lockOptionTrade(
         tx,
         ownerId,
-        position.playerId,
+        position,
         priceId
       );
       const { bid } = market.model.quote(
         { ...position, games: position.remaining },
         false
       );
-      if (!bid || bid !== expectedBid) {
+      if ((!bid && !position.isShort) || bid !== expectedBid) {
         throw new PublicError('The bid changed. Review the new quote.');
       }
       const payout = bid * position.quantity;
@@ -48,7 +50,7 @@ export default {
         closedAt: new Date()
       });
       await tx('players').where({ id: ownerId }).update({ credits: balance });
-      await notifyGameChange(tx, ownerId);
+      await notifyMarketChange(tx, ownerId);
       return balance;
     });
   }

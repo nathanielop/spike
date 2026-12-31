@@ -3,6 +3,7 @@ import { useState } from 'endr';
 import Greeks from '#src/components/market/greeks.js';
 import optionKinds from '#src/constants/option-kinds.js';
 import formatNumber from '#src/functions/format-number.js';
+import formatOptionStrikes from '#src/functions/format-option-strikes.js';
 import useTrade from '#src/hooks/use-trade.js';
 
 export default ({ position, onUpdate }) => {
@@ -11,8 +12,8 @@ export default ({ position, onUpdate }) => {
     id,
     name,
     kind,
-    strike,
-    shortStrike,
+    isShort,
+    wingWidth,
     status,
     payout,
     inPlay,
@@ -30,7 +31,8 @@ export default ({ position, onUpdate }) => {
   const cost = ask * quantity;
   const value = open ? bid * quantity : payout;
   const profit = value - cost;
-  const selling = review && !inPlay && bid > 0;
+  const canClose = !inPlay && (isShort || bid > 0);
+  const closing = review && canClose;
   const { execute, error, isLoading } = useTrade(onUpdate, () =>
     setReview(false)
   );
@@ -40,9 +42,9 @@ export default ({ position, onUpdate }) => {
         <div className='min-w-0'>
           <h3 className='font-bold truncate'>{name}</h3>
           <div className='text-sm'>
-            {formatNumber(quantity)} × {optionKinds[kind]} ·{' '}
-            {formatNumber(strike)}
-            {shortStrike != null && ' / ' + formatNumber(shortStrike)} cr
+            {formatNumber(quantity)} ×{' '}
+            {wingWidth != null && (isShort ? 'Short ' : 'Long ')}
+            {optionKinds[kind]} · {formatOptionStrikes(position)} cr
           </div>
         </div>
         <div className='text-right'>
@@ -57,37 +59,46 @@ export default ({ position, onUpdate }) => {
         <div className='text-sm text-slate-600'>
           <b>
             {open
-              ? remaining + ' of ' + games + ' games left'
+              ? remaining +
+                ' of ' +
+                games +
+                (position.fundSymbol ? ' club games left' : ' games left')
               : (position.isRepricingSale
                   ? 'Auto-sold · Market repricing'
                   : status === 'sold'
-                    ? 'Sold'
+                    ? isShort
+                      ? 'Bought to close'
+                      : 'Sold'
                     : 'Expired') +
                 ' · ' +
                 new Date(closedAt).toLocaleDateString()}
           </b>
           <div>
-            Debit {formatNumber(cost)} cr · {formatNumber(entryPrice)} →{' '}
+            {isShort ? (open ? 'Reserved' : 'Risked') : 'Debit'}{' '}
+            {formatNumber(cost)} cr · {formatNumber(entryPrice)} →{' '}
             {formatNumber(sharePrice)}
           </div>
         </div>
         {open &&
-          !selling &&
-          (inPlay || !bid ? (
+          !closing &&
+          (!canClose ? (
             <span className='text-sm font-bold'>
               {inPlay ? 'In play · Paused' : 'No bid'}
             </span>
           ) : (
             <button className='secondary' onclick={() => setReview(true)}>
-              Sell for {formatNumber(value)} cr
+              {isShort
+                ? 'Buy to close'
+                : 'Sell for ' + formatNumber(value) + ' cr'}
             </button>
           ))}
       </div>
-      {selling && (
+      {closing && (
         <div className='border-t mt-3 pt-3 space-y-3'>
           <p className='text-sm'>
-            Close {formatNumber(quantity)} × {formatNumber(bid)} cr · Credit{' '}
-            {formatNumber(value)} cr
+            {isShort ? 'Buy back' : 'Close'} {formatNumber(quantity)} ×{' '}
+            {formatNumber(isShort ? wingWidth - bid : bid)} cr ·{' '}
+            {isShort ? 'Release' : 'Credit'} {formatNumber(value)} cr
           </p>
           <div className='flex gap-2'>
             <button
@@ -105,11 +116,17 @@ export default ({ position, onUpdate }) => {
                   query: {
                     closeOption: { $: { id, expectedBid: bid, priceId } }
                   },
-                  message: `Sold ${optionKinds[kind].toLowerCase()} on ${name} for ${formatNumber(value)} cr.`
+                  message: isShort
+                    ? `Closed short ${optionKinds[kind].toLowerCase()} on ${name} · ${formatNumber(value)} cr released.`
+                    : `Sold ${optionKinds[kind].toLowerCase()} on ${name} for ${formatNumber(value)} cr.`
                 })
               }
             >
-              {isLoading ? 'Selling…' : 'Confirm sale'}
+              {isLoading
+                ? 'Closing…'
+                : isShort
+                  ? 'Confirm close'
+                  : 'Confirm sale'}
             </button>
           </div>
         </div>

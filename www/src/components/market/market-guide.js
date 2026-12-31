@@ -9,15 +9,28 @@ export default () => (
       a 1 cr floor.
     </p>
     <p>
-      <b>Demand.</b> The first share held adds 1 cr. Each doubling of shares
-      held across the market adds another 1 cr, up to 12 cr. Selling reverses
-      those steps. Your holdings show what selling them now would pay. Options
-      use the game price alone.
+      <b>Demand.</b> The first share held by players or funds adds 1 cr. Each
+      doubling adds another 1 cr, up to 12 cr. The automated house trader buys
+      and sells one share at a time, adding 1 cr per share it holds, up to 10
+      cr. Selling reverses these steps. Options use game prices alone.
     </p>
     <p>
-      <b>Day %</b> shows the change since midnight in Chicago. Weekly movers
-      rank the biggest percentage gains and losses since Monday. Both include
-      games and trades.
+      <b>ETFs.</b> Buying or selling ETF shares trades the underlying players.
+      Fills include the change in demand. Leveraged funds target twice the daily
+      return of their benchmark. Price changes are limited to 26 cr per game for
+      standard funds and 52 cr for 2× funds. Baskets reset daily at 4 am CT
+      after live matches end.
+    </p>
+    <p>
+      <b>Portfolio.</b> Holdings show what selling now would pay. Returns
+      compare that value plus sales and payouts with opening holdings plus
+      purchases over the last 24 hours, 7 days and 30 days. Rewards are
+      excluded.
+    </p>
+    <p>
+      <b>Week %</b> shows the change since Monday at midnight in Chicago. Top
+      Movers ranks the biggest percentage gains and losses over the same period.
+      Both include games and trades.
     </p>
     <p>
       <b>Price history.</b> The list shows up to 12 days of activity. Day, week

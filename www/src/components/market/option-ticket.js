@@ -1,18 +1,31 @@
 import { useState } from 'endr';
 
 import Greeks from '#src/components/market/greeks.js';
+import OptionPayoff from '#src/components/market/option-payoff.js';
 import OrderQuantity from '#src/components/market/order-quantity.js';
 import optionKinds from '#src/constants/option-kinds.js';
 import formatNumber from '#src/functions/format-number.js';
+import getOptionProfile from '#src/functions/get-option-profile.js';
 
 export default ({ player, market, quote, games, trade }) => {
   const [amount, setAmount] = useState('1');
   const { priceId, lastOptionId, credits } = market;
-  const { kind, strike, shortStrike, ask, maxPayout } = quote;
+  const {
+    kind,
+    strike,
+    shortStrike,
+    bodyRadius,
+    wingWidth,
+    isShort,
+    ask,
+    maxPayout
+  } = quote;
   const maximum = Math.min(2147483647, Math.floor(credits / ask));
   const quantity = /^\d+$/.test(amount) ? Number(amount) : 0;
   const valid = quantity >= 1 && quantity <= maximum;
-  const breakEven = strike + (kind.startsWith('call') ? ask : -ask);
+  const profile = getOptionProfile(quote, valid ? quantity : 1);
+  const { breakEvens, premium } = profile;
+  const action = (isShort ? 'Sell ' : 'Buy ') + optionKinds[kind].toLowerCase();
   const total = ask * quantity;
   const submit = event => {
     event.preventDefault();
@@ -21,11 +34,16 @@ export default ({ player, market, quote, games, trade }) => {
       query: {
         openOption: {
           $: {
-            playerId: player.id,
+            ...(player.symbol
+              ? { fundSymbol: player.symbol }
+              : { playerId: player.id }),
             games,
             kind,
             strike,
             shortStrike,
+            bodyRadius,
+            wingWidth,
+            isShort,
             quantity,
             expectedAsk: ask,
             priceId,
@@ -33,11 +51,33 @@ export default ({ player, market, quote, games, trade }) => {
           }
         }
       },
-      message: `${optionKinds[kind]} on ${player.name} opened for ${formatNumber(total)} cr.`
+      message: isShort
+        ? `Sold ${optionKinds[kind].toLowerCase()} on ${player.name} · ${formatNumber(total)} cr reserved.`
+        : `${optionKinds[kind]} on ${player.name} opened for ${formatNumber(total)} cr.`
     });
   };
   return (
     <form className='option-ticket' onsubmit={submit}>
+      <OptionPayoff
+        key={[
+          kind,
+          strike,
+          shortStrike,
+          bodyRadius,
+          wingWidth,
+          isShort,
+          ask,
+          market.sharePrice
+        ].join('/')}
+        profile={profile}
+        spot={market.sharePrice}
+        limit={market.maxMove * games}
+        range={Math.max(
+          3,
+          Math.ceil(market.iv * market.sharePrice * Math.sqrt(games) * 0.75)
+        )}
+        fund={!!player.symbol}
+      />
       <div
         className='selected-greeks'
         data-multiple={String(valid && quantity > 1)}
@@ -59,10 +99,11 @@ export default ({ player, market, quote, games, trade }) => {
       </div>
       <div className='option-prices' aria-live='polite'>
         <div>
-          Break-even<b>{formatNumber(breakEven)} cr</b>
+          Break-even (cr)
+          <b>{breakEvens.map(p => formatNumber(p)).join(' / ')}</b>
         </div>
         <div>
-          Max loss
+          {isShort ? 'Max loss held' : 'Max loss'}
           <b data-trend='-1'>{valid ? formatNumber(total) + ' cr' : '—'}</b>
         </div>
         <div>
@@ -78,10 +119,13 @@ export default ({ player, market, quote, games, trade }) => {
         disabled={!valid || trade.isLoading}
       >
         {trade.isLoading
-          ? 'Buying…'
-          : 'Buy ' +
-            optionKinds[kind].toLowerCase() +
-            (valid ? ' for ' + formatNumber(total) + ' cr' : '')}
+          ? 'Trading…'
+          : action +
+            (valid
+              ? ' for ' +
+                formatNumber(premium * quantity) +
+                (isShort ? ' cr credit' : ' cr')
+              : '')}
       </button>
     </form>
   );

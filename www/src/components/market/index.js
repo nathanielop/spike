@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'endr';
 
 import LoadingArea from '#src/components/loading-area.js';
+import IndexDetail from '#src/components/market/index-detail.js';
+import Indices from '#src/components/market/indices.js';
 import Listings from '#src/components/market/listings.js';
 import LiveTrades from '#src/components/market/live-trades.js';
+import Performance from '#src/components/market/performance.js';
 import Positions from '#src/components/market/positions.js';
 import Trade from '#src/components/market/trade.js';
 import Trades from '#src/components/market/trades.js';
@@ -18,7 +21,7 @@ import usePave from '#src/hooks/use-pave.js';
 
 export default ({ refresh, profileCredits }) => {
   const [selected, setSelected] = useState();
-  const [tab, setTab] = useState('All players');
+  const [tab, setTab] = useState('Players');
   const [showInactive, setShowInactive] = useState(false);
   const day = useMarketDay();
   const { data, error, execute } = usePave({
@@ -27,7 +30,44 @@ export default ({ refresh, profileCredits }) => {
       market: {
         credits: {},
         demandLevels: {},
+        indices: {
+          name: {},
+          symbol: {},
+          level: {},
+          history: { startedAt: {}, open: {}, close: {}, games: {} }
+        },
+        performance: { days: {}, change: {}, rate: {} },
+        funds: {
+          symbol: {},
+          name: {},
+          issuer: {},
+          leverage: {},
+          description: {},
+          department: {},
+          sharePrice: {},
+          priceId: {},
+          shares: {},
+          holdingValue: {},
+          inPlay: {},
+          isActive: {},
+          supply: {},
+          cashWeight: {},
+          rebalancedAt: {},
+          members: {
+            name: {},
+            playerId: {},
+            weight: {},
+            currentWeight: {},
+            microsPerShare: {},
+            heldMicros: {},
+            pooledMicros: {},
+            outstanding: {},
+            houseShares: {}
+          },
+          history: candleQuery
+        },
         listings: {
+          ticker: {},
           isSelf: {},
           player: {
             id: {},
@@ -38,13 +78,23 @@ export default ({ refresh, profileCredits }) => {
           },
           shares: {},
           outstanding: {},
+          houseShares: {},
           gamePrice: {},
           holdingValue: {},
           inPlay: {},
           history: candleQuery
         },
         trades: shareTradeQuery,
-        activity: shareTradeQuery
+        activity: {
+          ...shareTradeQuery,
+          ticker: {},
+          kind: {},
+          strike: {},
+          shortStrike: {},
+          bodyRadius: {},
+          wingWidth: {},
+          games: {}
+        }
       },
       optionMarket: { $: {}, positions: positionQuery, history: positionQuery }
     }
@@ -55,10 +105,15 @@ export default ({ refresh, profileCredits }) => {
     if (market && market.credits !== profileCredits) refresh();
   }, [market, profileCredits, refresh]);
   if (!market) return error ? <Notice>{error}</Notice> : <LoadingArea />;
-  const { credits, listings, trades } = market;
+  const { credits, listings, trades, indices, funds, performance } = market;
   const { optionMarket } = data;
-  const listing = listings.find(row => row.player.id === selected);
-  const shareValue = listings.reduce(
+  const assets = [...listings, ...funds];
+  const select = row => setSelected(row.symbol ?? row.player.id);
+  const listing = assets.find(
+    row => (row.symbol ?? row.player.id) === selected
+  );
+  const index = indices.find(row => row.symbol === selected);
+  const shareValue = assets.reduce(
     (sum, { holdingValue }) => sum + holdingValue,
     0
   );
@@ -83,12 +138,14 @@ export default ({ refresh, profileCredits }) => {
           <b>{formatNumber(credits)} cr</b>
         </div>
       </div>
+      <Indices indices={indices} onSelect={select} />
+      <Performance performance={performance} />
       <WeeklyMovers
         day={day}
-        listings={listings}
+        listings={[...assets, ...indices]}
         showInactive={showInactive}
-        suspended={!!listing}
-        onSelect={row => setSelected(row.player.id)}
+        suspended={!!selected}
+        onSelect={select}
       />
       <LiveTrades activity={market.activity} day={day} />
       {error && <Notice>{error}</Notice>}
@@ -97,7 +154,7 @@ export default ({ refresh, profileCredits }) => {
         role='group'
         aria-label='Market view'
       >
-        {['All players', 'My shares', 'My options'].map(name => (
+        {['Players', 'ETFs', 'My shares', 'My options'].map(name => (
           <button
             key={name}
             aria-pressed={String(tab === name)}
@@ -109,23 +166,27 @@ export default ({ refresh, profileCredits }) => {
       </div>
       {tab === 'My options' ? (
         <Positions
+          assets={assets}
           portfolio={optionMarket}
           onUpdate={execute}
-          onBrowse={() => setTab('All players')}
+          onBrowse={() => setTab('Players')}
         />
       ) : (
         <>
           <Listings
-            listings={listings}
+            key={tab}
+            listings={assets}
+            funds={tab === 'ETFs'}
             day={day}
             owned={tab === 'My shares'}
             showInactive={showInactive}
             setShowInactive={setShowInactive}
-            onSelect={row => setSelected(row.player.id)}
+            onSelect={select}
           />
           {trades.length > 0 && <Trades trades={trades} />}
         </>
       )}
+      {index && <IndexDetail index={index} onClose={() => setSelected()} />}
       {listing && (
         <Trade
           listing={listing}

@@ -1,5 +1,8 @@
 import playingPayout from '#src/constants/playing-payout.js';
 import getGameRatings from '#src/functions/get-game-ratings.js';
+import lockFunds from '#src/functions/lock-funds.js';
+import rebalanceFunds from '#src/functions/rebalance-funds.js';
+import recordFundPrices from '#src/functions/record-fund-prices.js';
 import settleOptions from '#src/functions/settle-options.js';
 
 export default async ({
@@ -11,18 +14,27 @@ export default async ({
   paidPlayerAmounts,
   totalBountiesPaid
 }) => {
+  await lockFunds(tx);
   const positions = await tx('optionPositions')
     .select(
       'id',
       'playerId',
+      'fundSymbol',
       'ownerId',
       'kind',
       'strike',
       'shortStrike',
+      'bodyRadius',
+      'wingWidth',
+      'isShort',
       'quantity',
       'remaining'
     )
-    .whereIn('playerId', [...winningTeamIds, ...losingTeamIds])
+    .where(query =>
+      query
+        .whereIn('playerId', [...winningTeamIds, ...losingTeamIds])
+        .orWhereNotNull('fundSymbol')
+    )
     .where({ status: 'open' })
     .orderBy('id')
     .forUpdate();
@@ -38,13 +50,14 @@ export default async ({
     ])
     .orderBy('id')
     .forUpdate()
-    .select('id', 'elo', 'sharePrice', 'sharesOutstanding');
+    .select('id', 'elo', 'sharePrice', 'sharesOutstanding', 'houseShares');
   const ratings = getGameRatings({
     winners: accounts.filter(p => winningTeamIds.includes(p.id)),
     losers: accounts.filter(p => losingTeamIds.includes(p.id)),
     margin
   });
-  const payouts = await settleOptions(tx, positions, ratings);
+  const fundPrices = await recordFundPrices(tx, gameId, ratings);
+  const payouts = await settleOptions(tx, positions, ratings, fundPrices);
   for (const { id } of accounts) {
     const credits = (paidPlayerAmounts[id] ?? 0) + (payouts.get(id) ?? 0);
     const rating = ratings.find(row => row.snapshot.playerId === id);
@@ -72,4 +85,14 @@ export default async ({
   await tx('sharePrices').insert(
     ratings.map(({ snapshot }) => ({ ...snapshot, gameId }))
   );
+  if (!(await tx('fundHoldings').where({ symbol: 'FORM' }).first())) {
+    await rebalanceFunds(tx, [
+      'FORM',
+      'EDGE',
+      'CLUTCH',
+      'TOTAL',
+      'TOTX',
+      'FRMX'
+    ]);
+  }
 };

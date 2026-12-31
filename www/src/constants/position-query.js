@@ -3,6 +3,7 @@ import greekQuery from '#src/constants/greek-query.js';
 export default {
   id: {},
   playerId: {},
+  fundSymbol: {},
   name: {},
   sharePrice: {},
   priceId: {},
@@ -10,6 +11,9 @@ export default {
   kind: {},
   strike: {},
   shortStrike: {},
+  bodyRadius: {},
+  wingWidth: {},
+  isShort: {},
   games: {},
   remaining: {},
   quantity: {},

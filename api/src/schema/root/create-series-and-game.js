@@ -6,6 +6,7 @@ import getSeriesBetLink from '#src/functions/get-series-bet-link.js';
 import getSeriesOdds from '#src/functions/get-series-odds.js';
 import groupBy from '#src/functions/group-by.js';
 import indexBy from '#src/functions/index-by.js';
+import lockFunds from '#src/functions/lock-funds.js';
 import notifyGameChange from '#src/functions/notify-game-change.js';
 import postToSlack from '#src/functions/post-to-slack.js';
 import titleize from '#src/functions/titleize.js';
@@ -97,6 +98,7 @@ export default {
         : modifier
       : null;
     await load.tx.transaction(async tx => {
+      await lockFunds(tx);
       const roster = await tx('players')
         .whereIn(
           'id',

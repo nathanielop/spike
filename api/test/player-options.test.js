@@ -19,13 +19,25 @@ test('house bids and asks bracket the modeled payout with a volatility-dependent
     prices = prices.flatMap(p => moves.map(m => p + m));
   }
   const chain = getOptionChain(model, 3);
-  assert.equal(new Set(chain.map(q => q.kind)).size, 4);
+  assert.equal(new Set(chain.map(q => q.kind)).size, 6);
   for (const offer of chain) {
     const fair =
       prices.reduce((sum, p) => sum + optionPayoff(offer, p), 0) /
       prices.length;
-    assert.equal(offer.ask, Math.ceil(fair * (1 + model.edge)));
-    assert.equal(offer.bid, Math.floor(fair * (1 - model.edge)));
+    if (offer.isShort) {
+      const longFair = offer.wingWidth - fair;
+      assert.equal(
+        offer.ask,
+        offer.wingWidth - Math.floor(longFair * (1 - model.edge))
+      );
+      assert.equal(
+        offer.bid,
+        offer.wingWidth - Math.ceil(longFair * (1 + model.edge))
+      );
+    } else {
+      assert.equal(offer.ask, Math.ceil(fair * (1 + model.edge)));
+      assert.equal(offer.bid, Math.floor(fair * (1 - model.edge)));
+    }
     assert.ok(offer.bid < fair && fair < offer.ask);
     assert.ok(offer.ask < offer.maxPayout);
   }

@@ -1,8 +1,7 @@
-export default (
-  { sharePrice, volatility, quote },
-  games,
-  withGreeks = true
-) => {
+import getIronQuotes from '#src/functions/get-iron-quotes.js';
+
+export default (model, games, withGreeks = true) => {
+  const { sharePrice, volatility, quote, maxMove } = model;
   const step = Math.max(3, Math.round((volatility * Math.sqrt(games)) / 2));
   const chain = [];
   for (const side of ['call', 'put']) {
@@ -13,7 +12,13 @@ export default (
         const shortStrike = width
           ? strike + (side === 'call' ? 1 : -1) * width * step
           : null;
-        if (shortStrike != null && shortStrike <= 1) continue;
+        if (
+          shortStrike != null &&
+          (shortStrike <= 1 ||
+            Math.abs(shortStrike - sharePrice) > games * maxMove)
+        ) {
+          continue;
+        }
         const kind = width ? side + 'Spread' : side;
         const contract = quote(
           { kind, strike, shortStrike, games },
@@ -25,5 +30,5 @@ export default (
       }
     }
   }
-  return chain;
+  return chain.concat(getIronQuotes(model, games, step, withGreeks));
 };

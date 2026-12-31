@@ -15,7 +15,7 @@ matchFixture('market upgrade', async ({ check, ids, createId }) => {
         alter table pg_temp."sharePrices" drop column "tradeId", drop column "priceBeforeRepricing", alter column "gameId" set not null;
         alter table pg_temp."shareTrades" drop column total, drop column "isRepricingSale";
         alter table pg_temp."optionPositions" drop column "isRepricingSale";
-        alter table pg_temp.players drop column "sharesOutstanding"
+        alter table pg_temp.players drop column "sharesOutstanding", drop column "houseShares"
       `);
       const playerId = ids[0];
       const ownerId = ids[4];
@@ -124,9 +124,12 @@ matchFixture('market upgrade', async ({ check, ids, createId }) => {
         ),
         /no_self_option/
       );
+      await tx.raw(
+        'alter table pg_temp.players add column "houseShares" integer not null default 0'
+      );
       const { market, optionMarket } = await run(4, {
         market: {
-          activity: { shares: {}, total: {} },
+          activity: { shares: {}, total: {}, kind: {} },
           trades: { total: {}, isRepricingSale: {} },
           listings: { shares: {} }
         },
@@ -135,12 +138,18 @@ matchFixture('market upgrade', async ({ check, ids, createId }) => {
           history: { bid: {}, payout: {}, isRepricingSale: {} }
         }
       });
-      assert.deepEqual(market.activity, [
-        { shares: 2, total: 200 },
-        { shares: 1, total: 100 },
-        { shares: -1, total: 115 },
-        { shares: 4, total: 400 }
-      ]);
+      assert.deepEqual(
+        market.activity
+          .filter(t => !t.kind)
+          .map(({ shares, total }) => ({ shares, total })),
+        [
+          { shares: 2, total: 200 },
+          { shares: 1, total: 100 },
+          { shares: -1, total: 115 },
+          { shares: 4, total: 400 }
+        ]
+      );
+      assert.equal(market.activity.filter(t => t.kind).length, 2);
       assert.ok(market.listings.every(p => p.shares === 0));
       assert.deepEqual(market.trades[0], { total: 345, isRepricingSale: true });
       assert.equal(

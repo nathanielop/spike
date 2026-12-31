@@ -64,11 +64,12 @@ test('sorting respects search, inactive visibility and access to inactive holdin
   assert.deepEqual(sorted('price', false, { term: '  ALeX ' }), ['Alex']);
 });
 
-test('day change uses the full day and returns to zero at Chicago midnight', () => {
+test('week change uses the first open and last close and resets at Chicago midnight on Monday', () => {
   const data = [
     listing('Alex', [
       candle(150, 100, monday - 1),
-      { ...candle(100, 110, monday, 2), change: -5 }
+      { ...candle(100, 110, monday, 2), change: -5 },
+      candle(110, 113, monday + 3 * day, 1)
     ])
   ];
   const change = start =>
@@ -76,11 +77,11 @@ test('day change uses the full day and returns to zero at Chicago midnight', () 
       term: '',
       field: 'change',
       start,
-      end: start + day
-    })[0].dayChange;
-  assert.equal(change(monday), 0.1);
-  assert.equal(change(monday + day), 0);
-  assert.equal(change(monday - day), 0);
+      end: start + 7 * day
+    })[0].weekChange;
+  assert.equal(change(monday), 0.13);
+  assert.equal(change(nextMonday), 0);
+  assert.equal(change(monday - 7 * day), -1 / 3);
 });
 
 test('weekly banner stays hidden during holidays even with fresh trades', () => {

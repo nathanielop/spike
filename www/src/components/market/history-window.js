@@ -6,16 +6,23 @@ import candleQuery from '#src/constants/candle-query.js';
 import formatNumber from '#src/functions/format-number.js';
 import usePave from '#src/hooks/use-pave.js';
 
-export default ({ playerId, interval, offset, setOffset }) => {
+export default ({ playerId, symbol, interval, offset, setOffset }) => {
   const [index, setIndex] = useState();
   const { data, error, execute } = usePave({
-    query: {
-      player: {
-        $: { id: playerId },
-        id: {},
-        shareHistory: { $: { interval, offset, size: 25 }, ...candleQuery }
-      }
-    }
+    query: symbol
+      ? {
+          fundHistory: {
+            $: { fundSymbol: symbol, interval, offset, size: 25 },
+            ...candleQuery
+          }
+        }
+      : {
+          player: {
+            $: { id: playerId },
+            id: {},
+            shareHistory: { $: { interval, offset, size: 25 }, ...candleQuery }
+          }
+        }
   });
   if (error) {
     return (
@@ -24,7 +31,7 @@ export default ({ playerId, interval, offset, setOffset }) => {
       </button>
     );
   }
-  const history = data?.player?.shareHistory;
+  const history = symbol ? data?.fundHistory : data?.player?.shareHistory;
   if (!history) return <div className='muted py-8'>Loading prices…</div>;
   if (!history.length) return <p className='muted'>No games recorded.</p>;
   const candles = history.slice(-24);

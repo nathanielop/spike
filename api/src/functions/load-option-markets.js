@@ -1,9 +1,9 @@
 import maxShareChange from '#src/constants/max-share-change.js';
+import getGamePrice from '#src/functions/get-game-price.js';
 import getOptionModel from '#src/functions/get-option-model.js';
-import getSharePremium from '#src/functions/get-share-premium.js';
 import playingPlayerIds from '#src/functions/playing-player-ids.js';
 
-export default async (tx, ids) => {
+export default async (tx, ids, { includeHouse = true } = {}) => {
   if (!ids.length) return new Map();
   const prices = tx('sharePrices')
     .whereNotNull('gameId')
@@ -23,6 +23,7 @@ export default async (tx, ids) => {
       'p.name',
       'p.sharePrice',
       'p.sharesOutstanding',
+      ...(includeHouse ? ['p.houseShares'] : []),
       'p.isActive',
       tx.raw('p.id in (?) as "inPlay"', [playingPlayerIds(tx)]),
       tx.raw('(select json_agg(h order by h.id desc) from (?) h) as prices', [
@@ -30,8 +31,8 @@ export default async (tx, ids) => {
       ])
     );
   return new Map(
-    players.map(({ prices, sharesOutstanding, ...player }) => {
-      const sharePrice = player.sharePrice - getSharePremium(sharesOutstanding);
+    players.map(({ prices, ...player }) => {
+      const sharePrice = getGamePrice(player);
       return [
         player.id,
         {

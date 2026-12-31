@@ -5,7 +5,8 @@ import formatNumber from '#src/functions/format-number.js';
 import getShareQuote from '#src/functions/get-share-quote.js';
 
 export default ({ listing, credits, demandLevels, lastTradeId, trade }) => {
-  const { player, shares } = listing;
+  const { symbol, shares } = listing;
+  const player = listing.player ?? listing;
   const [action, setAction] = useState(player.isActive ? 'buy' : 'sell');
   const [amount, setAmount] = useState('1');
   const buying = action === 'buy';
@@ -25,7 +26,9 @@ export default ({ listing, credits, demandLevels, lastTradeId, trade }) => {
       query: {
         tradeShares: {
           $: {
-            playerId: player.id,
+            ...(symbol
+              ? { fundSymbol: symbol, priceId: listing.priceId }
+              : { playerId: player.id }),
             quantity,
             action,
             expectedPrice: player.sharePrice,
@@ -45,7 +48,9 @@ export default ({ listing, credits, demandLevels, lastTradeId, trade }) => {
       </p>
       {!player.isActive && !shares ? (
         <p className='muted'>
-          Trading is unavailable while this player is inactive.
+          {symbol
+            ? 'New trades open once the fund has enough players.'
+            : 'Trading is unavailable while this player is inactive.'}
         </p>
       ) : (
         <fieldset disabled={trade.isLoading}>
@@ -82,7 +87,15 @@ export default ({ listing, credits, demandLevels, lastTradeId, trade }) => {
                 {formatNumber(total / quantity, { maximumFractionDigits: 2 })}{' '}
                 cr
               </span>
-              <span>After trade {formatNumber(price)} cr</span>
+              <span>
+                {symbol
+                  ? 'Basket demand ' +
+                    formatNumber(total - quantity * price, {
+                      signDisplay: 'exceptZero'
+                    }) +
+                    ' cr'
+                  : 'After trade ' + formatNumber(price) + ' cr'}
+              </span>
             </div>
           )}
           {!maximum && (

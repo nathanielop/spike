@@ -6,6 +6,7 @@ import ActiveGames from '#src/components/active-games.js';
 import BetHistory from '#src/components/bet-history.js';
 import ClaimDailyRewardOverlay from '#src/components/claim-daily-reward-overlay.js';
 import ClubHeader from '#src/components/club-header.js';
+import DepartmentSettings from '#src/components/department-settings.js';
 import BackpackIcon from '#src/components/icons/backpack.js';
 import ChartColumnIcon from '#src/components/icons/chart-column.js';
 import ChevronRightIcon from '#src/components/icons/chevron-right.js';
@@ -400,7 +401,14 @@ export default ({ reload }) => {
     execute: reloadProfileData
   } = usePave({
     query: {
-      newYearReward: { amount: {}, expiresAt: {} },
+      newYearReward: { drop: {}, amount: {}, expiresAt: {} },
+      marketReward: {
+        _: 'newYearReward',
+        $: { drop: 'market' },
+        drop: {},
+        amount: {},
+        expiresAt: {}
+      },
       players: {
         $: { sortBy: { field: 'points' } },
         id: {},
@@ -436,6 +444,7 @@ export default ({ reload }) => {
       player: {
         $: { id: player.id },
         dailyRewardLastClaimedAt: {},
+        isSuperAdmin: {},
         id: {},
         isActive: {},
         items: {
@@ -483,8 +492,8 @@ export default ({ reload }) => {
     }
   });
 
-  const gift = profileData?.newYearReward;
-  const [giftIsOpen, openGift, closeGift] = useToggle(!!gift);
+  const gift = profileData?.marketReward ?? profileData?.newYearReward;
+  const [giftIsOpen, openGift, closeGift] = useToggle(gift?.drop);
   const expiresAt = gift?.expiresAt;
   useEffect(() => {
     if (!expiresAt) return;
@@ -790,6 +799,7 @@ export default ({ reload }) => {
                   <h1 className='text-2xl font-bold text-gray-800'>Settings</h1>
                   <PasskeySettings />
                   <SlackSettings />
+                  {profileData.player.isSuperAdmin && <DepartmentSettings />}
                   <form
                     autocomplete='off'
                     onsubmit={ev => {
@@ -868,6 +878,7 @@ export default ({ reload }) => {
       </div>
       {gift && giftIsOpen && !bet && (
         <NewYearReward
+          key={gift.drop}
           reward={gift}
           onClose={closeGift}
           refresh={reloadProfileData}

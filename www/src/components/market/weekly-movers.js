@@ -7,19 +7,30 @@ import getWeeklyMovers from '#src/functions/get-weekly-movers.js';
 
 const Quotes = ({ movers, onSelect, copy }) => (
   <div className='ticker-quotes' aria-hidden={copy ? 'true' : undefined}>
-    {movers.map(({ listing, open, close, rate, change }, index) => (
-      <button
-        key={`${index}:${listing.player.id}`}
-        className='ticker-quote'
-        tabIndex={copy ? -1 : 0}
-        title={`${listing.player.name} · ${formatNumber(open)} → ${formatNumber(close)} cr (${formatNumber(change, { signDisplay: 'always' })} cr)`}
-        onclick={() => onSelect(listing)}
-      >
-        <b className='truncate'>{listing.player.name}</b>
-        <span>{formatNumber(close)} cr</span>
-        <strong data-trend={Math.sign(rate)}>{formatMarketChange(rate)}</strong>
-      </button>
-    ))}
+    {movers.map(({ listing, open, close, rate, change }, index) => {
+      const benchmark = 'level' in listing;
+      const unit = benchmark ? 'pts' : 'cr';
+      const name =
+        listing.player?.name ??
+        (benchmark ? listing.name + ' Index' : listing.symbol + ' ETF');
+      return (
+        <button
+          key={`${index}:${listing.symbol ?? listing.player.id}`}
+          className='ticker-quote'
+          tabIndex={copy ? -1 : 0}
+          title={`${name} · ${formatNumber(open)} → ${formatNumber(close)} ${unit} (${formatNumber(change, { signDisplay: 'always' })} ${unit})`}
+          onclick={() => onSelect(listing)}
+        >
+          <b className='truncate'>{name}</b>
+          <span>
+            {formatNumber(close)} {unit}
+          </span>
+          <strong data-trend={Math.sign(rate)}>
+            {formatMarketChange(rate)}
+          </strong>
+        </button>
+      );
+    })}
   </div>
 );
 

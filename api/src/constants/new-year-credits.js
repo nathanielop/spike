@@ -1,1 +1,1 @@
-export default 10000;
+export default { original: 10000, market: 100000 };

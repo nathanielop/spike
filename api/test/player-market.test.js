@@ -148,7 +148,7 @@ matchFixture(
     });
 
     await check(
-      'the player can inspect their own stock but cannot buy or sell it',
+      'a player can buy and sell their own shares for the displayed price',
       async ({ run, tx, balance }) => {
         const {
           market: { listings }
@@ -157,12 +157,14 @@ matchFixture(
           listings.filter(l => l.isSelf).map(l => l.player.id),
           [ids[0]]
         );
-        for (const side of ['buy', 'sell']) {
-          await assert.rejects(run(0, trade(1, 100, null, side)), /own shares/);
-        }
+        await run(0, trade(1));
+        assert.equal(await balance(0), 29899);
+        const { market: portfolio } = await run(0, { market });
+        assert.equal(portfolio.listings.find(row => row.isSelf).shares, 1);
+        await run(0, trade(1, 101, portfolio.trades[0].id, 'sell', 101));
         assert.equal(await balance(0), 30000);
-        assert.deepEqual(await tx('shareTrades'), []);
-        assert.deepEqual(await tx('sharePrices'), []);
+        assert.equal((await tx('shareTrades')).length, 2);
+        assert.equal((await tx('sharePrices')).length, 2);
       }
     );
 

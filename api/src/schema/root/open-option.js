@@ -1,47 +1,81 @@
+import fundSymbol from '#src/constants/fund-symbol.js';
 import optionGames from '#src/constants/option-games.js';
 import PublicError from '#src/constants/public-error.js';
 import createEnumType from '#src/functions/create-enum-type.js';
 import getOptionAccount from '#src/functions/get-option-account.js';
 import getOptionChain from '#src/functions/get-option-chain.js';
+import lockFunds from '#src/functions/lock-funds.js';
 import lockOptionTrade from '#src/functions/lock-option-trade.js';
-import notifyGameChange from '#src/functions/notify-game-change.js';
+import notifyMarketChange from '#src/functions/notify-market-change.js';
+import validateUnderlying from '#src/functions/validate-underlying.js';
 
 export default {
   type: 'integer',
   input: {
     object: {
-      playerId: 'id',
-      kind: createEnumType(['call', 'put', 'callSpread', 'putSpread']),
+      playerId: { nullable: 'id' },
+      fundSymbol: { nullable: fundSymbol },
+      kind: createEnumType([
+        'call',
+        'put',
+        'callSpread',
+        'putSpread',
+        'ironCondor',
+        'ironButterfly'
+      ]),
       strike: 'integer',
       shortStrike: { nullable: 'integer' },
+      bodyRadius: { nullable: 'integer' },
+      wingWidth: { nullable: 'integer' },
+      isShort: { type: 'boolean', defaultValue: false },
       games: optionGames,
       quantity: { type: 'integer', typeInput: { min: 1, max: 2147483647 } },
       expectedAsk: 'integer',
       priceId: 'integer',
       lastOptionId: 'integer'
-    }
+    },
+    validate: validateUnderlying
   },
   resolve: async ({ context: { load, player }, input }) => {
-    if (!player) throw new PublicError('Sign in to buy options.');
+    if (!player) throw new PublicError('Sign in to trade options.');
     const ownerId = player.id;
-    const { playerId, kind, strike, shortStrike, games, quantity, priceId } =
-      input;
+    const {
+      playerId,
+      fundSymbol: symbol,
+      kind,
+      strike,
+      shortStrike,
+      bodyRadius,
+      wingWidth,
+      isShort,
+      games,
+      quantity,
+      priceId
+    } = input;
     return load.tx.transaction(async tx => {
+      if (symbol) await lockFunds(tx);
       const { owner, market } = await lockOptionTrade(
         tx,
         ownerId,
-        playerId,
+        input,
         priceId
       );
       if (!market.isActive) {
-        throw new PublicError('This player is unavailable for new options.');
+        throw new PublicError(
+          symbol
+            ? 'This ETF is unavailable for new options.'
+            : 'This player is unavailable for new options.'
+        );
       }
       const { lastOptionId } = await getOptionAccount(tx, ownerId);
       const offer = getOptionChain(market.model, games, false).find(
         q =>
           q.kind === kind &&
           q.strike === strike &&
-          q.shortStrike === shortStrike
+          q.shortStrike === shortStrike &&
+          q.bodyRadius === bodyRadius &&
+          q.wingWidth === wingWidth &&
+          q.isShort === isShort
       );
       if (
         !offer ||
@@ -59,10 +93,13 @@ export default {
       await tx('players').where({ id: ownerId }).update({ credits: balance });
       await tx('optionPositions').insert({
         ownerId,
-        playerId,
+        ...(symbol ? { fundSymbol: symbol } : { playerId }),
         kind,
         strike,
         shortStrike,
+        bodyRadius,
+        wingWidth,
+        isShort,
         games,
         quantity,
         remaining: games,
@@ -71,7 +108,7 @@ export default {
         entryPrice: market.sharePrice,
         entryIv: market.model.iv
       });
-      await notifyGameChange(tx, ownerId);
+      await notifyMarketChange(tx, ownerId);
       return balance;
     });
   }

@@ -4,7 +4,13 @@ import formatNumber from '#src/functions/format-number.js';
 export default ({ quotes, selected, onSelect, spot }) => (
   <div role='group' aria-label='Option chain' className='strike-table'>
     <div className='strike-row'>
-      <span>{selected.shortStrike == null ? 'Strike' : 'Long / Short'}</span>
+      <span>
+        {selected.wingWidth != null
+          ? 'Center'
+          : selected.shortStrike == null
+            ? 'Strike'
+            : 'Long / Short'}
+      </span>
       <span>Bid</span>
       <span>Ask</span>
       <span>Delta</span>
@@ -25,8 +31,17 @@ export default ({ quotes, selected, onSelect, spot }) => (
           {formatNumber(quote.strike)}
           {quote.shortStrike != null && ' / ' + formatNumber(quote.shortStrike)}
         </b>
-        <span>{formatNumber(quote.bid)}</span>
-        <strong>{formatNumber(quote.ask)}</strong>
+        {quote.isShort ? (
+          <>
+            <strong>{formatNumber(quote.wingWidth - quote.ask)}</strong>
+            <span>{formatNumber(quote.wingWidth - quote.bid)}</span>
+          </>
+        ) : (
+          <>
+            <span>{formatNumber(quote.bid)}</span>
+            <strong>{formatNumber(quote.ask)}</strong>
+          </>
+        )}
         <span>{formatGreek(quote.delta)}</span>
         <span>{formatGreek(quote.gamma)}</span>
         <span>{formatGreek(quote.theta)}</span>

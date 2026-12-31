@@ -1,6 +1,10 @@
 import PublicError from '#src/constants/public-error.js';
 import shareCandle from '#src/constants/share-candle.js';
 import shareDemandLevels from '#src/constants/share-demand-levels.js';
+import getFundListings from '#src/functions/get-fund-listings.js';
+import getLiveTrades from '#src/functions/get-live-trades.js';
+import getMarketIndices from '#src/functions/get-market-indices.js';
+import getPortfolioPerformance from '#src/functions/get-portfolio-performance.js';
 import getShareCandles from '#src/functions/get-share-candles.js';
 import getSharePremium from '#src/functions/get-share-premium.js';
 import getShareTotal from '#src/functions/get-share-total.js';
@@ -14,7 +18,8 @@ const trade = {
     shares: 'integer',
     price: 'integer',
     total: 'integer',
-    isRepricingSale: 'boolean'
+    isRepricingSale: 'boolean',
+    isHouse: 'boolean'
   }
 };
 
@@ -23,13 +28,81 @@ export default {
     object: {
       credits: 'integer',
       demandLevels: { arrayOf: 'integer' },
+      performance: {
+        arrayOf: {
+          object: {
+            days: 'integer',
+            change: 'integer',
+            rate: { nullable: 'number' }
+          }
+        }
+      },
+      indices: {
+        arrayOf: {
+          object: {
+            name: 'string',
+            symbol: 'string',
+            level: { nullable: 'number' },
+            history: {
+              arrayOf: {
+                object: {
+                  startedAt: 'datetime',
+                  open: 'number',
+                  close: 'number',
+                  games: 'integer'
+                }
+              }
+            }
+          }
+        }
+      },
+      funds: {
+        arrayOf: {
+          object: {
+            symbol: 'string',
+            name: 'string',
+            issuer: 'string',
+            leverage: 'integer',
+            description: 'string',
+            department: { nullable: 'string' },
+            sharePrice: 'integer',
+            priceId: 'integer',
+            shares: 'integer',
+            holdingValue: 'integer',
+            inPlay: 'boolean',
+            isActive: 'boolean',
+            history: { arrayOf: shareCandle },
+            supply: 'integer',
+            cashWeight: 'number',
+            rebalancedAt: { nullable: 'datetime' },
+            members: {
+              arrayOf: {
+                object: {
+                  playerId: 'id',
+                  name: 'string',
+                  weight: 'number',
+                  currentWeight: 'number',
+                  score: { nullable: 'number' },
+                  microsPerShare: 'integer',
+                  heldMicros: 'integer',
+                  pooledMicros: 'integer',
+                  outstanding: 'integer',
+                  houseShares: 'integer'
+                }
+              }
+            }
+          }
+        }
+      },
       listings: {
         arrayOf: {
           object: {
             player: 'player',
+            ticker: 'string',
             isSelf: 'boolean',
             shares: 'integer',
             outstanding: 'integer',
+            houseShares: 'integer',
             gamePrice: 'integer',
             holdingValue: 'integer',
             inPlay: 'boolean',
@@ -38,7 +111,20 @@ export default {
         }
       },
       trades: { arrayOf: trade },
-      activity: { arrayOf: trade }
+      activity: {
+        arrayOf: {
+          object: {
+            ...trade.object,
+            ticker: { nullable: 'string' },
+            kind: { nullable: 'string' },
+            strike: { nullable: 'integer' },
+            shortStrike: { nullable: 'integer' },
+            wingWidth: { nullable: 'integer' },
+            bodyRadius: { nullable: 'integer' },
+            games: { nullable: 'integer' }
+          }
+        }
+      }
     }
   },
   resolve: async ({ context: { load, player } }) => {
@@ -57,10 +143,12 @@ export default {
           .select(
             'p.id',
             'p.name',
+            'p.ticker',
             'p.emailAddress',
             'p.isActive',
             'p.sharePrice',
             'p.sharesOutstanding',
+            'p.houseShares',
             'positions.shares',
             tx.raw('p.id in (?) as "inPlay"', [playingPlayerIds(tx)]),
             tx.raw(
@@ -68,51 +156,72 @@ export default {
               [
                 getShareCandles(tx, 'day')
                   .whereColumn('playerId', 'p.id')
-                  .limit(12)
+                  .limit(30)
               ]
             )
           );
         const orders = tx('shareTrades as t')
-          .join('players as p', 'p.id', 't.playerId')
+          .leftJoin('players as p', 'p.id', 't.playerId')
           .select(
             't.id',
             't.shares',
             't.price',
             't.isRepricingSale',
+            't.isHouse',
             't.createdAt',
-            'p.name',
+            tx.raw(`coalesce(p.name, t."fundSymbol" || ' ETF') as name`),
             tx.raw(
               'coalesce(t.total, abs(t.shares::bigint) * t.price) as total'
             )
           )
           .orderBy('t.id', 'desc');
         const trades = await orders.clone().where({ ownerId }).limit(10);
-        const activity = await orders
-          .where('t.isRepricingSale', false)
-          .limit(10);
+        const activity = await getLiveTrades(tx, orders);
         const { credits } = await tx('players')
           .where({ id: ownerId })
           .first('credits');
+        const funds = await getFundListings(tx, ownerId);
         return {
           credits,
           trades,
           activity,
+          indices: getMarketIndices(listings),
+          funds,
+          performance: await getPortfolioPerformance(
+            tx,
+            ownerId,
+            listings,
+            funds
+          ),
           demandLevels: shareDemandLevels,
           listings: listings.map(
-            ({ shares, sharesOutstanding, inPlay, history, ...player }) => {
-              const outstanding = Number(sharesOutstanding);
+            ({
+              shares,
+              sharesOutstanding,
+              houseShares,
+              inPlay,
+              history,
+              ...player
+            }) => {
+              const outstanding = Number(sharesOutstanding) - houseShares;
               const gamePrice =
-                player.sharePrice - getSharePremium(outstanding);
+                player.sharePrice - houseShares - getSharePremium(outstanding);
               const held = Number(shares ?? 0);
               return {
                 player,
+                ticker: player.ticker ?? player.id.toUpperCase(),
                 isSelf: player.id === ownerId,
                 shares: held,
                 outstanding,
+                houseShares,
                 gamePrice,
-                holdingValue: getShareTotal(gamePrice, outstanding, -held),
+                holdingValue: getShareTotal(
+                  gamePrice + houseShares,
+                  outstanding,
+                  -held
+                ),
                 inPlay,
-                history: history ?? []
+                history: history?.slice(-12) ?? []
               };
             }
           )

@@ -1,5 +1,5 @@
-export default (tx, playerId) =>
+export default (tx, playerId, drop) =>
   tx('newYearRewards')
-    .where({ playerId })
+    .where({ playerId, drop })
     .whereNull('claimedAt')
     .where('expiresAt', '>', tx.raw('statement_timestamp()'));

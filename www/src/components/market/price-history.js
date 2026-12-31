@@ -40,26 +40,31 @@ export default ({ listing }) => {
           latest.games,
           latest.trades
         ].join(':')}
-        playerId={listing.player.id}
+        playerId={listing.player?.id}
+        symbol={listing.symbol}
         interval={interval}
         offset={offset}
         setOffset={setOffset}
       />
       <div className='text-xs flex justify-between items-center gap-2 border-t pt-3 mt-3'>
         <span>
-          {latest.lastWasTrade
-            ? 'Last trade'
-            : `Last game · ${margin(latest.margin)} points, ${margin(latest.expectedMargin)} expected`}
+          {listing.symbol
+            ? 'Last club game'
+            : latest.lastWasTrade
+              ? 'Last trade'
+              : `Last game · ${margin(latest.margin)} points, ${margin(latest.expectedMargin)} expected`}
         </span>
         <b className='whitespace-nowrap' data-trend={Math.sign(latest.change)}>
           {margin(latest.change)} cr
         </b>
       </div>
-      <p className='text-xs text-slate-600 mt-1'>
-        Game {formatNumber(listing.gamePrice)} cr · Demand{' '}
-        {margin(listing.player.sharePrice - listing.gamePrice)} cr ·{' '}
-        {formatNumber(listing.outstanding)} held
-      </p>
+      {!listing.symbol && (
+        <p className='text-xs text-slate-600 mt-1'>
+          Game {formatNumber(listing.gamePrice)} cr · Demand{' '}
+          {margin(listing.player.sharePrice - listing.gamePrice)} cr ·{' '}
+          {formatNumber(listing.outstanding + listing.houseShares)} held
+        </p>
+      )}
     </section>
   );
 };

@@ -55,7 +55,12 @@ export default (name, verifyCases) =>
         'games',
         'bets',
         'sharePrices',
+        'fundPrices',
+        'fundPortfolios',
+        'fundHoldings',
+        'fundOrders',
         'shareTrades',
+        'marketTrader',
         'optionPositions',
         'grants',
         'bounties'
@@ -66,6 +71,14 @@ export default (name, verifyCases) =>
         );
       }
 
+      const { default: funds } = await import('#src/constants/funds.js');
+      await fixture('fundPortfolios').insert(
+        Object.keys(funds).map(symbol => ({ symbol }))
+      );
+      await fixture('marketTrader').insert({
+        id: 1,
+        nextReviewAt: new Date(0)
+      });
       const seasonId = createId();
       const createdAt = new Date();
       await fixture('seasons').insert({
@@ -79,6 +92,7 @@ export default (name, verifyCases) =>
         ids.map((id, index) => ({
           id,
           name: 'Player ' + index,
+          ticker: 'PLR' + index,
           emailAddress: index + '@example.test',
           passwordHash: 'fixture',
           elo: 1000,

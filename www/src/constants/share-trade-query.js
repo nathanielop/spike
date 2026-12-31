@@ -5,5 +5,6 @@ export default {
   price: {},
   total: {},
   isRepricingSale: {},
+  isHouse: {},
   createdAt: {}
 };

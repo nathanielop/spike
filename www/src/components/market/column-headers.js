@@ -1,13 +1,13 @@
-export default ({ sort, onSort }) => (
+export default ({ sort, onSort, label }) => (
   <div
     className='market-row market-head'
     role='group'
     aria-label='Sort listings'
   >
     {Object.entries({
-      name: 'Player',
+      name: label,
       price: 'Price',
-      change: 'Day %',
+      change: 'Week %',
       value: 'Holding'
     }).map(([field, label]) => {
       const active = sort.field === field;

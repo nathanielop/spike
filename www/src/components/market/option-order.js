@@ -5,6 +5,7 @@ import OptionChain from '#src/components/market/option-chain.js';
 export default ({ player, trade }) => {
   const [games, setGames] = useState(5);
   const [strategy, setStrategy] = useState('call');
+  const [selling, setSelling] = useState(false);
   if (!player.isActive) {
     return <p className='muted'>Inactive · Closing trades only</p>;
   }
@@ -17,6 +18,8 @@ export default ({ player, trade }) => {
         setGames={setGames}
         strategy={strategy}
         setStrategy={setStrategy}
+        selling={selling}
+        setSelling={setSelling}
         trade={trade}
       />
     </fieldset>
